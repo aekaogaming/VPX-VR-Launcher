@@ -26,9 +26,11 @@ public sealed partial class PlayViewModel
     /// <summary>On while tables are copied, until the offer to link them has been answered.</summary>
     internal bool HoldVrPatchCheck { get; set; }
 
-    /// <summary>Adds a table file or folder to the next list.</summary>
-    // Automatic VR patch prompts are disabled in the standalone launcher frontend.
-    // Table files are left untouched unless a future explicit tool is added.
+    /// <summary>Compatibility no-op: automatic table patch prompts are disabled in this launcher.</summary>
+    internal void QueueVrPatchCheck(string tableOrFolder)
+    {
+        // Keep existing install/copy call sites harmless without scheduling patch checks.
+    }
 
     /// <summary>
     /// Shows the list for what's queued, once nothing else is going on. Posted at idle priority: a table's install
