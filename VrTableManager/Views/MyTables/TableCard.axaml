@@ -56,7 +56,7 @@
 
   <Border Classes="tile" Width="{Binding Owner.Library.CardWidth}" Margin="0,0,16,16" Cursor="Arrow">
     <DockPanel>
-      <Border Classes="tileArt" DockPanel.Dock="Top" Height="{Binding Owner.Library.CardArtHeight}"
+      <Border Classes="tileArt" DockPanel.Dock="Left" Width="190" Height="{Binding Owner.Library.CardArtHeight}"
             IsVisible="{Binding Owner.Library.ShowCardArt}">
       <Grid>
         <Border Background="{StaticResource Stripes}" />
@@ -519,7 +519,7 @@
         </StackPanel>
         <StackPanel Spacing="4" VerticalAlignment="Top" Margin="0,0,0,4">
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Classes="title" Text="{Binding Title}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"
+            <TextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center"
                        ToolTip.Tip="{Binding Title}" />
             <Button Grid.Column="1" Classes="icon" Padding="6,2" BorderThickness="0" FontSize="20"
                     Content="{Binding IsFavourite, Converter={x:Static v:Converters.Star}}"
@@ -547,7 +547,7 @@
             <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Backglass.IsInstalled}" ToolTip.Tip="{Binding Backglass.Status}"><TextBlock Text="B2S" /></Border>
             <Border Classes="chip" Classes.green="{Binding PinemhiShown}" Margin="0,0,5,4" IsVisible="{Binding PinemhiOn}" ToolTip.Tip="{Binding PinemhiTip}"><TextBlock Text="{Binding PinemhiBadge}" /></Border>
           </WrapPanel>
-          <TextBlock Classes="mono" Text="{Binding Subtitle}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding TablePathTip}" />
+          <TextBlock Classes="mono" Text="{Binding Subtitle}" TextWrapping="Wrap" ToolTip.Tip="{Binding TablePathTip}" />
           <!-- Which ROM it loads: tells apart copies of one game installed in different folders. -->
           <TextBlock Classes="mono" Text="{Binding RomInfo}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding RomInfo}"
                      IsVisible="{Binding HasRomInfo}" />
