@@ -764,6 +764,7 @@ public static class VpxSetup
             _ => 0,
         };
         SetOverride(ini, "PlayerVR", "DisplayRefreshRate", rate.ToString());
+        ClearLegacyPluginOverrides(ini);
         // Controls aren't copied in: VR play inherits the ones in the player's own VPinballX.ini (and keeps
         // following them) unless it has its own (VpxInput.Import, or remapped during VR play).
     }
@@ -777,6 +778,7 @@ public static class VpxSetup
     {
         var ini = DesktopIniPath(s);
         SetOverride(ini, "PlayerVR", "AskToTurnOn", "2");
+        ClearLegacyPluginOverrides(ini);
     }
 
     /// <summary>
@@ -812,6 +814,23 @@ public static class VpxSetup
             File.Copy(desktop, cabinet);
         }
     }
+
+    // Older manager versions forced plugin states in these per-mode files.
+    // Empty values restore VPX's own VPinballX.ini choices rather than enabling/disabling plugins here.
+    static void ClearLegacyPluginOverrides(string ini)
+    {
+        foreach (var plugin in new[]
+        {
+            "PinMAME", "Serum", "VNI", "AltSound", "AlphaDMD",
+            "PUP", "FlexDMD", "B2S", "ScoreView"
+        })
+        {
+            SetOverride(ini, "Plugin." + plugin, "Enable", "");
+        }
+    }
+
+    static void SetOverride(string ini, string section, string key, string value) =>
+        VpxIniLayers.SetOverrides(ini, section, [(key, value)]);
 
     /// <summary>Which OpenXR runtime VPX will talk to (Windows only).</summary>
     public static string DescribeOpenXrRuntime()

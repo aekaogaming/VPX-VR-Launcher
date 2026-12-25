@@ -161,7 +161,7 @@ public sealed partial class MaintenanceViewModel(MainViewModel app) : ChildViewM
 
         var pick = await Ui.ChoiceAsync(
             "Restore this backup?",
-            "Favourites, play stats, app and VPX settings, table settings, high scores and UEVR profiles are put back as they were in the backup, "
+            "Favourites, play stats, app and VPX settings, table settings and high scores are put back as they were in the backup, "
                 + "replacing the current ones. Tables that aren't installed any more are skipped.\n\nClose any running table first.",
             ["RESTORE", "CANCEL"]
         );

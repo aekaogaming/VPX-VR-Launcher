@@ -39,7 +39,6 @@ public static class Launcher
                 tablePath,
                 vr,
                 s,
-                cabinetBackglass: null,
                 pinemhi?.Panel,
                 pinemhi?.Code
             );
