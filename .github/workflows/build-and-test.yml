@@ -1,16 +1,17 @@
-name: Build and test
+name: Build and package
 
 on:
   push:
     branches: [main, iteration-1]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
 jobs:
-  build-and-test:
+  build-test-package:
     runs-on: windows-latest
     steps:
       - name: Check out source
@@ -21,8 +22,36 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      - name: Restore and build
+      # Keep the existing smoke-test configuration: one test expects the Debug app executable.
+      - name: Build for smoke tests
         run: dotnet build SmokeTest/SmokeTest.csproj --configuration Debug
 
       - name: Run smoke tests
         run: dotnet test SmokeTest/SmokeTest.csproj --configuration Debug --no-build
+
+      # Produce an actual end-user Windows build only after tests pass.
+      - name: Publish Windows x64 application
+        run: >-
+          dotnet publish VrTableManager/VrTableManager.csproj
+          --configuration Release
+          --runtime win-x64
+          --self-contained true
+          --output artifacts/publish
+          -p:PublishSingleFile=true
+          -p:IncludeNativeLibrariesForSelfExtract=true
+          -p:EnableCompressionInSingleFile=true
+          -p:_IsPublishing=true
+
+      - name: Package application
+        shell: pwsh
+        run: |
+          Compress-Archive -Path "artifacts/publish/*" -DestinationPath "artifacts/VPX-VR-Launcher-win-x64.zip" -CompressionLevel Optimal
+          Get-Item "artifacts/VPX-VR-Launcher-win-x64.zip" | Select-Object Name, Length
+
+      - name: Upload Windows x64 artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: VPX-VR-Launcher-win-x64
+          path: artifacts/VPX-VR-Launcher-win-x64.zip
+          if-no-files-found: error
+          retention-days: 14
