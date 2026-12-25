@@ -80,15 +80,6 @@ public static class CabinetSetup
             VpxIniLayers.NoteSetToDefault(ini, section, [prefix + "Display"]);
         }
 
-        if (w == CabinetWindow.Dmd)
-        {
-            // The ScoreView plugin is what draws into that window. Off, the player's own setting decides again.
-            VpxIniLayers.SetOverrides(
-                ini,
-                "Plugin." + VpxSetup.ScoreViewPlugin,
-                [("Enable", setup.Output > 0 ? "1" : "")]
-            );
-        }
     }
 
     /// <summary>The cabinet view settings with the range VPX allows and what it uses when none is set.</summary>
