@@ -40,12 +40,6 @@ public sealed partial class PlayViewModel
             return true;
         }
 
-        // The pack's layout first: a pack that draws no backglass until it has one would get no offer this time.
-        if (pup)
-        {
-            await Task.Run(() => Launcher.PreparePupLayouts(path, vr: true, Settings));
-        }
-
         // The same choice goes to Apply, so it changes only what the dialog names.
         var flashers = await Task.Run(() => VrDmdFix.Find(path, dmds: pup, backglassFile: b2s));
         if (flashers.Count == 0)
@@ -219,11 +213,6 @@ public sealed partial class PlayViewModel
         try
         {
             var (pup, b2s) = VrPatch.Sources(Settings, item.Table);
-            // The pack's layout first, as before the offer: without a backglass in it there may be nothing to fix.
-            if (pup)
-            {
-                await Task.Run(() => Launcher.PreparePupLayouts(path, vr: true, Settings));
-            }
             var fixedOnes =
                 pup || b2s
                     ? await Task.Run(() => VrDmdFix.Apply(path, dmds: pup, backglassFile: b2s))

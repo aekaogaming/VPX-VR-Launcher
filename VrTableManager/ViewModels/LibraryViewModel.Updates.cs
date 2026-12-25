@@ -96,7 +96,6 @@ public sealed partial class LibraryViewModel
             TableUpdateCount
             + App.Addons.AddonUpdateCount
             + (App.Updates.HasVpxUpdate ? 1 : 0)
-            + (App.Updates.HasUevrUpdate ? 1 : 0)
             + (App.Updates.HasAppUpdate ? 1 : 0);
     }
 

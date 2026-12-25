@@ -473,9 +473,7 @@ public sealed partial class AddonsViewModel(MainViewModel app) : ChildViewModel(
                                 : (
                                     names.ScriptTurnsPupOff
                                         ? " The table script has usePUP = False: set it to True (VPX editor → Script) to see the pack."
-                                    : Settings.UsePupPlugin
-                                        ? " It shows on the cabinet's backglass and DMD in VR."
-                                    : " Turn on the PinUP Player plugin in Setup to see it in VR."
+                                    : " VPX's configured PinUP Player plugin settings determine how it is displayed."
                                 )
                         )
                         + installedPup.Layout.Note(
@@ -498,9 +496,7 @@ public sealed partial class AddonsViewModel(MainViewModel app) : ChildViewModel(
                             : ""
                     )
                     + (
-                        Settings.UseDisplayPlugins
-                            ? " VPX's B2S plugin should show it on the backglass display."
-                            : " Turn on VPX's FlexDMD and backglass (B2S) plugins in Setup to see it."
+                        " VPX's configured display-plugin settings determine how it is shown."
                     );
             }
             else
