@@ -27,7 +27,6 @@ public static class Launcher
         };
         // First, so everything after reads the table as it will be played.
         var pinemhi = PinemhiLaunch.Prepare(s, tablePath, table, vr, PlaySession.Log);
-        // Before anything reads the pack's screens.pup, e.g. to decide where the backglass goes.
         if (!s.ApplyVpxSettings)
         {
             foreach (var a in VpxArgs(null, tablePath))
@@ -105,7 +104,6 @@ public static class Launcher
             tablePath,
             vr,
             s,
-            null,
             pinemhi?.Panel,
             pinemhi?.Code
         );
