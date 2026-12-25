@@ -8,7 +8,7 @@
         xmlns:services="using:VrTableManager.Services"
         x:Class="VrTableManager.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Title="VR Table Manager"
+        Title="VPX VR Launcher"
         Icon="/Assets/app.ico"
         Width="1360" Height="880" MinWidth="980" MinHeight="640">
 
@@ -96,7 +96,7 @@
              RenderOptions.BitmapInterpolationMode="HighQuality" />
       <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
         <TextBlock FontFamily="{StaticResource Display}" FontWeight="Black" FontSize="26" LetterSpacing="1.2"
-                   VerticalAlignment="Center" Foreground="{StaticResource Text}" Text="TABLE MANAGER" />
+                   VerticalAlignment="Center" Foreground="{StaticResource Text}" Text="VPX VR LAUNCHER" />
       </StackPanel>
     </StackPanel>
 
