@@ -25,24 +25,6 @@ public sealed partial class MaintenanceViewModel(MainViewModel app) : ChildViewM
     void OpenVpxPrefsFolder() => App.OpenFolder(AppFolders.VpxPrefs);
 
     [RelayCommand]
-    void OpenUevrFolder()
-    {
-        if (!string.IsNullOrWhiteSpace(Settings.UevrDir))
-        {
-            App.OpenFolder(Settings.UevrDir);
-        }
-    }
-
-    [RelayCommand]
-    void OpenFpFolder()
-    {
-        if (!string.IsNullOrWhiteSpace(Settings.FpDir))
-        {
-            App.OpenFolder(Settings.FpDir);
-        }
-    }
-
-    [RelayCommand]
     void OpenPlayLog()
     {
         if (File.Exists(PlaySession.LogPath))

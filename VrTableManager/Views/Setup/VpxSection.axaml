@@ -143,25 +143,7 @@
           </StackPanel>
         </Border>
 
-        <Border Classes="panel">
-          <StackPanel Spacing="10">
-            <TextBlock Classes="h2" Text="ROMs, displays &amp; backglass" />
-            <StackPanel Spacing="10" IsEnabled="{Binding App.Play.ApplyVpxSettings}">
-              <CheckBox IsChecked="{Binding App.Play.UseBuiltInPinmame}"
-                        Content="Use VPX's built-in PinMAME (recommended)"
-                        ToolTip.Tip="In VR and desktop play, reads each table's ROMs, scores, ROM aliases and Serum colours from the table's folder. Off: VPX uses a separately installed VPinMAME, with its roms folder." />
-              <CheckBox IsChecked="{Binding App.Play.UsePupPlugin}"
-                        Content="Show PuP packs (VPX's PinUP Player plugin)"
-                        ToolTip.Tip="Plays a table's PuP pack (pupvideos in its folder) on the cabinet's backglass and DMD. Tables without one are unaffected." />
-              <CheckBox IsChecked="{Binding App.Play.UseDisplayPlugins}"
-                        Content="Use VPX's FlexDMD and backglass (B2S) plugins (recommended)"
-                        ToolTip.Tip="FlexDMD draws the DMD for tables whose script makes it (many originals, such as Jaws and Mass Effect). B2S shows a table's .directb2s backglass." />
-              <CheckBox IsChecked="{Binding App.Play.VrAutoBackglass}"
-                        Content="Add a backglass in VR to desktop tables, not VR tables (needed for PuP packs)"
-                        ToolTip.Tip="Desktop and cabinet tables have no backglass in the VR scene, so their PuP pack or .directb2s plays with nothing to show it: they get VPX's default backglass display. VR tables already have one. Off: VPX's own Add Backglass setting decides. A table setting saved in VPX always wins." />
-            </StackPanel>
-          </StackPanel>
-        </Border>
+        
 
         <Border Classes="panel">
           <StackPanel Spacing="10">
@@ -172,24 +154,16 @@
             <CheckBox IsChecked="{Binding App.Play.AutoVrRoom}"
                       Content="Turn on a table's VR room for VR play, and off for desktop play (recommended)"
                       ToolTip.Tip="Some tables have a VR room switch at the top of their script (VRRoom = 0) instead of noticing VR themselves, so in the headset they play with no cabinet and often too dark (The Getaway, Batman 66, Monster Bash). Play in VR turns it on and DESKTOP turns it off, using a copy of the script beside the table; the .vpx isn't changed. Off: tables play as they came." />
-            <CheckBox IsChecked="{Binding App.Play.OfferTableFixes}"
-                      Content="Offer the VR patch for tables whose backglass or DMD won't show in VR"
-                      ToolTip.Tip="Asks after copying or installing tables, and before a VR launch. The patch changes the table file and keeps the original. Off: you are never asked. A table's MORE menu and the button below still work." />
-            <Button Content="CHECK ALL TABLES FOR THE VR PATCH" HorizontalAlignment="Left"
-                    Command="{Binding App.Play.CheckAllForVrPatchCommand}"
-                    ToolTip.Tip="Lists the tables that need a patch to show their backglass or DMD in VR, and patches the ones you tick." />
-            <TextBlock Classes="muted" TextWrapping="Wrap" Text="{Binding App.Play.VrPatchStatus}"
-                       IsVisible="{Binding App.Play.VrPatchStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </StackPanel>
         </Border>
 
         <Border Classes="panel">
           <StackPanel Spacing="10">
-            <TextBlock Classes="h2" Text="All table engines" />
+            <TextBlock Classes="h2" Text="While a table is playing" />
             <CheckBox Content="Hide this window while any table is playing, then bring it back when the table closes"
                       IsChecked="{Binding App.Play.ReturnAfterPlay}" />
             <TextBlock Classes="muted" TextWrapping="Wrap"
-                       Text="This applies to VPX, Future Pinball and Pinball FX/M." />
+                       Text="This applies to VPX." />
           </StackPanel>
         </Border>
 
