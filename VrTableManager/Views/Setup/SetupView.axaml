@@ -53,7 +53,7 @@
             </Grid>
           </RadioButton>
 
-          <TextBlock Classes="railGroup" Text="GENERAL" />
+          <TextBlock Classes="railGroup" Text="VR &amp; GENERAL" />
           <RadioButton Classes="setupNav" GroupName="setupNav"
                        IsChecked="{Binding SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=headset}">
             <Grid ColumnDefinitions="30,*,Auto">
@@ -75,26 +75,6 @@
               <StackPanel Grid.Column="1">
                 <TextBlock Classes="navTitle" Text="Fit &amp; position" />
                 <TextBlock Classes="navSub" Text="Lockbar height, table size" />
-              </StackPanel>
-            </Grid>
-          </RadioButton>
-          <RadioButton Classes="setupNav" GroupName="setupNav"
-                       IsChecked="{Binding SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=lobby}">
-            <Grid ColumnDefinitions="30,*">
-              <TextBlock Classes="navNum" Text="06" />
-              <StackPanel Grid.Column="1">
-                <TextBlock Classes="navTitle" Text="VR lobby" />
-                <TextBlock Classes="navSub" Text="Cabinets, loading, music" />
-              </StackPanel>
-            </Grid>
-          </RadioButton>
-          <RadioButton Classes="setupNav" GroupName="setupNav"
-                       IsChecked="{Binding SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=cabinet}">
-            <Grid ColumnDefinitions="30,*">
-              <TextBlock Classes="navNum" Text="07" />
-              <StackPanel Grid.Column="1">
-                <TextBlock Classes="navTitle" Text="Pinball cabinet" />
-                <TextBlock Classes="navSub" Text="Screens, buttons, settings" />
               </StackPanel>
             </Grid>
           </RadioButton>
@@ -133,49 +113,7 @@
             </Grid>
           </RadioButton>
 
-          <TextBlock Classes="railGroup" Text="FUTURE PINBALL" />
-          <RadioButton Classes="setupNav" GroupName="setupNav"
-                       IsChecked="{Binding SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=games}">
-            <Grid ColumnDefinitions="30,*">
-              <TextBlock Classes="navNum" Text="11" />
-              <StackPanel Grid.Column="1">
-                <TextBlock Classes="navTitle" Text="Future Pinball" />
-                <TextBlock Classes="navSub" Text="Desktop, VR, BAM and PuP" />
-              </StackPanel>
-            </Grid>
-          </RadioButton>
-          <RadioButton Classes="setupNav" GroupName="setupNav"
-                       IsChecked="{Binding SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=fp-controls}">
-            <Grid ColumnDefinitions="30,*">
-              <TextBlock Classes="navNum" Text="12" />
-              <StackPanel Grid.Column="1">
-                <TextBlock Classes="navTitle" Text="Controls" />
-                <TextBlock Classes="navSub" Text="Buttons, nudge and plunger" />
-              </StackPanel>
-            </Grid>
-          </RadioButton>
 
-          <TextBlock Classes="railGroup" Text="OTHER" />
-          <RadioButton Classes="setupNav" GroupName="setupNav"
-                       IsChecked="{Binding SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=uevr}">
-            <Grid ColumnDefinitions="30,*">
-              <TextBlock Classes="navNum" Text="13" />
-              <StackPanel Grid.Column="1">
-                <TextBlock Classes="navTitle" Text="Pinball FX &amp; M" />
-                <TextBlock Classes="navSub" Text="Zen games through UEVR" />
-              </StackPanel>
-            </Grid>
-          </RadioButton>
-          <RadioButton Classes="setupNav" GroupName="setupNav"
-                       IsChecked="{Binding SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=leaderboards}">
-            <Grid ColumnDefinitions="30,*">
-              <TextBlock Classes="navNum" Text="14" />
-              <StackPanel Grid.Column="1">
-                <TextBlock Classes="navTitle" Text="Leaderboards" />
-                <TextBlock Classes="navSub" Text="Online scores, PINemHi" />
-              </StackPanel>
-            </Grid>
-          </RadioButton>
         </StackPanel>
       </ScrollViewer>
     </Border>
@@ -193,9 +131,6 @@
       <!-- 05 Fit & position -->
       <setup:FitSection DataContext="{Binding Fit}" IsVisible="{Binding $parent.((vm:MainViewModel)DataContext).SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=fit}" />
       <!-- 06 VR lobby -->
-      <setup:LobbySection DataContext="{Binding Lobby}" IsVisible="{Binding $parent.((vm:MainViewModel)DataContext).SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=lobby}" />
-
-      <setup:CabinetSection DataContext="{Binding Lobby}" IsVisible="{Binding $parent.((vm:MainViewModel)DataContext).SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=cabinet}" />
       <!-- 07 Downloads -->
       <setup:DownloadsSection DataContext="{Binding Downloads}" IsVisible="{Binding $parent.((vm:MainViewModel)DataContext).SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=downloads}" />
       <!-- 08 Updates -->
@@ -203,13 +138,9 @@
       <!-- 09 Maintenance -->
       <setup:MaintenanceSection DataContext="{Binding Maintenance}" IsVisible="{Binding $parent.((vm:MainViewModel)DataContext).SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=maintenance}" />
       <!-- 10 Future Pinball -->
-      <setup:FuturePinballSection DataContext="{Binding OtherGames}" IsVisible="{Binding $parent.((vm:MainViewModel)DataContext).SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=games}" />
       <!-- 11 Future Pinball controls -->
-      <setup:FuturePinballControlsSection DataContext="{Binding Controls}" IsVisible="{Binding $parent.((vm:MainViewModel)DataContext).SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=fp-controls}" />
       <!-- 12 Pinball FX and M -->
-      <setup:OtherGamesSection DataContext="{Binding OtherGames}" IsVisible="{Binding $parent.((vm:MainViewModel)DataContext).SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=uevr}" />
       <!-- 13 Leaderboards -->
-      <setup:LeaderboardsSection DataContext="{Binding Leaderboards}" IsVisible="{Binding $parent.((vm:MainViewModel)DataContext).SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=leaderboards}" />
     </Panel>
   </Grid>
 </UserControl>

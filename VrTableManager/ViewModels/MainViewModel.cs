@@ -47,17 +47,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public MainViewModel(IUiHost ui)
     {
         Ui = ui;
-        if (string.IsNullOrWhiteSpace(Settings.FpDir) && FpSetup.AutoDetect() is { } fp)
-        {
-            Settings.FpDir = fp;
-            Settings.Save();
-        }
-        if (string.IsNullOrWhiteSpace(Settings.UevrDir) && PfxSetup.AutoDetectUevr() is { } uevr)
-        {
-            Settings.UevrDir = uevr;
-            Settings.Save();
-        }
-
         // Built before any reads its settings: setting one can reach the others (a new VPX folder rescans My Tables).
         _children =
         [
@@ -193,16 +182,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     [RelayCommand]
     void RecheckSetup()
     {
-        if (string.IsNullOrWhiteSpace(OtherGames.FpDir) && FpSetup.AutoDetect() is { } fp)
-        {
-            OtherGames.FpDir = fp;
-        }
-
-        if (string.IsNullOrWhiteSpace(OtherGames.UevrDir) && PfxSetup.AutoDetectUevr() is { } uevr)
-        {
-            OtherGames.UevrDir = uevr;
-        }
-
         Vpx.RefreshFolderWarnings();
         Library.RefreshInstalled();
         RefreshSetupStatus();
