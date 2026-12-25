@@ -106,16 +106,14 @@ public class PlaySessionTests : SmokeBase
             "VR ini written for the lobby launch"
         );
         {
-            // VR: VPX's ScoreView plugin stays off (VPX 10.9 closed while loading it in VR).
+            // Plugin enablement is left to the player's own VPinballX.ini in both modes.
             var vrIni = IniFile.Read(VpxSetup.VrIniPath(lobbySettings));
             VpxSetup.EnsureDesktopIni(lobbySettings);
             var deskIni = IniFile.Read(VpxSetup.DesktopIniPath(lobbySettings));
             Check(
-                vrIni.GetValueOrDefault(("Plugin.ScoreView", "Enable")) == "0"
-                    && string.IsNullOrEmpty(
-                        deskIni.GetValueOrDefault(("Plugin.ScoreView", "Enable"))
-                    ),
-                "VR ini keeps VPX's ScoreView plugin off (it closed VPX 10.9 in VR); the desktop ini leaves it alone"
+                !vrIni.ContainsKey(("Plugin.ScoreView", "Enable"))
+                    && !deskIni.ContainsKey(("Plugin.ScoreView", "Enable")),
+                "VR and desktop INIs leave ScoreView plugin enablement to the player's VPX configuration"
             );
         }
 

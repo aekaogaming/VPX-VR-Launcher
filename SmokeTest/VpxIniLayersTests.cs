@@ -52,7 +52,7 @@ public class VpxIniLayersTests
                     v.GetValueOrDefault(("Player", "AAFactor")) == "2"
                         && v.GetValueOrDefault(("Player", "MSAASamples")) == "1"
                         && v.GetValueOrDefault(("PlayerVR", "AskToTurnOn")) == "0"
-                        && v.GetValueOrDefault(("Plugin.PinMAME", "Enable")) == "1"
+                        && !v.ContainsKey(("Plugin.PinMAME", "Enable"))
                         && v.GetValueOrDefault(("Input", "Mapping.LeftFlipper")) == "SDL.Pad;4"
                         && File.ReadAllText(vr.Path).StartsWith("; my settings"),
                     "layers: VR play gets the player's settings and controls, with the VR overrides on top (an empty override is no override)"
@@ -73,6 +73,19 @@ public class VpxIniLayersTests
                     "layers: disabling manager VPX settings leaves the player's INI effective and launches without -Ini"
                 )
             );
+
+            s.DesktopBloomOff = true;
+            var masterOffPlay = VpxIniLayers.Build(s, vr: false);
+            var masterOff = IniFile.Read(masterOffPlay.Path);
+            results.Add(
+                (
+                    masterOff.GetValueOrDefault(("Player", "AAFactor")) == "2"
+                        && !masterOff.ContainsKey(("PlayerVR", "AskToTurnOn"))
+                        && !masterOff.ContainsKey(("Player", "ForceBloomOff")),
+                    "layers: with manager VPX settings off, generated launches use the player's INI without VR or bloom overrides"
+                )
+            );
+            s.DesktopBloomOff = false;
 
             File.WriteAllText(own, File.ReadAllText(own).Replace("AAFactor = 2", "AAFactor = 1.5"));
             results.Add(
@@ -273,10 +286,10 @@ public class VpxIniLayersTests
             results.Add(
                 (
                     d.GetValueOrDefault(("PlayerVR", "AskToTurnOn")) == "2"
-                        && d.GetValueOrDefault(("Plugin.PinMAME", "Enable")) == "1"
+                        && !d.ContainsKey(("Plugin.PinMAME", "Enable"))
                         && !d.ContainsKey(("Player", "MSAASamples"))
                         && d.GetValueOrDefault(("Player", "AAFactor")) == "1.5",
-                    "layers: desktop play has VR off and the built-in PinMAME on (ROMs from the table's folder), without the VR overrides"
+                    "layers: desktop play has VR off and leaves PinMAME plugin settings to the player's VPX configuration"
                 )
             );
 
@@ -333,7 +346,7 @@ public class VpxIniLayersTests
                         && saved.GetValueOrDefault(("Player", "PlayfieldDisplay"))
                             == "Test TV [0, 0]"
                         && saved.GetValueOrDefault(("Player", "PlayfieldFullScreen")) == "1"
-                        && saved.GetValueOrDefault(("Plugin.ScoreView", "Enable")) == "1"
+                        && !saved.ContainsKey(("Plugin.ScoreView", "Enable"))
                         && !File.ReadAllText(VpxSetup.DesktopIniPath(s))
                             .Contains("BackglassOutput"),
                     "cabinet page: the view and each window's screen are saved in the cabinet file only"
@@ -379,11 +392,11 @@ public class VpxIniLayersTests
                 (
                     chosen == "Other TV [1920, 0]"
                         && chooses == ""
-                        && scoreOn == "1"
-                        && scoreOff == ""
+                        && string.IsNullOrEmpty(scoreOn)
+                        && string.IsNullOrEmpty(scoreOff)
                         && seededView != "1"
                         && !CabinetSetup.ReadCabinetView(s),
-                    "cabinet page: Let VPX choose beats the player's own screen, the DMD plugin goes back off, and a copy of the desktop file keeps its view"
+                    "cabinet page: Let VPX choose beats the player's own screen, screen choices don't change plugin settings, and a copy of the desktop file keeps its view"
                 )
             );
             File.Delete(cabinetFile);
@@ -455,7 +468,7 @@ public class VpxIniLayersTests
                         && !HasBlankLine(tidy.Path)
                         && !HasBlankLine(VpxSetup.DesktopIniPath(s))
                         && !HasBlankLine(VpxSetup.VrIniPath(s))
-                        && IniFile.Read(tidy.Path).ContainsKey(("Plugin.PinMAME", "Enable"))
+                        && !IniFile.Read(tidy.Path).ContainsKey(("Plugin.PinMAME", "Enable"))
                         && IniFile.Read(own).GetValueOrDefault(("Player", "MSAASamples")) == "",
                     "layers: the manager's override and play files leave out empty values and sections with no keys, before and after play; the player's file keeps them"
                 )

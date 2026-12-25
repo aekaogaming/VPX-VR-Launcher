@@ -131,7 +131,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Library.SaveTableList(); // with the catalog's pictures
         Couch.Refresh(); // makers, years, backglasses and smart collections come from it too
         Library.StartLinking(); // AUTO-LINK waits for it
-        _ = Updates.CheckUpdatesAsync(); // VPX / UEVR / BAM, in the background
+        _ = Updates.CheckUpdatesAsync(); // VPX, app, tables and add-ons, in the background
         _ = Library.LoadRuleSheetsAsync();
         _ = Library.RefreshHighScoreMapsAsync();
         if (!Catalog.IsAwaitingNewCatalog)

@@ -98,8 +98,8 @@ public class LobbyVideoTests
                 && v[("Player", "PlayfieldWidth")] == "1280"
                 && v[("Player", "PlayfieldHeight")] == "720"
                 && v[("Player", "SoundVolume")] == "0"
-                && v[("Plugin.PUP", "Enable")] == "1",
-            "recording settings: VR off, cabinet view, 1280x720 window, sound off, plugins as for VR play"
+                && !v.ContainsKey(("Plugin.PUP", "Enable")),
+            "recording settings: VR off, cabinet view, 1280x720 window, sound off, and no forced PuP plugin setting"
         );
         yield return (
             v[("TableOverride", "ViewCabRotation")] == "0",

@@ -97,8 +97,8 @@ public class VrPatchTests
         var applied = VrPatch.Apply(settings, table);
         results.Add(
             (
-                File.ReadAllText(screens) == "the VR layout",
-                "VR patch: patching puts the pack on its VR layout"
+                File.ReadAllText(screens).Length == 0,
+                "VR patch: patching the table leaves the PuP pack layout untouched"
             )
         );
         results.Add(

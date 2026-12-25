@@ -274,7 +274,9 @@ public static class VpxIniLayers
             File.WriteAllText(path, "");
         }
 
-        var overrides = Overrides(s, mode).ToList();
+        List<KeyValuePair<(string Section, string Key), string>> overrides = s.ApplyVpxSettings
+            ? Overrides(s, mode).ToList()
+            : [];
         foreach (
             var section in overrides.GroupBy(kv => kv.Key.Section, StringComparer.OrdinalIgnoreCase)
         )
@@ -282,7 +284,10 @@ public static class VpxIniLayers
             IniFile.SetMany(path, section.Key, section.Select(kv => (kv.Key.Key, kv.Value)));
         }
 
-        var launch = Forced(s, mode).Concat(extra ?? []).ToList();
+        IEnumerable<(string Section, string Key, string Value)> forced = s.ApplyVpxSettings
+            ? Forced(s, mode)
+            : [];
+        var launch = forced.Concat(extra ?? []).ToList();
         foreach (var section in launch.GroupBy(e => e.Section, StringComparer.OrdinalIgnoreCase))
         {
             IniFile.SetMany(path, section.Key, section.Select(e => (e.Key, e.Value)));
