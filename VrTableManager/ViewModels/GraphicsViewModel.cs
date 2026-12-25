@@ -133,7 +133,7 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
     VpxGraphics CurrentGraphics() =>
         new()
         {
-            RenderScale = ParseScale(GfxRenderScale),
+            RenderScale = GfxRenderScale,
             Msaa = GfxMsaa,
             PostAa = GfxPostAa,
             Reflections = GfxReflections,
@@ -195,8 +195,8 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
     partial void OnGfxScreenSpaceReflectionsChanged(bool value) => SaveGraphics();
     partial void OnGfxAnisotropicFilteringChanged(bool value) => SaveGraphics();
     partial void OnGfxCompressTexturesChanged(bool value) => SaveGraphics();
-    partial void OnGfxMaxTextureDimensionChanged(int value) => SaveGraphics();
-    partial void OnGfxRampDetailChanged(int value) => SaveGraphics();
+    partial void OnGfxMaxTextureDimensionChanged(double value) => SaveGraphics();
+    partial void OnGfxRampDetailChanged(double value) => SaveGraphics();
     partial void OnGfxUnstretchBallChanged(bool value) => SaveGraphics();
     partial void OnGfxDisableBallLightingChanged(bool value) => SaveGraphics();
     partial void OnGfxLegacyBallShadowsChanged(bool value) => SaveGraphics();
