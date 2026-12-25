@@ -21,6 +21,7 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
     public string[] AoNames { get; } = VpxGraphics.AoNames;
     public string[] SharpenNames { get; } = VpxGraphics.SharpenNames;
     public string[] FpsNames { get; } = VpxGraphics.FpsNames;
+    public string[] MaxTextureDimensionNames { get; } = ["512", "1024", "2048", "4096", "8192", "16384"];
 
     [ObservableProperty]
     public partial string GfxRenderScale { get; set; } = "100%";
@@ -47,14 +48,26 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
     public partial int GfxFps { get; set; }
 
     [ObservableProperty]
+    public partial bool GfxScreenSpaceReflections { get; set; }
+    [ObservableProperty]
+    public partial bool GfxAnisotropicFiltering { get; set; }
+    [ObservableProperty]
+    public partial bool GfxCompressTextures { get; set; }
+    [ObservableProperty]
+    public partial int GfxMaxTextureDimension { get; set; } = 16384;
+    [ObservableProperty]
+    public partial int GfxRampDetail { get; set; } = 10;
+    [ObservableProperty]
+    public partial bool GfxUnstretchBall { get; set; }
+    [ObservableProperty]
+    public partial bool GfxDisableBallLighting { get; set; }
+    [ObservableProperty]
+    public partial bool GfxLegacyBallShadows { get; set; }
+    [ObservableProperty]
     public partial string GraphicsPresetLabel { get; set; } = "";
 
     [ObservableProperty]
     public partial string GraphicsStatus { get; set; } = "";
-
-    /// <summary>Additional Player keys found in the effective VR INI, including keys added by custom VPX builds.</summary>
-    [ObservableProperty]
-    public partial string AdvancedSettingsText { get; set; } = "No additional Player settings were found.";
 
     /// <summary>VR play uses the panel's graphics settings; off, VPX's own (<see cref="AppSettings.UseVrGraphics"/>).</summary>
     [ObservableProperty]
@@ -97,15 +110,6 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
         {
             var effective = VpxIniLayers.Effective(Settings, vr: true); // what VR play will use, own settings included
             var g = VpxGraphics.Read(effective);
-            var additional = effective
-                .Where(k => k.Key.Section.Equals("Player", StringComparison.OrdinalIgnoreCase)
-                    && !VpxGraphics.IsGraphicsKey(k.Key))
-                .OrderBy(k => k.Key.Key, StringComparer.OrdinalIgnoreCase)
-                .Select(k => $"{k.Key.Key} = {(string.IsNullOrEmpty(k.Value) ? "(VPX default)" : k.Value)}")
-                .ToArray();
-            AdvancedSettingsText = additional.Length == 0
-                ? "No additional Player settings are currently present in the effective VR INI."
-                : string.Join(Environment.NewLine, additional);
             GfxRenderScale =
                 RenderScales.FirstOrDefault(s => Math.Abs(ParseScale(s) - g.RenderScale) < 0.001)
                 ?? ScaleText(g.RenderScale);
@@ -116,6 +120,14 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
             GfxBloom = g.Bloom;
             GfxSharpen = g.Sharpen;
             GfxFps = g.FpsOverlay;
+            GfxScreenSpaceReflections = g.ScreenSpaceReflections;
+            GfxAnisotropicFiltering = g.AnisotropicFiltering;
+            GfxCompressTextures = g.CompressTextures;
+            GfxMaxTextureDimension = g.MaxTextureDimension;
+            GfxRampDetail = g.RampDetail;
+            GfxUnstretchBall = g.UnstretchBall;
+            GfxDisableBallLighting = g.DisableBallLighting;
+            GfxLegacyBallShadows = g.LegacyBallShadows;
             GraphicsPresetLabel = g.PresetName is { } p
                 ? $"Matches the {p} preset"
                 : "Custom settings";
@@ -138,6 +150,14 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
             Bloom = GfxBloom,
             Sharpen = GfxSharpen,
             FpsOverlay = GfxFps,
+            ScreenSpaceReflections = GfxScreenSpaceReflections,
+            AnisotropicFiltering = GfxAnisotropicFiltering,
+            CompressTextures = GfxCompressTextures,
+            MaxTextureDimension = GfxMaxTextureDimension,
+            RampDetail = GfxRampDetail,
+            UnstretchBall = GfxUnstretchBall,
+            DisableBallLighting = GfxDisableBallLighting,
+            LegacyBallShadows = GfxLegacyBallShadows,
         };
 
     void SaveGraphics()
@@ -177,6 +197,14 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
     partial void OnGfxSharpenChanged(int value) => SaveGraphics();
 
     partial void OnGfxFpsChanged(int value) => SaveGraphics();
+    partial void OnGfxScreenSpaceReflectionsChanged(bool value) => SaveGraphics();
+    partial void OnGfxAnisotropicFilteringChanged(bool value) => SaveGraphics();
+    partial void OnGfxCompressTexturesChanged(bool value) => SaveGraphics();
+    partial void OnGfxMaxTextureDimensionChanged(int value) => SaveGraphics();
+    partial void OnGfxRampDetailChanged(int value) => SaveGraphics();
+    partial void OnGfxUnstretchBallChanged(bool value) => SaveGraphics();
+    partial void OnGfxDisableBallLightingChanged(bool value) => SaveGraphics();
+    partial void OnGfxLegacyBallShadowsChanged(bool value) => SaveGraphics();
 
     [RelayCommand]
     void ApplyGraphicsPreset(string name)

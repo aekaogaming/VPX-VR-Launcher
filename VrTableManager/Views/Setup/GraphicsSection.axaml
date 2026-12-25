@@ -46,7 +46,7 @@
                 </ItemsControl.ItemTemplate>
               </ItemsControl>
             </Grid>
-            <Grid ColumnDefinitions="210,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
+            <Grid ColumnDefinitions="210,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto,Auto">
               <Grid.Styles>
                 <Style Selector="Grid > TextBlock.k">
                   <Setter Property="FontWeight" Value="SemiBold" />
@@ -93,6 +93,38 @@
               <TextBlock Grid.Row="7" Classes="k" Text="Frame rate overlay" />
               <ComboBox Grid.Row="7" Grid.Column="1" ItemsSource="{Binding FpsNames}" SelectedIndex="{Binding GfxFps}" />
               <TextBlock Grid.Row="7" Grid.Column="2" Classes="muted" Text="Shows VPX's frame rate in the headset while you tune. (F11 toggles it in a game.)" />
+
+              <TextBlock Grid.Row="8" Classes="k" Text="Screen-space reflections" />
+              <CheckBox Grid.Row="8" Grid.Column="1" Content="Enable additive reflections" IsChecked="{Binding GfxScreenSpaceReflections}" Margin="0,5" />
+              <TextBlock Grid.Row="8" Grid.Column="2" Classes="muted" Text="Adds global screen-space reflections where a table enables them." />
+
+              <TextBlock Grid.Row="9" Classes="k" Text="Anisotropic filtering" />
+              <CheckBox Grid.Row="9" Grid.Column="1" Content="Force anisotropic filtering" IsChecked="{Binding GfxAnisotropicFiltering}" Margin="0,5" />
+              <TextBlock Grid.Row="9" Grid.Column="2" Classes="muted" Text="Keeps angled textures clearer, with a small performance cost." />
+
+              <TextBlock Grid.Row="10" Classes="k" Text="Texture compression" />
+              <CheckBox Grid.Row="10" Grid.Column="1" Content="Compress textures" IsChecked="{Binding GfxCompressTextures}" Margin="0,5" />
+              <TextBlock Grid.Row="10" Grid.Column="2" Classes="muted" Text="Reduces GPU memory use; textures are prepared and cached on first load. BGFX only." />
+
+              <TextBlock Grid.Row="11" Classes="k" Text="Maximum texture dimension" />
+              <ComboBox Grid.Row="11" Grid.Column="1" ItemsSource="{Binding MaxTextureDimensionNames}" SelectedIndex="5" />
+              <TextBlock Grid.Row="11" Grid.Column="2" Classes="muted" Text="Images larger than this are scaled down when loaded. Lower limits reduce memory use but can soften large artwork." />
+
+              <TextBlock Grid.Row="12" Classes="k" Text="Ramp and rubber detail" />
+              <Slider Grid.Row="12" Grid.Column="1" Minimum="1" Maximum="10" TickFrequency="1" IsSnapToTickEnabled="True" Value="{Binding GfxRampDetail}" />
+              <TextBlock Grid.Row="12" Grid.Column="2" Classes="muted" Text="Mesh detail level for ramps and rubbers. Higher values add geometry." />
+
+              <TextBlock Grid.Row="13" Classes="k" Text="Ball rendering" />
+              <CheckBox Grid.Row="13" Grid.Column="1" Content="Unstretch ball" IsChecked="{Binding GfxUnstretchBall}" Margin="0,5" />
+              <TextBlock Grid.Row="13" Grid.Column="2" Classes="muted" Text="Compensates for ball stretching in the rendered view." />
+
+              <TextBlock Grid.Row="14" Classes="k" Text="Ball lighting" />
+              <CheckBox Grid.Row="14" Grid.Column="1" Content="Disable ball lighting" IsChecked="{Binding GfxDisableBallLighting}" Margin="0,5" />
+              <TextBlock Grid.Row="14" Grid.Column="2" Classes="muted" Text="Removes lighting and reflection effects on the ball." />
+
+              <TextBlock Grid.Row="15" Classes="k" Text="Legacy ball shadows" />
+              <CheckBox Grid.Row="15" Grid.Column="1" Content="Use legacy shadow heuristic" IsChecked="{Binding GfxLegacyBallShadows}" Margin="0,5" />
+              <TextBlock Grid.Row="15" Grid.Column="2" Classes="muted" Text="Compatibility option for pre-10.8 tables; can cause rendering quirks and applies when a table loads." />
             </Grid>
             </StackPanel>
             <TextBlock Classes="body" Foreground="{StaticResource Lamp}" Text="{Binding GraphicsStatus}"
@@ -102,20 +134,6 @@
             <WrapPanel>
               <Button Classes="small" Content="OPEN VR SETTINGS FILE" Margin="0,0,8,0" Command="{Binding App.Vpx.OpenVrIniCommand}" />
             </WrapPanel>
-          </StackPanel>
-        </Border>
-
-        <Border Classes="panel">
-          <StackPanel Spacing="8">
-            <TextBlock Classes="h2" Text="Additional VPX settings" />
-            <TextBlock Classes="body"
-                       Text="Other settings found in the effective VR [Player] configuration are listed here, including custom keys used by modified VPX builds. This list is read-only: unknown settings are shown as stored and are not changed by this panel." />
-            <Border Background="#0C0C0E" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="12">
-              <ScrollViewer MaxHeight="260" HorizontalScrollBarVisibility="Disabled">
-                <TextBlock Classes="mono" Text="{Binding AdvancedSettingsText}" TextWrapping="Wrap" />
-              </ScrollViewer>
-            </Border>
-            <TextBlock Classes="muted" Text="Only keys present in the active INI are shown. A setting omitted from the file may still be supported by VPX and using its built-in default." />
           </StackPanel>
         </Border>
 

@@ -32,6 +32,14 @@ public sealed record VpxGraphics
 
     /// <summary>[Player] ShowFPS: 0 off, 1 FPS, 2 full overlay.</summary>
     public int FpsOverlay { get; init; }
+    public bool ScreenSpaceReflections { get; init; } = true;
+    public bool AnisotropicFiltering { get; init; } = true;
+    public bool CompressTextures { get; init; } = true;
+    public int MaxTextureDimension { get; init; } = 16384;
+    public int RampDetail { get; init; } = 10;
+    public bool UnstretchBall { get; init; }
+    public bool DisableBallLighting { get; init; }
+    public bool LegacyBallShadows { get; init; }
 
     public static readonly string[] MsaaNames = ["Off", "4×", "6×", "8×"];
     public static readonly string[] PostAaNames =
@@ -137,6 +145,14 @@ public sealed record VpxGraphics
             Bloom = !Bool("ForceBloomOff", false),
             Sharpen = Int("Sharpen", 0, 2),
             FpsOverlay = Int("ShowFPS", 0, 2),
+            ScreenSpaceReflections = Bool("SSRefl", true),
+            AnisotropicFiltering = Bool("ForceAnisotropicFiltering", true),
+            CompressTextures = Bool("CompressTextures", true),
+            MaxTextureDimension = Math.Clamp(Int("MaxTexDimension", 16384, 16384), 512, 16384),
+            RampDetail = Math.Clamp(Int("AlphaRampAccuracy", 10, 10), 1, 10),
+            UnstretchBall = Bool("BallAntiStretch", false),
+            DisableBallLighting = Bool("DisableLightingForBalls", false),
+            LegacyBallShadows = Bool("LegacyTableBallShadows", false),
         };
     }
 
@@ -152,6 +168,14 @@ public sealed record VpxGraphics
         "ForceBloomOff",
         "Sharpen",
         "ShowFPS",
+        "SSRefl",
+        "ForceAnisotropicFiltering",
+        "CompressTextures",
+        "MaxTexDimension",
+        "AlphaRampAccuracy",
+        "BallAntiStretch",
+        "DisableLightingForBalls",
+        "LegacyTableBallShadows",
     ];
 
     public static bool IsGraphicsKey((string Section, string Key) k) =>
@@ -171,6 +195,14 @@ public sealed record VpxGraphics
             ("ForceBloomOff", Bloom ? "0" : "1"),
             ("Sharpen", Sharpen.ToString()),
             ("ShowFPS", FpsOverlay.ToString()),
+            ("SSRefl", ScreenSpaceReflections ? "1" : "0"),
+            ("ForceAnisotropicFiltering", AnisotropicFiltering ? "1" : "0"),
+            ("CompressTextures", CompressTextures ? "1" : "0"),
+            ("MaxTexDimension", MaxTextureDimension.ToString()),
+            ("AlphaRampAccuracy", RampDetail.ToString()),
+            ("BallAntiStretch", UnstretchBall ? "1" : "0"),
+            ("DisableLightingForBalls", DisableBallLighting ? "1" : "0"),
+            ("LegacyTableBallShadows", LegacyBallShadows ? "1" : "0"),
         };
         VpxIniLayers.SetOverrides(iniPath, "Player", values);
     }
