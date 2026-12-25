@@ -57,16 +57,16 @@ public sealed partial class LibraryViewModel
     public double CardWidth =>
         CardSize switch
         {
-            "Medium" => 220,
-            "Small" => 184,
-            _ => 264,
+            "Medium" => 520,
+            "Small" => 480,
+            _ => 560,
         };
     public double CardArtHeight =>
         CardSize switch
         {
-            "Medium" => 250,
-            "Small" => 200,
-            _ => 300,
+            "Medium" => 190,
+            "Small" => 170,
+            _ => 210,
         };
     public bool ShowCardArt => CardSize != "Text";
 
