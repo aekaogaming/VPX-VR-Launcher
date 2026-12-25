@@ -223,6 +223,9 @@ public sealed class AppSettings
     /// </summary>
     public bool OfferTableFixes { get; set; } = true;
 
+    /// <summary>Whether VPX uses its built-in PinMAME; retained internally for PINemHi launch handling.</summary>
+    public bool UseBuiltInPinmame { get; set; } = true;
+
     /// <summary>
     /// PINemHi (pinemhi.com) takes part in launches (<see cref="Pinemhi"/>): for every table with
     /// <see cref="PinemhiAllTables"/>, else those switched on themselves. Off: no table uses it.
