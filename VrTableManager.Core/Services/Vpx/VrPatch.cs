@@ -1,25 +1,19 @@
 namespace VrTableManager.Services;
 
 /// <summary>
-/// The VR patch (<see cref="VrDmdFix"/>) for an installed table: whether it needs it, and applying it. Used before
-/// a VR launch and by the list shown after copying or installing tables and from Setup.
+/// Finds and applies the optional VR DMD/backglass table-file fix. Plugin choices and PuP layout preparation are
+/// left to VPX and the pack itself; this class only inspects and, when explicitly requested, edits the table.
 /// </summary>
 public static class VrPatch
 {
-    /// <summary>What could draw on the cabinet: a PuP pack (DMD and backglass), or the table's .directb2s.</summary>
+    /// <summary>Whether the table has a PuP pack or directb2s backglass available to draw on.</summary>
     public static (bool Pup, bool B2s) Sources(AppSettings s, InstalledTable t) =>
         (
-            s.UsePupPlugin && PupPacks.StateOf(t).Folders.Count > 0,
-            s.UseDisplayPlugins && File.Exists(Backglasses.PathFor(t.TablePath))
+            PupPacks.StateOf(t).Folders.Count > 0,
+            File.Exists(Backglasses.PathFor(t.TablePath))
         );
 
-    /// <summary>The pack files a layout is read from. Videos and pictures aren't needed to check a table.</summary>
-    static readonly string[] LayoutExtensions = [".pup", ".bat", ".cmd", ".txt", ".ini"];
-
-    /// <summary>
-    /// The parts the patch would change; empty when the table doesn't need it, or VPX can't use it. Changes
-    /// nothing: the PuP pack's VR layout, which decides whether there's a backglass, is tried on a copy.
-    /// </summary>
+    /// <summary>The parts the optional table-file fix would change; empty when the table doesn't need it.</summary>
     public static IReadOnlyList<VrDmdFix.Flasher> Needed(AppSettings s, InstalledTable t)
     {
         if (
@@ -37,55 +31,7 @@ public static class VrPatch
             return [];
         }
 
-        if (!pup)
-        {
-            return VrDmdFix.Find(t.TablePath, dmds: false, backglassFile: b2s);
-        }
-
-        var temp = Directory.CreateTempSubdirectory("vrtm-check-").FullName;
-        try
-        {
-            var packs = Path.Combine(temp, PupPacks.FolderName);
-            CopyLayoutFiles(
-                Path.Combine(Path.GetDirectoryName(t.TablePath)!, PupPacks.FolderName),
-                packs
-            );
-            // As Launcher.PreparePupLayouts does before a VR launch.
-            PupPackOptions.SwitchFor(packs, vr: true);
-            PupPackOptions.SetUpOnce(packs);
-            PupPackOptions.DropCabinetFrames(packs);
-            PupPackOptions.WriteMissingEchoes(packs);
-            return VrDmdFix.Find(t.TablePath, dmds: true, backglassFile: b2s, packsIn: temp);
-        }
-        finally
-        {
-            try
-            {
-                Directory.Delete(temp, recursive: true);
-            }
-            catch (Exception e) when (e is IOException or UnauthorizedAccessException) { }
-        }
-    }
-
-    static void CopyLayoutFiles(string from, string to)
-    {
-        Directory.CreateDirectory(to);
-        foreach (var file in Directory.EnumerateFiles(from))
-        {
-            var name = Path.GetFileName(file);
-            if (
-                name.StartsWith(".vrtm-", StringComparison.OrdinalIgnoreCase)
-                || LayoutExtensions.Contains(Path.GetExtension(name).ToLowerInvariant())
-            )
-            {
-                File.Copy(file, Path.Combine(to, name));
-            }
-        }
-
-        foreach (var dir in Directory.EnumerateDirectories(from))
-        {
-            CopyLayoutFiles(dir, Path.Combine(to, Path.GetFileName(dir)));
-        }
+        return VrDmdFix.Find(t.TablePath, dmds: pup, backglassFile: b2s);
     }
 
     /// <summary>Patches the table, keeping the original. Returns what was changed.</summary>
@@ -97,11 +43,6 @@ public static class VrPatch
         }
 
         var (pup, b2s) = Sources(s, t);
-        if (pup)
-        {
-            Launcher.PreparePupLayouts(t.TablePath, vr: true, s);
-        }
-
         return VrDmdFix.Apply(t.TablePath, dmds: pup, backglassFile: b2s);
     }
 
