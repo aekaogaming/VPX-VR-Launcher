@@ -105,6 +105,20 @@
           </StackPanel>
         </Border>
 
+        <Border Classes="panel">
+          <StackPanel Spacing="8">
+            <TextBlock Classes="h2" Text="Additional VPX settings" />
+            <TextBlock Classes="body"
+                       Text="Other settings found in the effective VR [Player] configuration are listed here, including custom keys used by modified VPX builds. This list is read-only: unknown settings are shown as stored and are not changed by this panel." />
+            <Border Background="#0C0C0E" BorderBrush="{StaticResource Line}" BorderThickness="1" CornerRadius="6" Padding="12">
+              <ScrollViewer MaxHeight="260" HorizontalScrollBarVisibility="Disabled">
+                <TextBlock Classes="mono" Text="{Binding AdvancedSettingsText}" TextWrapping="Wrap" />
+              </ScrollViewer>
+            </Border>
+            <TextBlock Classes="muted" Text="Only keys present in the active INI are shown. A setting omitted from the file may still be supported by VPX and using its built-in default." />
+          </StackPanel>
+        </Border>
+
         <Button Classes="small setupNext" Content="NEXT: HEADSET  ›" Command="{Binding App.ShowSetupSectionCommand}" CommandParameter="headset" />
       </StackPanel>
     </Grid>
