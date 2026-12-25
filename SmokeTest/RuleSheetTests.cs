@@ -98,7 +98,9 @@ public class RuleSheetTests
         // so VPX's own VPinballX.ini remains authoritative.
         var vs = new AppSettings { VpxDir = Path.Combine(root, "display-vpx") };
         foreach (var plugin in new[] { "PinMAME", "AlphaDMD", "PUP", "FlexDMD", "B2S", "ScoreView" })
+        {
             IniFile.Set(VpxSetup.VrIniPath(vs), "Plugin." + plugin, "Enable", "1");
+        }
         VpxSetup.EnsureVrIni(vs);
         var pluginOverrides = new[] { "PinMAME", "AlphaDMD", "PUP", "FlexDMD", "B2S", "ScoreView" }
             .Select(plugin => IniFile.Read(VpxSetup.VrIniPath(vs)).GetValueOrDefault(("Plugin." + plugin, "Enable")));

@@ -1229,18 +1229,7 @@ public class PupPackTests
             "once set up, a layout picked by hand later is left alone"
         );
 
-        IniFile.Set(VpxSetup.VrIniPath(auto), "PlayerVR", "AddBackglass", "1"); // as if saved globally in VPX
-        VpxSetup.EnsureVrIni(auto);
-        var play = VpxIniLayers.Build(auto, vr: true, extra: [("PlayerVR", "AddBackglass", "0")]);
-        var inPlay = IniFile.Read(play.Path).GetValueOrDefault(("PlayerVR", "AddBackglass"));
-        var saved = play.SaveBack();
-        var global = IniFile
-            .Read(VpxSetup.VrIniPath(auto))
-            .GetValueOrDefault(("PlayerVR", "AddBackglass"));
-        yield return (
-            inPlay == "0" && saved == 0 && global == "1",
-            $"VR backglass: one table's pick goes in that launch's play file only; VPX's global value is untouched ({inPlay}/{saved}/{global})"
-        );
+        // Automatic backglass overrides were removed; VPX and the table now own this setting.
     }
 
     const string FuturamaPlaylists =
