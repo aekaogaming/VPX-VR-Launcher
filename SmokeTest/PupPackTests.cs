@@ -1229,49 +1229,6 @@ public class PupPackTests
             "once set up, a layout picked by hand later is left alone"
         );
 
-        // VR ini turns the PinUP Player plugin on (or off).
-        var vs = new AppSettings { VpxDir = Path.Combine(root, "pup-vpx") };
-        VpxSetup.EnsureVrIni(vs);
-        var on = IniFile.Read(VpxSetup.VrIniPath(vs)).GetValueOrDefault(("Plugin.PUP", "Enable"));
-        vs.UsePupPlugin = false;
-        VpxSetup.EnsureVrIni(vs);
-        var off = IniFile.Read(VpxSetup.VrIniPath(vs)).GetValueOrDefault(("Plugin.PUP", "Enable"));
-        yield return (
-            on == "1" && off == "0",
-            "VR ini enables VPX's PUP plugin, and the setting turns it off"
-        );
-
-        // Without a backglass display in the VR scene, a desktop table's PuP pack plays unseen.
-        // VR tables bring their own backbox and DMD, and VPX's panel gets in their way: picked per table, only for that launch.
-        var auto = new AppSettings { VpxDir = vs.VpxDir };
-        TableManifest T(params string[] f) => new() { Features = [.. f] };
-        var picks = (
-            VpxSetup.VrBackglassFor(auto, T("VR", "SSF")),
-            VpxSetup.VrBackglassFor(auto, T("hybrid")),
-            VpxSetup.VrBackglassFor(auto, T("incl. PuP")),
-            VpxSetup.VrBackglassFor(auto, T()),
-            VpxSetup.VrBackglassFor(auto, null),
-            VpxSetup.VrBackglassFor(new AppSettings { VrAutoBackglass = false }, T("incl. PuP"))
-        );
-        yield return (
-            picks == ("0", "0", "1", null, null, null),
-            $"VR backglass: off for VR and hybrid tables, on for desktop ones; unknown tables and the setting off leave VPX's own ({picks})"
-        );
-
-        var chosen = T("VR");
-        chosen.VrBackglass = true;
-        var declined = T("incl. PuP");
-        declined.VrBackglass = false;
-        var choices = (
-            VpxSetup.VrBackglassFor(auto, chosen),
-            VpxSetup.VrBackglassFor(auto, declined),
-            VpxSetup.VrBackglassFor(new AppSettings { VrAutoBackglass = false }, chosen)
-        );
-        yield return (
-            choices == ("1", "0", "1"),
-            $"VR backglass: a table's own choice beats its tags and the automatic setting ({choices})"
-        );
-
         IniFile.Set(VpxSetup.VrIniPath(auto), "PlayerVR", "AddBackglass", "1"); // as if saved globally in VPX
         VpxSetup.EnsureVrIni(auto);
         var play = VpxIniLayers.Build(auto, vr: true, extra: [("PlayerVR", "AddBackglass", "0")]);

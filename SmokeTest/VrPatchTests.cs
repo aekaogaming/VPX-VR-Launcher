@@ -53,7 +53,6 @@ public class VrPatchTests
         var settings = new AppSettings
         {
             VpxDir = Path.Combine(root, "vr patch", "vpx"),
-            UsePupPlugin = true,
         };
         var results = new List<(bool, string)>();
 

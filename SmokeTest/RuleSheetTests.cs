@@ -94,21 +94,17 @@ public class RuleSheetTests
             "rules menu: the Primer first, then instruction cards (other languages last)"
         );
 
-        // VR ini turns FlexDMD and B2S on (or off).
+        // The manager must not force plugin states: clear overrides left by older versions
+        // so VPX's own VPinballX.ini remains authoritative.
         var vs = new AppSettings { VpxDir = Path.Combine(root, "display-vpx") };
-        string? Read(string plugin) =>
-            IniFile.Read(VpxSetup.VrIniPath(vs)).GetValueOrDefault(("Plugin." + plugin, "Enable"));
+        foreach (var plugin in new[] { "PinMAME", "AlphaDMD", "PUP", "FlexDMD", "B2S", "ScoreView" })
+            IniFile.Set(VpxSetup.VrIniPath(vs), "Plugin." + plugin, "Enable", "1");
         VpxSetup.EnsureVrIni(vs);
-        var on = (Read("FlexDMD"), Read("B2S"));
+        var pluginOverrides = new[] { "PinMAME", "AlphaDMD", "PUP", "FlexDMD", "B2S", "ScoreView" }
+            .Select(plugin => IniFile.Read(VpxSetup.VrIniPath(vs)).GetValueOrDefault(("Plugin." + plugin, "Enable")));
         yield return (
-            (Read("PinMAME"), Read("AlphaDMD")) == ("1", "1"),
-            "VR ini enables AlphaDMD with the built-in PinMAME, for segment score displays"
-        );
-        vs.UseDisplayPlugins = false;
-        VpxSetup.EnsureVrIni(vs);
-        yield return (
-            on == ("1", "1") && (Read("FlexDMD"), Read("B2S")) == ("0", "0"),
-            "VR ini enables VPX's FlexDMD and B2S plugins, and the setting turns them off"
+            pluginOverrides.All(value => value == ""),
+            "VR ini clears legacy plugin overrides and leaves plugin choices to VPX"
         );
     }
 }
