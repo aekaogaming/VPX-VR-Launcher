@@ -33,23 +33,14 @@
           <Button Margin="0,0,10,6" Content="＋  ADD A TABLE FILE…" Command="{Binding AddTableFileCommand}"
                   ToolTip.Tip="Install a table zip (or .vpx / .fpt) you already downloaded yourself" />
           <Button Margin="0,0,10,6" Content="⟳  RESCAN" Command="{Binding RescanCommand}" />
-          <Button Margin="0,0,10,6" Content="✚  VR PATCH ALL TABLES" Command="{Binding App.Play.CheckAllForVrPatchCommand}"
-                  IsVisible="{Binding App.Play.IsVrMode}"
-                  ToolTip.Tip="Lists the tables that need a patch to show their backglass or DMD in VR, and patches the ones you tick." />
-          <Button Margin="0,0,10,6" Content="◆  GET LOBBY MEDIA" Command="{Binding App.Media.GetAllLobbyMediaCommand}" IsVisible="{Binding !App.Media.IsBatchRecording}"
-                  ToolTip.Tip="For every table shown: fills in what's missing of its playfield video, loading video, attract audio and wheel art from the catalog's media packs, then can record playfield videos in VPX for the rest. Search or filter first to do only some tables." />
-          <Button Margin="0,0,10,6" Content="{Binding App.Media.BatchRecordingText}" Command="{Binding App.Media.StopBatchRecordingCommand}" IsVisible="{Binding App.Media.IsBatchRecording}"
-                  ToolTip.Tip="Stops the table that's being done (its download or VPX recording) and skips the rest" />
-          <Button Margin="0,0,10,6" Classes="primary" Content="{Binding App.Lobby.LaunchLobbyText}" Command="{Binding App.Lobby.LaunchLobbyCommand}"
-                  IsEnabled="{Binding !App.Lobby.IsLobbyRunning}"
-                  ToolTip.Tip="Pick and play tables in the lobby: in your headset, or on a pinball cabinet's screens. First time: downloads Godot (117 MB) and builds the lobby." />
+          
+          
+          
+          
         </WrapPanel>
       </Grid>
       <TextBlock Foreground="{StaticResource Lamp}" FontWeight="SemiBold" Text="{Binding App.Status.Text}" TextWrapping="Wrap"
                  IsVisible="{Binding App.Status.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-      <!-- What the VR patch check is doing or found (also under Setup's button). -->
-      <TextBlock Classes="muted" Text="{Binding App.Play.VrPatchStatus}" TextWrapping="Wrap"
-                 IsVisible="{Binding App.Play.VrPatchStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 
       <!-- Table updates banner: one slim line -->
       <Border CornerRadius="10" Padding="14,6" BorderBrush="{StaticResource Insert}" BorderThickness="1" Background="#14E5483B"
@@ -87,7 +78,7 @@
         <ComboBox Classes.active="{Binding $self.SelectedIndex, Converter={x:Static v:Converters.NonZero}}" ItemsSource="{Binding App.Catalog.MachineTypes}" SelectedItem="{Binding InstalledTypeFilter}" MinWidth="150" Margin="0,0,12,8" VerticalAlignment="Center" ToolTip.Tip="Solid state (1977 on), electro-mechanical, or original designs. From the catalog, so tables not linked to it only show under Any type" />
         <ComboBox Classes.active="{Binding $self.SelectedIndex, Converter={x:Static v:Converters.NonZero}}" ItemsSource="{Binding InstalledThemes}" SelectedItem="{Binding InstalledThemeFilter}" MinWidth="150" MaxDropDownHeight="420" Margin="0,0,12,8" VerticalAlignment="Center" ToolTip.Tip="What the machine is about, from the catalog" />
         <ComboBox Classes.active="{Binding $self.SelectedIndex, Converter={x:Static v:Converters.NonZero}}" ItemsSource="{Binding InstalledCollections}" SelectedItem="{Binding InstalledCollectionChoice}" MinWidth="190" MaxDropDownHeight="520" Margin="0,0,8,8" VerticalAlignment="Center"
-                  ToolTip.Tip="Your own collections, then smart ones that fill themselves (Never played, New this month … and ones you save). All are filters in the VR lobby too (B / Tab)">
+                  ToolTip.Tip="Your own collections, then smart ones that fill themselves (Never played, New this month … and ones you save). Saved collections you can use as filters in My Tables">
           <ComboBox.ItemTemplate>
             <DataTemplate x:DataType="vm:CollectionOption">
               <DockPanel>
@@ -129,7 +120,7 @@
                    ToolTip.Tip="How many tables the search and filters show, of all you have installed" />
         <TextBlock Classes="mono" VerticalAlignment="Center" Margin="0,0,0,8"
                    Text="{Binding InstalledSizeText, StringFormat='{}{0} on disk'}"
-                   ToolTip.Tip="Favourites and plays are shared with the VR lobby" />
+                   ToolTip.Tip="Disk space used by installed tables" />
       </WrapPanel>
       <TextBlock Classes="body" Text="{Binding InstalledEmptyText}"
                  IsVisible="{Binding InstalledEmptyText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
@@ -150,12 +141,12 @@
       </Border>
     </StackPanel>
 
-    <!-- A–Z rail: a letter jumps to its first table, as in the VR lobby (only while the list is A–Z). -->
+    <!-- A–Z rail: a letter jumps to its first table (only while the list is A–Z). -->
     <ItemsControl DockPanel.Dock="Right" Classes="letterRail" Margin="0,8,6,8"
                   x:Name="InstalledLetterRail" ItemsSource="{Binding InstalledLetters}" IsVisible="{Binding ShowInstalledLetters}" />
     <!-- Cards in rows (CardRows, set in code: as many across as fit), and only the rows on screen are built. -->
     <ScrollViewer x:Name="InstalledScroll">
-      <ItemsControl x:Name="InstalledGrid" Margin="28,8,28,28">
+      <ItemsControl x:Name="InstalledGrid" Margin="28,8,8,28">
         <ItemsControl.ItemsPanel>
           <ItemsPanelTemplate><VirtualizingStackPanel /></ItemsPanelTemplate>
         </ItemsControl.ItemsPanel>
@@ -163,7 +154,7 @@
           <DataTemplate x:DataType="sh:CardRow">
             <ItemsControl ItemsSource="{Binding Items}">
               <ItemsControl.ItemsPanel>
-                <ItemsPanelTemplate><StackPanel Orientation="Horizontal" /></ItemsPanelTemplate>
+                <ItemsPanelTemplate><UniformGrid Columns="{Binding Columns}" /></ItemsPanelTemplate>
               </ItemsControl.ItemsPanel>
               <ItemsControl.ItemTemplate>
                 <DataTemplate x:DataType="vm:InstalledItem">

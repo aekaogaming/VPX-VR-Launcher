@@ -6,9 +6,10 @@ using Avalonia.Threading;
 namespace VrTableManager.Views.Shared;
 
 /// <summary>One row of cards in a virtualized card grid.</summary>
-public sealed class CardRow(IReadOnlyList<object> items)
+public sealed class CardRow(IReadOnlyList<object> items, int columns)
 {
     public IReadOnlyList<object> Items { get; } = items;
+    public int Columns { get; } = columns;
 
     public bool Holds(object item)
     {
@@ -104,14 +105,14 @@ public sealed class CardRows
 
             if (r < Rows.Count)
             {
-                if (!Rows[r].Items.SequenceEqual(items, ReferenceEqualityComparer.Instance))
+                if (Rows[r].Columns != _perRow || !Rows[r].Items.SequenceEqual(items, ReferenceEqualityComparer.Instance))
                 {
-                    Rows[r] = new CardRow(items);
+                    Rows[r] = new CardRow(items, _perRow);
                 }
             }
             else
             {
-                Rows.Add(new CardRow(items));
+                Rows.Add(new CardRow(items, _perRow));
             }
         }
         while (Rows.Count > count)
