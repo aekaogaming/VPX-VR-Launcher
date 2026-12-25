@@ -52,6 +52,10 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
     [ObservableProperty]
     public partial string GraphicsStatus { get; set; } = "";
 
+    /// <summary>Additional Player keys found in the effective VR INI, including keys added by custom VPX builds.</summary>
+    [ObservableProperty]
+    public partial string AdvancedSettingsText { get; set; } = "No additional Player settings were found.";
+
     /// <summary>VR play uses the panel's graphics settings; off, VPX's own (<see cref="AppSettings.UseVrGraphics"/>).</summary>
     [ObservableProperty]
     public partial bool UseVrGraphics { get; set; }
@@ -91,7 +95,17 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
         _loadingGraphics = true;
         try
         {
-            var g = VpxGraphics.Read(VpxIniLayers.Effective(Settings, vr: true)); // what VR play will use, own settings included
+            var effective = VpxIniLayers.Effective(Settings, vr: true); // what VR play will use, own settings included
+            var g = VpxGraphics.Read(effective);
+            var additional = effective
+                .Where(k => k.Key.Section.Equals("Player", StringComparison.OrdinalIgnoreCase)
+                    && !VpxGraphics.IsGraphicsKey(k.Key))
+                .OrderBy(k => k.Key.Key, StringComparer.OrdinalIgnoreCase)
+                .Select(k => $"{k.Key.Key} = {(string.IsNullOrEmpty(k.Value) ? "(VPX default)" : k.Value)}")
+                .ToArray();
+            AdvancedSettingsText = additional.Length == 0
+                ? "No additional Player settings are currently present in the effective VR INI."
+                : string.Join(Environment.NewLine, additional);
             GfxRenderScale =
                 RenderScales.FirstOrDefault(s => Math.Abs(ParseScale(s) - g.RenderScale) < 0.001)
                 ?? ScaleText(g.RenderScale);
