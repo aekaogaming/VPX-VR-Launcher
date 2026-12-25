@@ -770,9 +770,7 @@ public static class VpxSetup
     }
 
     /// <summary>
-    /// Desktop play: VR off even if the player's own settings turn it on, and the same plugins as VR, so the
-    /// table's ROMs, PuP pack and backglass are found in its own folder (without the built-in PinMAME, VPX asks a
-    /// separately installed VPinMAME, which looks in its own roms folder).
+    /// Desktop play: VR off even if the player's own settings turn it on. Plugin and backglass choices are left to VPX.
     /// </summary>
     public static void EnsureDesktopIni(AppSettings s)
     {
@@ -782,8 +780,8 @@ public static class VpxSetup
     }
 
     /// <summary>
-    /// Cabinet play: VR off and the same plugins as desktop play, and VPX's cabinet view of the table. Screens aren't
-    /// set unless the player picks them (<see cref="CabinetSetup"/>), so the cabinet's own VPX setup decides them.
+    /// Cabinet play: VR off and VPX's cabinet view of the table. Screens aren't set unless the player picks them
+    /// (<see cref="CabinetSetup"/>), so the cabinet's own VPX setup decides them.
     /// </summary>
     public static void EnsureCabinetIni(AppSettings s)
     {
@@ -797,7 +795,7 @@ public static class VpxSetup
             SetOverride(ini, "Player", "BGSet", "1");
         }
         SetOverride(ini, "PlayerVR", "AskToTurnOn", "2");
-        SetPlugins(s, ini, vr: false);
+        ClearLegacyPluginOverrides(ini);
     }
 
     /// <summary>
