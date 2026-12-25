@@ -612,11 +612,6 @@ public sealed partial class PlayViewModel(MainViewModel app) : ChildViewModel(ap
             App.Status.Text = $"{item.Title}: {pupMoved.Done}.";
         }
 
-        if (!await OfferDmdFixAsync(item))
-        {
-            return false;
-        }
-
         // Future Pinball's BAM uses OpenVR (SteamVR) on purpose; the runtime check is for OpenXR games.
         var usesOpenXr = engine.UsesOpenXr;
         if (

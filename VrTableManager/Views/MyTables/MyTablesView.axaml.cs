@@ -10,7 +10,7 @@ public partial class MyTablesView : UserControl
     CardRows? _rows;
 
     /// <summary>A card's right and bottom margin (TableCard.axaml).</summary>
-    const double CardGap = 16;
+    const double CardGap = 8;
 
     public MyTablesView()
     {

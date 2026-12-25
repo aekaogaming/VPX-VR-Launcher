@@ -307,7 +307,7 @@
                 <Separator />
                 
                 <MenuItem Header="My artwork"
-                          ToolTip.Tip="Your own card and VR lobby pictures, kept in the table's artwork folder. You can also put pictures there by hand.">
+                          ToolTip.Tip="Your own card picture, kept in the table's artwork folder. You can also put a picture there by hand.">
                   <MenuItem Header="Card picture in My Tables…" Command="{Binding Owner.Media.ChooseCardArtCommand}" CommandParameter="{Binding}" />
                   <MenuItem Header="Open the artwork folder" Command="{Binding Owner.Media.OpenArtworkFolderCommand}" CommandParameter="{Binding}" />
                   <MenuItem Header="Remove my pictures" IsVisible="{Binding HasUserArtwork}" Command="{Binding Owner.Media.RemoveUserArtworkCommand}" CommandParameter="{Binding}" />

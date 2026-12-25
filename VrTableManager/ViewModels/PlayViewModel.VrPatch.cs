@@ -27,14 +27,8 @@ public sealed partial class PlayViewModel
     internal bool HoldVrPatchCheck { get; set; }
 
     /// <summary>Adds a table file or folder to the next list.</summary>
-    internal void QueueVrPatchCheck(string tableOrFolder)
-    {
-        if (Settings.OfferTableFixes)
-        {
-            _patchQueue.Add(tableOrFolder);
-            CheckQueuedVrPatchesSoon();
-        }
-    }
+    // Automatic VR patch prompts are disabled in the standalone launcher frontend.
+    // Table files are left untouched unless a future explicit tool is added.
 
     /// <summary>
     /// Shows the list for what's queued, once nothing else is going on. Posted at idle priority: a table's install
