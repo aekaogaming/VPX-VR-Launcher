@@ -64,7 +64,7 @@
                 </Style>
               </Grid.Styles>
               <TextBlock Classes="k" Text="Render scale" />
-              <ComboBox Grid.Column="1" ItemsSource="{Binding RenderScales}" SelectedItem="{Binding GfxRenderScale}" />
+              <StackPanel Grid.Column="1" Width="210" Spacing="2"><Slider Minimum="0.5" Maximum="2" TickFrequency="0.05" IsSnapToTickEnabled="True" Value="{Binding GfxRenderScale}" /><TextBlock Classes="mono" Text="{Binding GfxRenderScaleText}" /></StackPanel>
               <TextBlock Grid.Column="2" Classes="muted" Text="Biggest effect on speed and sharpness. 100% = the headset's own resolution. Heavy tables can be set separately (My Tables → More)." />
 
               <TextBlock Grid.Row="1" Classes="k" Text="Anti-aliasing (MSAA)" />
@@ -107,7 +107,7 @@
               <TextBlock Grid.Row="10" Grid.Column="2" Classes="muted" Text="Reduces GPU memory use; textures are prepared and cached on first load. BGFX only." />
 
               <TextBlock Grid.Row="11" Classes="k" Text="Maximum texture dimension" />
-              <ComboBox Grid.Row="11" Grid.Column="1" ItemsSource="{Binding MaxTextureDimensionNames}" SelectedIndex="5" />
+              <StackPanel Grid.Row="11" Grid.Column="1" Width="210" Spacing="2"><Slider Minimum="512" Maximum="16384" TickFrequency="512" IsSnapToTickEnabled="True" Value="{Binding GfxMaxTextureDimension}" /><TextBlock Classes="mono" Text="{Binding GfxMaxTextureDimension, StringFormat='{}{0} px'}" /></StackPanel>
               <TextBlock Grid.Row="11" Grid.Column="2" Classes="muted" Text="Images larger than this are scaled down when loaded. Lower limits reduce memory use but can soften large artwork." />
 
               <TextBlock Grid.Row="12" Classes="k" Text="Ramp and rubber detail" />
@@ -126,6 +126,7 @@
               <CheckBox Grid.Row="15" Grid.Column="1" Content="Use legacy shadow heuristic" IsChecked="{Binding GfxLegacyBallShadows}" Margin="0,5" />
               <TextBlock Grid.Row="15" Grid.Column="2" Classes="muted" Text="Compatibility option for pre-10.8 tables; can cause rendering quirks and applies when a table loads." />
             </Grid>
+            <TextBlock Classes="muted" TextWrapping="Wrap" Text="Not offered here: motion blur is unsupported in VR, and legacy ball trails are for DirectX 9 / OpenGL rather than BGFX." />
             </StackPanel>
             <TextBlock Classes="body" Foreground="{StaticResource Lamp}" Text="{Binding GraphicsStatus}"
                        IsVisible="{Binding GraphicsStatus, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />

@@ -1,5 +1,4 @@
 using System.Collections.ObjectModel;
-using System.Globalization;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using VrTableManager.Models;
@@ -13,18 +12,15 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
     // ---- VPX graphics (VR ini) ---------------------------------------------------------------
 
     public string[] GraphicsPresets { get; } = VpxGraphics.Presets.Select(p => p.Name).ToArray();
-    public string[] RenderScales { get; } =
-    ["60%", "70%", "80%", "90%", "100%", "110%", "120%", "130%", "150%", "175%", "200%"];
     public string[] MsaaNames { get; } = VpxGraphics.MsaaNames;
     public string[] PostAaNames { get; } = VpxGraphics.PostAaNames;
     public string[] ReflectionNames { get; } = VpxGraphics.ReflectionNames;
     public string[] AoNames { get; } = VpxGraphics.AoNames;
     public string[] SharpenNames { get; } = VpxGraphics.SharpenNames;
     public string[] FpsNames { get; } = VpxGraphics.FpsNames;
-    public string[] MaxTextureDimensionNames { get; } = ["512", "1024", "2048", "4096", "8192", "16384"];
 
     [ObservableProperty]
-    public partial string GfxRenderScale { get; set; } = "100%";
+    public partial double GfxRenderScale { get; set; } = 1.0;
 
     [ObservableProperty]
     public partial int GfxMsaa { get; set; }
@@ -54,9 +50,9 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
     [ObservableProperty]
     public partial bool GfxCompressTextures { get; set; }
     [ObservableProperty]
-    public partial int GfxMaxTextureDimension { get; set; } = 16384;
+    public partial double GfxMaxTextureDimension { get; set; } = 16384;
     [ObservableProperty]
-    public partial int GfxRampDetail { get; set; } = 10;
+    public partial double GfxRampDetail { get; set; } = 10;
     [ObservableProperty]
     public partial bool GfxUnstretchBall { get; set; }
     [ObservableProperty]
@@ -98,10 +94,7 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
 
     internal static string ScaleText(double s) => $"{Math.Round(s * 100):0}%";
 
-    static double ParseScale(string s) =>
-        double.TryParse(s.TrimEnd('%'), NumberStyles.Float, CultureInfo.InvariantCulture, out var p)
-            ? p / 100
-            : 1.0;
+    public string GfxRenderScaleText => ScaleText(GfxRenderScale);
 
     internal void LoadGraphics()
     {
@@ -110,9 +103,7 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
         {
             var effective = VpxIniLayers.Effective(Settings, vr: true); // what VR play will use, own settings included
             var g = VpxGraphics.Read(effective);
-            GfxRenderScale =
-                RenderScales.FirstOrDefault(s => Math.Abs(ParseScale(s) - g.RenderScale) < 0.001)
-                ?? ScaleText(g.RenderScale);
+            GfxRenderScale = g.RenderScale;
             GfxMsaa = g.Msaa;
             GfxPostAa = g.PostAa;
             GfxReflections = g.Reflections;
@@ -153,8 +144,8 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
             ScreenSpaceReflections = GfxScreenSpaceReflections,
             AnisotropicFiltering = GfxAnisotropicFiltering,
             CompressTextures = GfxCompressTextures,
-            MaxTextureDimension = GfxMaxTextureDimension,
-            RampDetail = GfxRampDetail,
+            MaxTextureDimension = (int)Math.Round(GfxMaxTextureDimension),
+            RampDetail = (int)Math.Round(GfxRampDetail),
             UnstretchBall = GfxUnstretchBall,
             DisableBallLighting = GfxDisableBallLighting,
             LegacyBallShadows = GfxLegacyBallShadows,
@@ -182,7 +173,11 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
         }
     }
 
-    partial void OnGfxRenderScaleChanged(string value) => SaveGraphics();
+    partial void OnGfxRenderScaleChanged(double value)
+    {
+        OnPropertyChanged(nameof(GfxRenderScaleText));
+        SaveGraphics();
+    }
 
     partial void OnGfxMsaaChanged(int value) => SaveGraphics();
 
@@ -217,7 +212,7 @@ public sealed partial class GraphicsViewModel(MainViewModel app) : ChildViewMode
         _loadingGraphics = true;
         try
         {
-            GfxRenderScale = ScaleText(preset.RenderScale);
+            GfxRenderScale = preset.RenderScale;
             GfxMsaa = preset.Msaa;
             GfxPostAa = preset.PostAa;
             GfxReflections = preset.Reflections;
