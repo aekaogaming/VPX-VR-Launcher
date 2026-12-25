@@ -764,31 +764,9 @@ public static class VpxSetup
             _ => 0,
         };
         SetOverride(ini, "PlayerVR", "DisplayRefreshRate", rate.ToString());
-        SetPlugins(s, ini, vr: true);
-        // VPX's default backglass ([PlayerVR] AddBackglass) isn't set here: it's picked per table at launch
-        // (VrBackglassFor), or left to VPX's own setting when that's turned off.
         // Controls aren't copied in: VR play inherits the ones in the player's own VPinballX.ini (and keeps
         // following them) unless it has its own (VpxInput.Import, or remapped during VR play).
     }
-
-    /// <summary>
-    /// VPX's default backglass for one VR launch: "0" for a VR table, "1" for a desktop or cabinet one, null to leave
-    /// VPX's own setting. The PuP and B2S plugins draw into a backglass display VPX only puts in the VR scene when the
-    /// table has its own VR backglass, so a desktop table's PuP pack or .directb2s needs VPX's default one added. A
-    /// VR table has its own backbox and DMD, and VPX's panel gets in their way. A table without catalog features
-    /// (added from a loose file) isn't known either way, so VPX decides. The catalog's VR tag doesn't promise a
-    /// backbox (Aliens has none), so your own choice for the table comes first, whatever the automatic setting
-    /// says. VPX's table setting still beats this.
-    /// </summary>
-    public static string? VrBackglassFor(AppSettings s, Models.TableManifest? table) =>
-        table?.VrBackglass is { } chosen ? (chosen ? "1" : "0")
-        : !s.VrAutoBackglass || table is null || table.Features.Count == 0 ? null
-        : table.Features.Any(f =>
-            f.Equals("VR", StringComparison.OrdinalIgnoreCase)
-            || f.Equals("Hybrid", StringComparison.OrdinalIgnoreCase)
-        )
-            ? "0"
-        : "1";
 
     /// <summary>
     /// Desktop play: VR off even if the player's own settings turn it on, and the same plugins as VR, so the
@@ -799,7 +777,6 @@ public static class VpxSetup
     {
         var ini = DesktopIniPath(s);
         SetOverride(ini, "PlayerVR", "AskToTurnOn", "2");
-        SetPlugins(s, ini, vr: false);
     }
 
     /// <summary>
@@ -835,57 +812,6 @@ public static class VpxSetup
             File.Copy(desktop, cabinet);
         }
     }
-
-    static void SetPlugins(AppSettings s, string ini, bool vr)
-    {
-        // VPX's built-in PinMAME reads each table's own pinmame\roms, nvram and alias.txt (where this app
-        // puts them); without it VPX falls back to a separately installed VPinMAME and its global roms
-        // folder. Serum, VNI and AltSound are its colorization and sound companions, read from the table folder.
-        // AlphaDMD turns segment score displays into a DMD picture, for tables that show their scores on a DMD flasher.
-        var on = s.UseBuiltInPinmame ? "1" : "0";
-        foreach (var plugin in BuiltInPinmamePlugins)
-        {
-            SetOverride(ini, "Plugin." + plugin, "Enable", on);
-        }
-        // PinUP Player plugin: plays a table's pupvideos\<pack> on the backglass/DMD; tables without one are unaffected.
-        SetOverride(ini, "Plugin." + PupPlugin, "Enable", s.UsePupPlugin ? "1" : "0");
-        // FlexDMD stands in for the FlexDMD/UltraDMD components many originals draw their DMD with (Jaws,
-        // Mass Effect); B2S shows a table's .directb2s backglass. Set explicitly rather than left to VPX's default.
-        var display = s.UseDisplayPlugins ? "1" : "0";
-        foreach (var plugin in DisplayPlugins)
-        {
-            SetOverride(ini, "Plugin." + plugin, "Enable", display);
-        }
-        if (vr)
-        {
-            // VPX's ScoreView plugin stays off in VR: turned on, VPX 10.9 (rev 7267) closed while loading it, before
-            // the table started (Rocky Legends). Written rather than left out, so a VR ini an earlier build turned it
-            // on in is put right.
-            SetOverride(ini, "Plugin." + ScoreViewPlugin, "Enable", "0");
-        }
-    }
-
-    /// <summary>Id of VPX's Score View plugin (plugins\scoreview\plugin.cfg).</summary>
-    public const string ScoreViewPlugin = "ScoreView";
-
-    /// <summary>One setting in an override file, taking away any note that VPX's default wins for it there.</summary>
-    static void SetOverride(string ini, string section, string key, string value) =>
-        VpxIniLayers.SetOverrides(ini, section, [(key, value)]);
-
-    /// <summary>Id of VPX's PinUP Player plugin (plugins\pup\plugin.cfg).</summary>
-    public const string PupPlugin = "PUP";
-
-    /// <summary>VPX's plugins for script-drawn DMDs and .directb2s backglasses.</summary>
-    public static readonly string[] DisplayPlugins = ["FlexDMD", "B2S"];
-
-    public static readonly string[] BuiltInPinmamePlugins =
-    [
-        "PinMAME",
-        "Serum",
-        "VNI",
-        "AltSound",
-        "AlphaDMD",
-    ];
 
     /// <summary>Which OpenXR runtime VPX will talk to (Windows only).</summary>
     public static string DescribeOpenXrRuntime()

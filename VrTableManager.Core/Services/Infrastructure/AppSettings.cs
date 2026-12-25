@@ -192,33 +192,6 @@ public sealed class AppSettings
     public bool ApplyVpxSettings { get; set; } = true;
 
     /// <summary>
-    /// VR and desktop play use VPX's built-in PinMAME (plugin) rather than a separately installed VPinMAME, so ROMs,
-    /// aliases and Serum files come from each table's own folder.
-    /// </summary>
-    public bool UseBuiltInPinmame { get; set; } = true;
-
-    /// <summary>
-    /// VR and desktop play turn on VPX's PinUP Player plugin, which shows a table's PuP pack (pupvideos\ in its folder)
-    /// on the cabinet's backglass and DMD.
-    /// </summary>
-    public bool UsePupPlugin { get; set; } = true;
-
-    /// <summary>
-    /// VR and desktop play turn on VPX's FlexDMD plugin (DMDs drawn by the table script, as many originals do) and its B2S
-    /// plugin (the table's .directb2s backglass).
-    /// </summary>
-    public bool UseDisplayPlugins { get; set; } = true;
-
-    /// <summary>
-    /// VR play picks VPX's default backglass display ([PlayerVR] AddBackglass) per table: added for desktop and cabinet
-    /// tables, so their PuP pack or .directb2s has somewhere to show; left out for VR tables, which bring their own
-    /// backbox and DMD (<see cref="VpxSetup.VrBackglassFor"/>), except a VR table with a blank backglass its PuP pack
-    /// draws, where it's added and moved onto the cabinet (<see cref="VrBackglass"/>). Off: VPX's own setting (its
-    /// menu, saved globally) decides.
-    /// </summary>
-    public bool VrAutoBackglass { get; set; } = true;
-
-    /// <summary>
     /// Desktop play turns off VPX's bloom ([Player] ForceBloomOff = 1) for each launch, on top of the player's own
     /// settings (<see cref="VpxIniLayers.Build"/>). Off: VPX's own setting decides. VR play has its own bloom setting
     /// in the VR graphics panel (<see cref="VpxGraphics.Bloom"/>).

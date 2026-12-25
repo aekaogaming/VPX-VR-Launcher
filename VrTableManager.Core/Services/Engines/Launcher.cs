@@ -28,7 +28,6 @@ public static class Launcher
         // First, so everything after reads the table as it will be played.
         var pinemhi = PinemhiLaunch.Prepare(s, tablePath, table, vr, PlaySession.Log);
         // Before anything reads the pack's screens.pup, e.g. to decide where the backglass goes.
-        PreparePupLayouts(tablePath, vr, s);
         if (!s.ApplyVpxSettings)
         {
             foreach (var a in VpxArgs(null, tablePath))
@@ -44,7 +43,7 @@ public static class Launcher
                 pinemhi?.Panel,
                 pinemhi?.Code
             );
-            return StartVpxProcess(psi, roomSwitchLaunch, s.UsePupPlugin, pinemhi);
+            return StartVpxProcess(psi, roomSwitchLaunch, false, pinemhi);
         }
 
         switch (mode)
@@ -61,50 +60,6 @@ public static class Launcher
         }
         // Only in this launch's play file, not the overrides: the next table gets its own pick.
         var extra = new List<(string, string, string)>();
-        // A VR cabinet's backglass panel whose PuP pack draws a backglass: VPX's backglass, moved onto the cabinet by
-        // the script copy (VrBackglass). Without it on, the PuP plugin's backglass shows nowhere in VR.
-        // One read of the table for both: whether to move VPX's backglass, and whether the table shows VPX's
-        // Backglass window itself.
-        var (cabinetBackglass, ownDisplay) = vr
-            ? VrBackglass.ForLaunch(
-                tablePath,
-                place: s.UsePupPlugin && s.VrAutoBackglass && table?.VrBackglass != false
-            )
-            : (null, false);
-        if (cabinetBackglass != null)
-        {
-            extra.Add(("PlayerVR", "AddBackglass", "1"));
-            // VPX's backglass is bigger than the panel and can't be resized: PuP's picture is fitted to the panel.
-            var padX = cabinetBackglass.PadX.ToString(
-                System.Globalization.CultureInfo.InvariantCulture
-            );
-            var padY = cabinetBackglass.PadY.ToString(
-                System.Globalization.CultureInfo.InvariantCulture
-            );
-            extra.Add(("Plugin." + VpxSetup.PupPlugin, "BGPadLeft", padX));
-            extra.Add(("Plugin." + VpxSetup.PupPlugin, "BGPadRight", padX));
-            extra.Add(("Plugin." + VpxSetup.PupPlugin, "BGPadTop", padY));
-            extra.Add(("Plugin." + VpxSetup.PupPlugin, "BGPadBottom", padY));
-        }
-        else if (
-            ownDisplay
-            && table?.VrBackglass != true
-            && (s.VrAutoBackglass || VrDmdFix.HasBackup(tablePath))
-        )
-        {
-            // The table shows VPX's Backglass window itself (a cabinet screen fixed with VrDmdFix): VPX would add its
-            // own backglass as well, low over the playfield, and it stays in the way. A table this app fixed gets
-            // this whatever the automatic backglass setting says: the fix is what put the display there.
-            extra.Add(("PlayerVR", "AddBackglass", "0"));
-        }
-        else if (vr && VpxSetup.VrBackglassFor(s, table) is { } backglass)
-        {
-            extra.Add(("PlayerVR", "AddBackglass", backglass));
-        }
-        if (s.UsePupPlugin && PupRootFor(tablePath) is { } pupFolder)
-        {
-            extra.Add(("Plugin." + VpxSetup.PupPlugin, "PUPFolder", pupFolder));
-        }
         // Fit VR to the player: a real cabinet's lockbar height and eye position until they pick their own, and in
         // real-size mode this table's own lockbar width (never kept, or the next table would get it).
         List<(string Section, string Key)> notKept = [];
@@ -151,11 +106,11 @@ public static class Launcher
             tablePath,
             vr,
             s,
-            cabinetBackglass,
+            null,
             pinemhi?.Panel,
             pinemhi?.Code
         );
-        var proc = StartVpxProcess(psi, launch, s.UsePupPlugin, pinemhi);
+        var proc = StartVpxProcess(psi, launch, false, pinemhi);
         VpxIniLayers.SaveBackOnExit(proc, play, PlaySession.Log);
         return proc;
     }
@@ -172,29 +127,6 @@ public static class Launcher
     public static bool IsVpxRunning(AppSettings s) =>
         VpxSetup.FindExe(s) is { } exe
         && Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exe)).Length > 0;
-
-    /// <summary>
-    /// Tables started from the frontend get none of a launch's preparation, so PuP packs left on their VR layout
-    /// are put on their desktop one first.
-    /// </summary>
-    static void DesktopPupLayouts(AppSettings s)
-    {
-        foreach (var table in TableInstaller.Scan(s))
-        {
-            var dir = Path.Combine(Path.GetDirectoryName(table.TablePath)!, PupPacks.FolderName);
-            try
-            {
-                foreach (var pack in PupPackOptions.SwitchFor(dir, vr: false))
-                {
-                    PlaySession.Log($"PuP pack switched to its desktop layout ({pack})");
-                }
-            }
-            catch (Exception e)
-            {
-                PlaySession.Log($"{dir}: couldn't switch the PuP pack's layout: {e.Message}");
-            }
-        }
-    }
 
     /// <summary>
     /// Starts VPX's own frontend with the cabinet settings, listing the manager's table folders. What's changed in
@@ -214,11 +146,6 @@ public static class Launcher
             throw new InvalidOperationException(
                 "Visual Pinball is already running. Close it first."
             );
-        }
-
-        if (s.UsePupPlugin)
-        {
-            DesktopPupLayouts(s);
         }
 
         var exe = VpxSetup.FindExe(s)!;
@@ -289,7 +216,6 @@ public static class Launcher
         string tablePath,
         bool vr,
         AppSettings s,
-        VrBackglass.Placement? cabinetBackglass,
         PinemhiPanel.Spec? scorePanel,
         PinemhiRomless.Snippet? romlessCode
     )
@@ -298,8 +224,8 @@ public static class Launcher
             tablePath,
             vr,
             s.AutoVrRoom,
-            s.UsePupPlugin,
-            cabinetBackglass,
+            false,
+            null,
             scorePanel,
             romlessCode
         );
@@ -308,33 +234,6 @@ public static class Launcher
             if (roomSwitchLaunch.Changed is { } changed)
             {
                 PlaySession.Log($"{Path.GetFileName(tablePath)}: {changed}");
-            }
-            // A PuP option in VPX's table options, off by default: the installed pack would never show.
-            if (
-                vr
-                && s.UsePupPlugin
-                && tablePath.EndsWith(".vpx", StringComparison.OrdinalIgnoreCase)
-                && PupRootFor(tablePath) is { } root
-                && Directory.Exists(Path.Combine(root, PupPacks.FolderName))
-                && PupPacks.PackRoots(Path.Combine(root, PupPacks.FolderName)).Count > 0
-            )
-            {
-                try
-                {
-                    if (
-                        RomAudio.Script(tablePath) is { } script
-                        && VrRoomOption.PupOnForVr(tablePath, script) is { } pupOn
-                    )
-                    {
-                        PlaySession.Log($"{Path.GetFileName(tablePath)}: {pupOn}");
-                    }
-                }
-                catch (Exception e)
-                {
-                    PlaySession.Log(
-                        $"{Path.GetFileName(tablePath)}: PuP table option skipped: {e.Message}"
-                    );
-                }
             }
             // A VR room picked from VPX's table options (Stranger Things), left at Off: no VR cabinet at all.
             if (
@@ -365,64 +264,9 @@ public static class Launcher
         }
         catch
         {
-            LogRoomSwitchRestore(roomSwitchLaunch, s.UsePupPlugin);
+            LogRoomSwitchRestore(roomSwitchLaunch, false);
             throw;
         }
-    }
-
-    /// <summary>
-    /// PuP packs on the layout for this launch: the VR one (packs installed before VR layouts were chosen, or
-    /// copied from another install, get theirs now, once), or the pack's desktop one for desktop play.
-    /// </summary>
-    public static void PreparePupLayouts(string tablePath, bool vr, AppSettings s)
-    {
-        if (s.UsePupPlugin)
-        {
-            var pupDir = Path.Combine(Path.GetDirectoryName(tablePath)!, PupPacks.FolderName);
-            foreach (var pack in PupPackOptions.SwitchFor(pupDir, vr))
-            {
-                PlaySession.Log(
-                    $"{Path.GetFileName(tablePath)}: PuP pack switched to its {(vr ? "VR" : "desktop")} layout ({pack})"
-                );
-            }
-            if (vr)
-            {
-                foreach (var pack in PupPackOptions.SetUpOnce(pupDir))
-                {
-                    PlaySession.Log(
-                        $"{Path.GetFileName(tablePath)}: PuP pack set up for VR ({pack})"
-                    );
-                }
-                // After the layout: the VR cabinet has speakers of its own.
-                foreach (var pack in PupPackOptions.DropCabinetFrames(pupDir))
-                {
-                    PlaySession.Log(
-                        $"{Path.GetFileName(tablePath)}: PuP pack's speaker-panel frame or stranded FullDMD backdrop turned off ({pack}; its screens.pup is in {PupPackOptions.FrameMarker})"
-                    );
-                }
-            }
-            // After the switch: a pack put back on its VR layout by this launch gets them too.
-            foreach (var pack in PupPackOptions.WriteMissingEchoes(pupDir))
-            {
-                PlaySession.Log(
-                    $"{Path.GetFileName(tablePath)}: PuP pack's layout files written as its .bat does ({pack})"
-                );
-            }
-        }
-    }
-
-    /// <summary>
-    /// The PinUP Player plugin's folder for this launch: the table's own folder, when it has a pupvideos\.
-    /// The plugin finds the pack there either way, but until the pack opens, a script's PuPlayer.GetRoot is the
-    /// plugin's global folder, which is empty when none is set. Scripts that build paths from it as they load
-    /// (<c>PuPlayer.GetRoot &amp; "\" &amp; cGameName</c>) need it to be the table's pupvideos\. The plugin
-    /// (10.8.1 rev 6625) returns it without a trailing backslash, unlike PinUP Player itself; scripts that leave
-    /// the backslash out get one from <see cref="PupRootPaths"/>.
-    /// </summary>
-    public static string? PupRootFor(string tablePath)
-    {
-        var dir = Path.GetDirectoryName(tablePath);
-        return dir != null && Directory.Exists(Path.Combine(dir, PupPacks.FolderName)) ? dir : null;
     }
 
     /// <summary>

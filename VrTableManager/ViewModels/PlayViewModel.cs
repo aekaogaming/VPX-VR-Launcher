@@ -38,22 +38,6 @@ public sealed partial class PlayViewModel(MainViewModel app) : ChildViewModel(ap
     [ObservableProperty]
     public partial bool ApplyVpxSettings { get; set; }
 
-    /// <summary>VR play uses VPX's built-in PinMAME, which reads ROMs from each table's own folder.</summary>
-    [ObservableProperty]
-    public partial bool UseBuiltInPinmame { get; set; }
-
-    /// <summary>VR play shows PuP packs through VPX's PinUP Player plugin.</summary>
-    [ObservableProperty]
-    public partial bool UsePupPlugin { get; set; }
-
-    /// <summary>VR play turns on VPX's FlexDMD and B2S plugins.</summary>
-    [ObservableProperty]
-    public partial bool UseDisplayPlugins { get; set; }
-
-    /// <summary>VR play adds a backglass display to tables without one, for PuP packs and B2S backglasses.</summary>
-    [ObservableProperty]
-    public partial bool VrAutoBackglass { get; set; }
-
     /// <summary>Desktop play turns off VPX's bloom.</summary>
     [ObservableProperty]
     public partial bool DesktopBloomOff { get; set; }
@@ -71,17 +55,6 @@ public sealed partial class PlayViewModel(MainViewModel app) : ChildViewModel(ap
 
     partial void OnApplyVpxSettingsChanged(bool value) =>
         SaveSetting(s => s.ApplyVpxSettings = value);
-
-    partial void OnUseBuiltInPinmameChanged(bool value) =>
-        SaveSetting(s => s.UseBuiltInPinmame = value);
-
-    partial void OnUsePupPluginChanged(bool value) => SaveSetting(s => s.UsePupPlugin = value);
-
-    partial void OnUseDisplayPluginsChanged(bool value) =>
-        SaveSetting(s => s.UseDisplayPlugins = value);
-
-    partial void OnVrAutoBackglassChanged(bool value) =>
-        SaveSetting(s => s.VrAutoBackglass = value);
 
     partial void OnDesktopBloomOffChanged(bool value) =>
         SaveSetting(s => s.DesktopBloomOff = value);
@@ -103,10 +76,6 @@ public sealed partial class PlayViewModel(MainViewModel app) : ChildViewModel(ap
         ReturnAfterPlay = s.ReturnAfterPlay;
         ApplyVpxSettings = s.ApplyVpxSettings;
         ButtonNavigation = s.ButtonNavigation;
-        UseBuiltInPinmame = s.UseBuiltInPinmame;
-        UsePupPlugin = s.UsePupPlugin;
-        UseDisplayPlugins = s.UseDisplayPlugins;
-        VrAutoBackglass = s.VrAutoBackglass;
         DesktopBloomOff = s.DesktopBloomOff;
         AutoVrRoom = s.AutoVrRoom;
         OfferTableFixes = s.OfferTableFixes;
