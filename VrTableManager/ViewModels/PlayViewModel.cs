@@ -516,10 +516,7 @@ public sealed partial class PlayViewModel(MainViewModel app) : ChildViewModel(ap
             }
         }
 
-        if (usesOpenXr)
-        {
-            await App.Headset.ApplyAswAsync();
-        }
+        await App.Headset.ApplyAswAsync();
 
         return true;
     }
