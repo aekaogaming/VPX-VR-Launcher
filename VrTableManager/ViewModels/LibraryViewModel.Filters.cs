@@ -1,4 +1,5 @@
 using VrTableManager.Models;
+using VrTableManager.Services;
 
 namespace VrTableManager.ViewModels;
 
