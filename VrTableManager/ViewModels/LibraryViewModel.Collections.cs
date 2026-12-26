@@ -6,13 +6,12 @@ using VrTableManager.Services;
 
 namespace VrTableManager.ViewModels;
 
-/// <summary>A line of a card's ⋯ → Collections submenu: a collection (ticked when the table is in it) or "New collection…".</summary>
+/// <summary>A collection option in a table card's ADD popup.</summary>
 public sealed record CollectionChoice(InstalledItem Item, string? Name, bool IsIn)
 {
     public bool IsNew => Name == null;
-    public string Header => Name ?? "New collection…";
-    public MenuItemToggleType ToggleType =>
-        IsNew ? MenuItemToggleType.None : MenuItemToggleType.CheckBox;
+    public string Header => Name ?? "Create New Collection…";
+    public MenuItemToggleType ToggleType => IsNew ? MenuItemToggleType.None : MenuItemToggleType.CheckBox;
 }
 
 /// <summary>Table collections are shared with the VR lobby; My Tables cards can add or remove tables from them.</summary>
@@ -26,14 +25,26 @@ public sealed partial class LibraryViewModel
     SmartTable SmartTableOf(InstalledItem item) =>
         SmartTable.From(item.Table, CatalogGameOf(item), _stats, SearchEntryOf(item));
 
-    /// <summary>Re-reads collections.json (the lobby never writes it, but another manager window could).</summary>
     void LoadCollections()
     {
         _collections = TableCollections.Load();
+        RefreshCollectionFilters();
         ShowCollections();
     }
 
-    /// <summary>Refreshes each card's collection submenu.</summary>
+    void RefreshCollectionFilters()
+    {
+        var selected = InstalledFilter;
+        InstalledFilters.Clear();
+        InstalledFilters.Add("All");
+        InstalledFilters.Add("Favourites");
+        InstalledFilters.Add("Recently played");
+        foreach (var collection in _collections.Collections)
+            InstalledFilters.Add(collection.Name);
+        if (!InstalledFilters.Contains(selected, StringComparer.OrdinalIgnoreCase))
+            InstalledFilter = "All";
+    }
+
     void ShowCollections()
     {
         foreach (var item in _allInstalled)
@@ -41,16 +52,13 @@ public sealed partial class LibraryViewModel
             item.CollectionChoices =
             [
                 .. _collections.Collections.Select(c => new CollectionChoice(
-                    item,
-                    c.Name,
-                    c.Contains(item.Table.TablePath)
+                    item, c.Name, c.Contains(item.Table.TablePath)
                 )),
                 new CollectionChoice(item, null, false),
             ];
         }
     }
 
-    /// <summary>Saves a collection change and refreshes the card menus.</summary>
     bool ChangeCollections(Action<TableCollections> change)
     {
         try
@@ -63,7 +71,10 @@ public sealed partial class LibraryViewModel
             ShowCollections();
             return false;
         }
+        RefreshCollectionFilters();
         ShowCollections();
+        if (IsLoaded || ShowingSaved)
+            FilterInstalled();
         return true;
     }
 
@@ -76,65 +87,89 @@ public sealed partial class LibraryViewModel
             ChangeCollections(c => c.Set(choice.Name!, path, !choice.IsIn));
             return;
         }
-
-        if (
-            await AskCollectionNameAsync(
-                "New collection",
-                "",
-                $"Name the new collection. {choice.Item.Title} goes in it, and the VR lobby shows it as a filter (B / Tab)."
-            )
-            is not { } name
-        )
+        if (_collections.Collections.Count >= TableCollections.MaxCollections)
         {
+            App.Status.Text = $"You can create up to {TableCollections.MaxCollections} collections. Delete one before creating another.";
             return;
         }
+        if (await AskCollectionNameAsync(
+            "New collection", "",
+            $"Name the new collection. {choice.Item.Title} goes in it, and the VR lobby shows it as a filter (B / Tab)."
+        ) is not { } name)
+            return;
 
         string? made = null;
         var saved = ChangeCollections(c =>
         {
             made = c.Create(name, ReservedNames);
             if (made != null)
-            {
                 c.Set(made, path, true);
-            }
         });
         if (saved && made == null)
-        {
             App.Status.Text = $"The name “{name}” is already taken; nothing was added.";
-        }
     }
 
-    async Task<string?> AskCollectionNameAsync(string title, string initial, string message)
+    [RelayCommand]
+    async Task ManageCollections()
+    {
+        while (_collections.Collections.Count > 0)
+        {
+            var selected = await Ui.PickAsync<string>(
+                "Manage Collections", "Choose a collection to rename or delete.",
+                _ => _collections.Collections.Select(c => (c.Name, c.Name)).ToList(), "SELECT"
+            );
+            if (selected == null)
+                return;
+            var action = await Ui.ChoiceAsync(
+                selected, "What would you like to do with this collection?",
+                ["Rename…", "Delete", "Done"]
+            );
+            if (action == 0)
+            {
+                if (await AskCollectionNameAsync(
+                    "Rename Collection", selected, "Enter a new name for this collection.", selected
+                ) is { } newName)
+                    ChangeCollections(c => c.Rename(selected, newName, ReservedNames));
+            }
+            else if (action == 1)
+            {
+                if (await Ui.ConfirmAsync(
+                    "Delete Collection",
+                    $"Delete “{selected}”? Its table memberships and navigation button will be removed. The tables themselves will not be deleted.",
+                    "DELETE"
+                ))
+                    ChangeCollections(c => c.Delete(selected));
+            }
+            else
+                return;
+        }
+        App.Status.Text = "You don't have any collections yet.";
+    }
+
+    async Task<string?> AskCollectionNameAsync(
+        string title, string initial, string message, string? exceptCollection = null
+    )
     {
         var prompt = message;
         while (true)
         {
             var typed = await Ui.AskTextAsync(title, prompt, initial, "SAVE");
             if (typed == null)
-            {
                 return null;
-            }
-
             var name = TableCollections.CleanName(typed);
             if (name == null)
-            {
                 prompt = message + "\n\nThe name can't be blank.";
-            }
             else if (
                 ReservedNames.Contains(name, StringComparer.OrdinalIgnoreCase)
                 || SmartCollections.FindBuiltIn(name) != null
             )
-            {
                 prompt = message + $"\n\n“{name}” is already reserved. Pick another name.";
-            }
-            else if (_collections.IsTaken(name, null, null))
-            {
+            else if (_collections.IsTaken(
+                name, null, exceptCollection == null ? null : _collections.Find(exceptCollection)
+            ))
                 prompt = message + $"\n\nThere's already a collection called “{name}”.";
-            }
             else
-            {
                 return name;
-            }
             initial = typed;
         }
     }
