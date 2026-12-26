@@ -460,13 +460,10 @@ public sealed class AppSettings
     /// <summary>Tables (by path) whose PuP DMD fix (<see cref="VrDmdFix"/>) the user said not to ask about again.</summary>
     public List<string> DmdFixDeclined { get; set; } = [];
 
-    /// <summary>Tables (by path) the user said to stop warning about a missing ROM for (e.g. they use a different ROM set).</summary>
-    public List<string> MissingRomIgnored { get; set; } = [];
-
     /// <summary>A table was copied to a new path: the choices made for it go along.</summary>
     public void MoveTablePaths(string from, string to)
     {
-        foreach (var list in new[] { LobbyGenericCabinetTables, DmdFixDeclined, MissingRomIgnored })
+        foreach (var list in new[] { LobbyGenericCabinetTables, DmdFixDeclined })
         {
             var i = list.FindIndex(p => string.Equals(p, from, StringComparison.OrdinalIgnoreCase));
             if (i >= 0)

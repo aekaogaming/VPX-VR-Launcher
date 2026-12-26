@@ -123,7 +123,7 @@ public class VrFitTests
         // Horizontal correction: TableX is metres in VPX; the setting is a cm adjustment on top of
         // the existing position, and changing it later removes the old correction before applying the new one.
         var offsetIni = Path.Combine(root, "vr fit", "offset.ini");
-        File.WriteAllText(offsetIni, "[PlayerVR]\\nTableX = 0.02\\n");
+        File.WriteAllText(offsetIni, "[PlayerVR]\nTableX = 0.02\n");
         VrFit.Write(
             offsetIni,
             new VrFit.Choice(91, 15, VrFit.SizeReal, 57.1, 5),

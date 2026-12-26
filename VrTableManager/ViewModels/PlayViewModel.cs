@@ -539,41 +539,6 @@ public sealed partial class PlayViewModel(MainViewModel app) : ChildViewModel(ap
             return false;
         }
 
-        if (
-            item.NeedsRom
-            && !Settings.MissingRomIgnored.Contains(
-                item.Table.TablePath,
-                StringComparer.OrdinalIgnoreCase
-            )
-        )
-        {
-            List<string> buttons = item.CanGetRom
-                ? ["GET ROM", "PLAY ANYWAY", "DON'T ASK AGAIN", "CANCEL"]
-                : ["ADD ROM", "PLAY ANYWAY", "DON'T ASK AGAIN", "CANCEL"];
-            var pick = await Ui.ChoiceAsync(
-                "This table's ROM isn't installed",
-                $"{item.RomStatus}. Without it the table shows a PinMAME error and closes.",
-                [.. buttons]
-            );
-            switch (pick < 0 ? "CANCEL" : buttons[pick])
-            {
-                case "GET ROM":
-                    _ = App.Roms.GetRomAsync(item.Table);
-                    return false;
-                case "ADD ROM":
-                    await App.Roms.AddRomAsync(item);
-                    return false;
-                case "PLAY ANYWAY":
-                    break;
-                case "DON'T ASK AGAIN":
-                    Settings.MissingRomIgnored.Add(item.Table.TablePath);
-                    Settings.Save();
-                    break;
-                default:
-                    return false;
-            }
-        }
-
         if (await Task.Run(() => PupPacks.MatchScriptName(item.Table)) is { } pupMoved)
         {
             // Back on the UI thread: the table's record is bound to the view.
