@@ -52,6 +52,7 @@
 
       <DockPanel Grid.Row="1">
       <Border Classes="tileArt" DockPanel.Dock="Left" Width="190" Height="{Binding Owner.Library.CardArtHeight}"
+            VerticalAlignment="Top"
             IsVisible="{Binding Owner.Library.ShowCardArt}">
       <Grid>
         <Border Background="{StaticResource Stripes}" />
