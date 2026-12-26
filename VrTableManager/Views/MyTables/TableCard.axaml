@@ -39,7 +39,78 @@
   </UserControl.Resources>
 
   <Border Classes="tile" HorizontalAlignment="Stretch" Margin="0,0,8,16" Cursor="Arrow">
-    <DockPanel>
+    <Grid RowDefinitions="Auto,*">
+        <StackPanel Spacing="4" VerticalAlignment="Top" Margin="14,10,14,6">
+          <Grid ColumnDefinitions="*,Auto">
+            <TextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center"
+                       ToolTip.Tip="{Binding Title}" />
+            <Button Grid.Column="1" Classes="icon" Padding="6,2" BorderThickness="0" FontSize="20"
+                    Content="{Binding IsFavourite, Converter={x:Static v:Converters.Star}}"
+                    Foreground="{Binding IsFavourite, Converter={x:Static v:Converters.StarBrush}}"
+                    ToolTip.Tip="Favourite"
+                    Command="{Binding Owner.Library.ToggleFavouriteCommand}" CommandParameter="{Binding}" />
+          </Grid>
+          <!-- Medium, small and text-only cards: the badges that sit on the picture on large ones. -->
+          <WrapPanel IsVisible="{Binding Owner.Library.BadgesInText}">
+            <Border Classes="chip" Margin="0,0,5,4"><TextBlock Text="{Binding EngineBadge}" /></Border>
+            <Border Classes="chip hot" Margin="0,0,5,4" IsVisible="{Binding IsIncomplete}"><TextBlock Text="INCOMPLETE" /></Border>
+            <Border Classes="chip hot" Margin="0,0,5,4" IsVisible="{Binding HasUpdate}"><TextBlock Text="UPDATE" /></Border>
+            <Border Classes="chip hot" Margin="0,0,5,4" IsVisible="{Binding NeedsRom}"><TextBlock Text="NEEDS ROM" /></Border>
+            <Border Classes="chip quiet" Margin="0,0,5,4" IsVisible="{Binding IsUpdateTrackingOff}"
+                    ToolTip.Tip="Update tracking is off; this table is omitted from catalog update checks">
+              <TextBlock Text="NOT TRACKED" VerticalAlignment="Center" />
+            </Border>
+            <Border Classes="chip quiet" Margin="0,0,5,4" IsVisible="{Binding IsUnlinked}"
+                    ToolTip.Tip="This table isn't linked to a catalog version, so it can't be checked for updates">
+              <TextBlock Text="UNLINKED" VerticalAlignment="Center" />
+            </Border>
+            <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Pup.IsInstalled}" ToolTip.Tip="{Binding Pup.Status}"><TextBlock Text="PUP" /></Border>
+            <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Colour.IsInstalled}" ToolTip.Tip="{Binding Colour.Status}"><TextBlock Text="COLOUR" /></Border>
+            <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Sound.IsInstalled}" ToolTip.Tip="{Binding Sound.Status}"><TextBlock Text="ALTSOUND" /></Border>
+            <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Backglass.IsInstalled}" ToolTip.Tip="{Binding Backglass.Status}"><TextBlock Text="B2S" /></Border>
+            <Border Classes="chip" Classes.green="{Binding PinemhiShown}" Margin="0,0,5,4" IsVisible="{Binding PinemhiOn}" ToolTip.Tip="{Binding PinemhiTip}"><TextBlock Text="{Binding PinemhiBadge}" /></Border>
+          </WrapPanel>
+          <TextBlock Classes="mono" Text="{Binding Subtitle}" TextWrapping="Wrap" ToolTip.Tip="{Binding TablePathTip}" />
+          <!-- Which ROM it loads: tells apart copies of one game installed in different folders. -->
+          <TextBlock Classes="mono" Text="{Binding RomInfo}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding RomInfo}"
+                     IsVisible="{Binding HasRomInfo}" />
+          <TextBlock Classes="mono" Foreground="{StaticResource Lamp}" Text="{Binding PlayInfo}" TextTrimming="CharacterEllipsis" />
+          <Border Classes="dmd" Padding="8,4" Margin="0,2,0,2" HorizontalAlignment="Left" IsVisible="{Binding HasHighScore}"
+                  ToolTip.Tip="{Binding MoreScores}">
+            <TextBlock Classes="dmd" FontSize="13" Text="{Binding TopScore}" TextTrimming="CharacterEllipsis" />
+          </Border>
+          <Panel IsVisible="{Binding Owner.Library.ShowCardDetails}">
+            <TextBlock Classes="mono" Text="{Binding DiskInfo}" TextTrimming="CharacterEllipsis"
+                       IsVisible="{Binding DiskInfo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+          </Panel>
+          <TextBlock FontSize="12" Foreground="{StaticResource Orange}" Text="{Binding RomStatus}" TextWrapping="Wrap"
+                     IsVisible="{Binding NeedsRom}" />
+          <Panel IsVisible="{Binding Owner.Library.ShowCardDetails}">
+            <TextBlock Classes="muted" FontSize="11.5" TextWrapping="Wrap" Text="{Binding RomUnavailableText}"
+                       IsVisible="{Binding RomUnavailable}" />
+          </Panel>
+          <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0" IsVisible="{Binding HasUpdate}">
+            <TextBlock FontSize="12" Foreground="{StaticResource Insert}" FontWeight="SemiBold" Text="{Binding UpdateLabel}"
+                       TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="small" Content="UPDATE" Margin="8,0,0,0"
+                    IsEnabled="{Binding !IsBusy}" Command="{Binding Owner.Library.UpdateTableCommand}" CommandParameter="{Binding}" />
+          </Grid>
+          <ItemsControl ItemsSource="{Binding Addons}" IsVisible="{Binding Owner.Library.ShowCardDetails}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:AddonSlot">
+                <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0" IsVisible="{Binding IsInstalled}">
+                  <TextBlock Classes="mono" Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" />
+                  <Button Grid.Column="1" Classes="small" Content="UPDATE" Margin="8,0,0,0" IsVisible="{Binding HasUpdate}"
+                          ToolTip.Tip="Download the catalog's newer version and replace the installed one"
+                          IsEnabled="{Binding !Item.IsBusy}" Command="{Binding Item.Owner.Addons.UpdateAddonCommand}" CommandParameter="{Binding}" />
+                </Grid>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+          <TextBlock FontSize="12" Foreground="{StaticResource Insert}" TextWrapping="Wrap" IsVisible="{Binding IsIncomplete}"
+                     Text="This install was cut off before it finished, so files may be missing. Reinstall it." />
+        </StackPanel>
+      <DockPanel Grid.Row="1">
       <Border Classes="tileArt" DockPanel.Dock="Left" Width="190" Height="{Binding Owner.Library.CardArtHeight}"
             IsVisible="{Binding Owner.Library.ShowCardArt}">
       <Grid>
@@ -73,7 +144,7 @@
         </StackPanel>
       </Grid>
       </Border>
-      <DockPanel Margin="14,12,14,14">
+      <DockPanel Margin="14,0,14,14">
         <!-- Play and the other buttons sit at the bottom, lined up across a row of cards. -->
         <StackPanel DockPanel.Dock="Bottom">
           <Panel IsEnabled="{Binding IsChecked}">
@@ -196,83 +267,6 @@
                   <MenuItem Header="Search VPUniverse for the ROM" IsVisible="{Binding RomUnavailable}" Command="{Binding Owner.Roms.SearchRomCommand}" CommandParameter="{Binding}" />
                   <MenuItem Header="Add a ROM zip you have…" IsVisible="{Binding NeedsRom}" Command="{Binding Owner.Roms.AddRomCommand}" CommandParameter="{Binding}" />
                 </MenuItem>
-                <MenuItem Header="Add-ons">
-                <MenuItem.IsVisible>
-                  <MultiBinding Converter="{x:Static BoolConverters.Or}">
-                    <Binding Path="Pup.ShowButton" />
-                    <Binding Path="Colour.ShowButton" />
-                    <Binding Path="Sound.ShowButton" />
-                    <Binding Path="Backglass.ShowButton" />
-                  </MultiBinding>
-                </MenuItem.IsVisible>
-                  <MenuItem Header="{Binding Pup.Name}" IsEnabled="{Binding !IsBusy}" IsVisible="{Binding Pup.ShowButton}">
-                    <MenuItem Header="{Binding Pup.MenuHeader}" IsVisible="{Binding Pup.HasChoices}" ItemsSource="{Binding Pup.Choices}">
-                      <MenuItem.ItemTemplate>
-                        <DataTemplate x:DataType="vm:AddonChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-                      </MenuItem.ItemTemplate>
-                      <MenuItem.Styles>
-                        <Style Selector="MenuItem > MenuItem" x:DataType="vm:AddonChoice">
-                          <Setter Property="Command" Value="{Binding Slot.Item.Owner.Addons.GetAddonCommand}" />
-                          <Setter Property="CommandParameter" Value="{Binding}" />
-                        </Style>
-                      </MenuItem.Styles>
-                    </MenuItem>
-                    <MenuItem Header="{Binding Pup.FileMenuHeader}" IsVisible="{Binding Pup.CanAddFile}" Command="{Binding Owner.Addons.InstallAddonFileCommand}" CommandParameter="{Binding Pup}" />
-                    <MenuItem Header="Open folder" IsVisible="{Binding Pup.IsInstalled}" Command="{Binding Owner.Addons.OpenAddonFolderCommand}" CommandParameter="{Binding Pup}" />
-                    <MenuItem Header="Remove" IsVisible="{Binding Pup.IsInstalled}" Command="{Binding Owner.Addons.RemoveAddonCommand}" CommandParameter="{Binding Pup}" />
-                  </MenuItem>
-                  <MenuItem Header="{Binding Colour.Name}" IsEnabled="{Binding !IsBusy}" IsVisible="{Binding Colour.ShowButton}">
-                    <MenuItem Header="{Binding Colour.MenuHeader}" IsVisible="{Binding Colour.HasChoices}" ItemsSource="{Binding Colour.Choices}">
-                      <MenuItem.ItemTemplate>
-                        <DataTemplate x:DataType="vm:AddonChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-                      </MenuItem.ItemTemplate>
-                      <MenuItem.Styles>
-                        <Style Selector="MenuItem > MenuItem" x:DataType="vm:AddonChoice">
-                          <Setter Property="Command" Value="{Binding Slot.Item.Owner.Addons.GetAddonCommand}" />
-                          <Setter Property="CommandParameter" Value="{Binding}" />
-                        </Style>
-                      </MenuItem.Styles>
-                    </MenuItem>
-                    <MenuItem Header="{Binding Colour.FileMenuHeader}" IsVisible="{Binding Colour.CanAddFile}" Command="{Binding Owner.Addons.InstallAddonFileCommand}" CommandParameter="{Binding Colour}" />
-                    <MenuItem Header="Open folder" IsVisible="{Binding Colour.IsInstalled}" Command="{Binding Owner.Addons.OpenAddonFolderCommand}" CommandParameter="{Binding Colour}" />
-                    <MenuItem Header="Remove" IsVisible="{Binding Colour.IsInstalled}" Command="{Binding Owner.Addons.RemoveAddonCommand}" CommandParameter="{Binding Colour}" />
-                  </MenuItem>
-                  <MenuItem Header="{Binding Sound.Name}" IsEnabled="{Binding !IsBusy}" IsVisible="{Binding Sound.ShowButton}">
-                    <MenuItem Header="{Binding Sound.MenuHeader}" IsVisible="{Binding Sound.HasChoices}" ItemsSource="{Binding Sound.Choices}">
-                      <MenuItem.ItemTemplate>
-                        <DataTemplate x:DataType="vm:AddonChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-                      </MenuItem.ItemTemplate>
-                      <MenuItem.Styles>
-                        <Style Selector="MenuItem > MenuItem" x:DataType="vm:AddonChoice">
-                          <Setter Property="Command" Value="{Binding Slot.Item.Owner.Addons.GetAddonCommand}" />
-                          <Setter Property="CommandParameter" Value="{Binding}" />
-                        </Style>
-                      </MenuItem.Styles>
-                    </MenuItem>
-                    <MenuItem Header="{Binding Sound.FileMenuHeader}" IsVisible="{Binding Sound.CanAddFile}" Command="{Binding Owner.Addons.InstallAddonFileCommand}" CommandParameter="{Binding Sound}" />
-                    <MenuItem Header="Open folder" IsVisible="{Binding Sound.IsInstalled}" Command="{Binding Owner.Addons.OpenAddonFolderCommand}" CommandParameter="{Binding Sound}" />
-                    <MenuItem Header="Remove" IsVisible="{Binding Sound.IsInstalled}" Command="{Binding Owner.Addons.RemoveAddonCommand}" CommandParameter="{Binding Sound}" />
-                  </MenuItem>
-                  <MenuItem Header="{Binding Backglass.Name}" IsEnabled="{Binding !IsBusy}" IsVisible="{Binding Backglass.ShowButton}">
-                    <MenuItem Header="{Binding Backglass.MenuHeader}" IsVisible="{Binding Backglass.HasChoices}" ItemsSource="{Binding Backglass.Choices}">
-                      <MenuItem.ItemTemplate>
-                        <DataTemplate x:DataType="vm:AddonChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-                      </MenuItem.ItemTemplate>
-                      <MenuItem.Styles>
-                        <Style Selector="MenuItem > MenuItem" x:DataType="vm:AddonChoice">
-                          <Setter Property="Command" Value="{Binding Slot.Item.Owner.Addons.GetAddonCommand}" />
-                          <Setter Property="CommandParameter" Value="{Binding}" />
-                        </Style>
-                      </MenuItem.Styles>
-                    </MenuItem>
-                    <MenuItem Header="{Binding Backglass.FileMenuHeader}" IsVisible="{Binding Backglass.CanAddFile}" Command="{Binding Owner.Addons.InstallAddonFileCommand}" CommandParameter="{Binding Backglass}" />
-                    <MenuItem Header="Open folder" IsVisible="{Binding Backglass.IsInstalled}" Command="{Binding Owner.Addons.OpenAddonFolderCommand}" CommandParameter="{Binding Backglass}" />
-                    <MenuItem Header="Remove" IsVisible="{Binding Backglass.IsInstalled}" Command="{Binding Owner.Addons.RemoveAddonCommand}" CommandParameter="{Binding Backglass}" />
-                  </MenuItem>
-                  
-                  
-                </MenuItem>
-                
                 <MenuItem Header="Rules" ItemsSource="{Binding Rules}">
                 <MenuItem.IsVisible>
                   <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -360,10 +354,7 @@
                   <MenuItem Header="Clear texture cache" Command="{Binding Owner.Library.ClearTableCacheCommand}" CommandParameter="{Binding}" />
                 </MenuItem>
                 <Separator />
-                <MenuItem Header="{Binding UpdateTrackingMenuHeader}" IsVisible="{Binding CanTrackUpdates}"
-                          IsEnabled="{Binding !IsBusy}"
-                          ToolTip.Tip="Include or exclude this table from catalog update checks"
-                          Command="{Binding Owner.Library.ToggleTableUpdateTrackingCommand}" CommandParameter="{Binding}" />
+
                 <MenuItem Header="Rename…" IsVisible="{Binding CanRename}" IsEnabled="{Binding !IsBusy}"
                           ToolTip.Tip="The name shown in My Tables. The table keeps its catalog link, collections, play history and pictures."
                           Command="{Binding Owner.Library.RenameTableCommand}" CommandParameter="{Binding}" />
@@ -393,77 +384,9 @@
           </Button>
           </Grid>
         </StackPanel>
-        <StackPanel Spacing="4" VerticalAlignment="Top" Margin="0,0,0,4">
-          <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center"
-                       ToolTip.Tip="{Binding Title}" />
-            <Button Grid.Column="1" Classes="icon" Padding="6,2" BorderThickness="0" FontSize="20"
-                    Content="{Binding IsFavourite, Converter={x:Static v:Converters.Star}}"
-                    Foreground="{Binding IsFavourite, Converter={x:Static v:Converters.StarBrush}}"
-                    ToolTip.Tip="Favourite"
-                    Command="{Binding Owner.Library.ToggleFavouriteCommand}" CommandParameter="{Binding}" />
-          </Grid>
-          <!-- Medium, small and text-only cards: the badges that sit on the picture on large ones. -->
-          <WrapPanel IsVisible="{Binding Owner.Library.BadgesInText}">
-            <Border Classes="chip" Margin="0,0,5,4"><TextBlock Text="{Binding EngineBadge}" /></Border>
-            <Border Classes="chip hot" Margin="0,0,5,4" IsVisible="{Binding IsIncomplete}"><TextBlock Text="INCOMPLETE" /></Border>
-            <Border Classes="chip hot" Margin="0,0,5,4" IsVisible="{Binding HasUpdate}"><TextBlock Text="UPDATE" /></Border>
-            <Border Classes="chip hot" Margin="0,0,5,4" IsVisible="{Binding NeedsRom}"><TextBlock Text="NEEDS ROM" /></Border>
-            <Border Classes="chip quiet" Margin="0,0,5,4" IsVisible="{Binding IsUpdateTrackingOff}"
-                    ToolTip.Tip="Update tracking is off; this table is omitted from catalog update checks">
-              <TextBlock Text="NOT TRACKED" VerticalAlignment="Center" />
-            </Border>
-            <Border Classes="chip quiet" Margin="0,0,5,4" IsVisible="{Binding IsUnlinked}"
-                    ToolTip.Tip="This table isn't linked to a catalog version, so it can't be checked for updates">
-              <TextBlock Text="UNLINKED" VerticalAlignment="Center" />
-            </Border>
-            <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Pup.IsInstalled}" ToolTip.Tip="{Binding Pup.Status}"><TextBlock Text="PUP" /></Border>
-            <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Colour.IsInstalled}" ToolTip.Tip="{Binding Colour.Status}"><TextBlock Text="COLOUR" /></Border>
-            <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Sound.IsInstalled}" ToolTip.Tip="{Binding Sound.Status}"><TextBlock Text="ALTSOUND" /></Border>
-            <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Backglass.IsInstalled}" ToolTip.Tip="{Binding Backglass.Status}"><TextBlock Text="B2S" /></Border>
-            <Border Classes="chip" Classes.green="{Binding PinemhiShown}" Margin="0,0,5,4" IsVisible="{Binding PinemhiOn}" ToolTip.Tip="{Binding PinemhiTip}"><TextBlock Text="{Binding PinemhiBadge}" /></Border>
-          </WrapPanel>
-          <TextBlock Classes="mono" Text="{Binding Subtitle}" TextWrapping="Wrap" ToolTip.Tip="{Binding TablePathTip}" />
-          <!-- Which ROM it loads: tells apart copies of one game installed in different folders. -->
-          <TextBlock Classes="mono" Text="{Binding RomInfo}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding RomInfo}"
-                     IsVisible="{Binding HasRomInfo}" />
-          <TextBlock Classes="mono" Foreground="{StaticResource Lamp}" Text="{Binding PlayInfo}" TextTrimming="CharacterEllipsis" />
-          <Border Classes="dmd" Padding="8,4" Margin="0,2,0,2" HorizontalAlignment="Left" IsVisible="{Binding HasHighScore}"
-                  ToolTip.Tip="{Binding MoreScores}">
-            <TextBlock Classes="dmd" FontSize="13" Text="{Binding TopScore}" TextTrimming="CharacterEllipsis" />
-          </Border>
-          <Panel IsVisible="{Binding Owner.Library.ShowCardDetails}">
-            <TextBlock Classes="mono" Text="{Binding DiskInfo}" TextTrimming="CharacterEllipsis"
-                       IsVisible="{Binding DiskInfo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-          </Panel>
-          <TextBlock FontSize="12" Foreground="{StaticResource Orange}" Text="{Binding RomStatus}" TextWrapping="Wrap"
-                     IsVisible="{Binding NeedsRom}" />
-          <Panel IsVisible="{Binding Owner.Library.ShowCardDetails}">
-            <TextBlock Classes="muted" FontSize="11.5" TextWrapping="Wrap" Text="{Binding RomUnavailableText}"
-                       IsVisible="{Binding RomUnavailable}" />
-          </Panel>
-          <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0" IsVisible="{Binding HasUpdate}">
-            <TextBlock FontSize="12" Foreground="{StaticResource Insert}" FontWeight="SemiBold" Text="{Binding UpdateLabel}"
-                       TextWrapping="Wrap" VerticalAlignment="Center" />
-            <Button Grid.Column="1" Classes="small" Content="UPDATE" Margin="8,0,0,0"
-                    IsEnabled="{Binding !IsBusy}" Command="{Binding Owner.Library.UpdateTableCommand}" CommandParameter="{Binding}" />
-          </Grid>
-          <ItemsControl ItemsSource="{Binding Addons}" IsVisible="{Binding Owner.Library.ShowCardDetails}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:AddonSlot">
-                <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0" IsVisible="{Binding IsInstalled}">
-                  <TextBlock Classes="mono" Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                  <Button Grid.Column="1" Classes="small" Content="UPDATE" Margin="8,0,0,0" IsVisible="{Binding HasUpdate}"
-                          ToolTip.Tip="Download the catalog's newer version and replace the installed one"
-                          IsEnabled="{Binding !Item.IsBusy}" Command="{Binding Item.Owner.Addons.UpdateAddonCommand}" CommandParameter="{Binding}" />
-                </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-          <TextBlock FontSize="12" Foreground="{StaticResource Insert}" TextWrapping="Wrap" IsVisible="{Binding IsIncomplete}"
-                     Text="This install was cut off before it finished, so files may be missing. Reinstall it." />
-        </StackPanel>
+
       </DockPanel>
     </DockPanel>
+    </Grid>
   </Border>
 </UserControl>
