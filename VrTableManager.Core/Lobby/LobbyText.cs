@@ -143,10 +143,6 @@ public static class LobbyText
                 "Recently played" => "Nothing played yet. Tables you launch show up here.",
                 "Most played" =>
                     "No plays counted yet. A play counts once the table actually starts.",
-                "Pinball FX" => "Pinball FX isn't installed (Steam or Epic).",
-                "Pinball M" => "Pinball M isn't installed (Steam).",
-                "Future Pinball" =>
-                    "No Future Pinball tables. Set the Future Pinball folder in VR Table Manager.",
                 _ => $"Nothing in “{filter}”.",
             } + "  Press B / Tab to change the filter.";
 }

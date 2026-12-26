@@ -75,8 +75,8 @@ public class PlayStatsTests : SmokeBase
                 "lobby-state.json no longer keeps its own favourites"
             );
             Check(
-                LobbyNav.Filters.Contains("Most played") && LobbyNav.Filters.Contains("Pinball M"),
-                "lobby has Most played and Pinball M filters"
+                LobbyNav.Filters.Contains("Most played") && !LobbyNav.Filters.Contains("VPX"),
+                "lobby has Most played without a redundant engine filter"
             );
         }
     }

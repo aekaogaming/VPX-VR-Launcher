@@ -100,7 +100,7 @@ public sealed partial class HeadsetViewModel(MainViewModel app) : ChildViewModel
 
         var pick = await Ui.ChoiceAsync(
             $"Use {runtime.Name} for VR?",
-            $"VPX, UEVR (in OpenXR mode) and other OpenXR games will use {runtime.Name}.\n\n"
+            $"VPX and other OpenXR games will use {runtime.Name}.\n\n"
                 + "Windows will ask for administrator permission, because this setting is shared by every user on the PC.",
             ["SWITCH", "CANCEL"]
         );

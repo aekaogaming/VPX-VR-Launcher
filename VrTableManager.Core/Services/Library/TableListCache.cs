@@ -37,7 +37,7 @@ public sealed record SavedCard(
 public static class TableListCache
 {
     /// <summary>Bump when a card needs something the saved file doesn't have: older files are then ignored.</summary>
-    const int Version = 1;
+    const int Version = 2;
 
     static string FilePath => Path.Combine(AppSettings.DataDir, "table-list.json");
 
@@ -68,7 +68,7 @@ public static class TableListCache
     sealed record Saved(int Version, List<string> Folders, List<Entry> Tables);
 
     /// <summary>The folders the list was read from: a list from other folders isn't shown.</summary>
-    static List<string> FoldersOf(AppSettings s) => [.. s.AllTablesDirs, s.FpDir];
+    static List<string> FoldersOf(AppSettings s) => [.. s.AllTablesDirs];
 
     /// <summary>The file's text. Made where the cards are (they change there), then written with <see cref="Write"/>.</summary>
     public static string Serialize(AppSettings s, IEnumerable<SavedCard> cards) =>

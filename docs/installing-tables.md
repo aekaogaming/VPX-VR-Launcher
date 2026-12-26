@@ -39,7 +39,7 @@ You can follow every install under **Setup → Downloads**. If you close the app
 
 ## Adding a table you already have
 
-- **One table file:** **＋ ADD A TABLE FILE…** on My Tables takes a zip, `.vpx` or `.fpt`. The app guesses which catalog table it is from the file name and asks you to confirm, so it still gets its ROM, add-ons and updates. A table that isn't in the catalog is installed under its file name.
+- **One table file:** **＋ ADD A TABLE FILE…** on My Tables takes a zip or `.vpx`. The app guesses which catalog table it is from the file name and asks you to confirm, so it still gets its ROM, add-ons and updates. A table that isn't in the catalog is installed under its file name.
 - **A whole existing VPX setup:** **Setup → Visual Pinball X → COPY TABLES FROM ANOTHER VPX INSTALL…** copies its tables, with their ROMs, NVRAM, AltSound, colour DMDs, PuP packs (also from a PinUP Player inside a VPX folder, or the one registered with Windows) and the music their scripts play from a shared Music folder, into the per-table layout above. PuP packs are found in the shared `PUPVideos` folder by the name the script opens, or by the table's ROM when the pack follows the DMD. When all tables are in one folder, a backglass named differently from its table is matched by name ("Attack from Mars (Bally 1995).directb2s" for "AttackFromMars VPW 2.0.vpx") and copied in under the table's name. Copying again from the same install adds what the tables copied earlier are still missing, without replacing anything. Anything expected but not found is listed when the copy ends. The other install isn't touched.
 - **Tables somewhere else:** **ADD TABLE FOLDER…** on the same page adds another folder, such as one on a second drive. My Tables and the VR lobby show the tables in all your folders. New installs go into the one marked **INSTALLS HERE**.
 
@@ -125,7 +125,6 @@ Add-ons are recorded in `vrtm.json`, so when a newer version comes out you get a
 PinUP Player videos for the backglass, DMD and topper. In VR, VPX shows them on the cabinet.
 
 - **What it does:** VPX's PinUP plugin reads packs from the table's folder, so the pack goes in `pupvideos\<pack>\`. The app finds the actual pack folder anywhere in the download (the one with `screens.pup` and `playlists.pup`) and names it after what the table's script opens, so the script finds it. Only that folder is copied. Option `.bat` files and installers in the pack are never run. When a pack comes with several layouts, the app copies in one that should suit VR, as its `.bat` would. That includes a pack that shows nothing on the backglass until a layout is picked.
-- **Future Pinball:** packs are installed to PinUP Player's shared `PUPVideos` folder, selected under **Setup → Future Pinball**. Setup detects common PinUP Player locations and offers the official Player-only install; PinUP Popper is not required. VPX packs remain table-local. The shared folder is used by all Future Pinball tables; removing a pack from one table leaves its files in place while another managed table still tracks that pack.
 - **The VR patch** is for tables whose PuP DMD or backglass (PuP pack or `.directb2s`) doesn't show on the VR cabinet. These are tables that were made for older versions of VPX. On a cabinet with one panel for the whole front of the backbox, it can also fill that panel with the PuP pack's backglass. It can also fill a backglass panel or flasher picture, when the video would have a border around it. It's only needed for VR play. The app offers it:
   - **After you copy tables**, in one list of the tables just copied that need it.
   - **After downloads and installs finish**, in one list of the tables installed or updated, including ones that got a PuP pack or backglass.
@@ -179,11 +178,10 @@ The app checks for new versions every time it starts, or when you click **CHECK 
 
 - **Tables:** when the catalog has a newer version of a table you installed, it shows an update. **SHOW THEM** on My Tables, or the **Updates** filter, lists them. Updating installs the new version into the same folder and removes the old `.vpx`, but keeps the ROM, NVRAM (your high scores), PuP pack, colour DMD, AltSound, backglass and the table's settings. Its favourite star and play history carry over too.
 - **Add-ons:** a newer PuP pack, colorization, AltSound or backglass shows up the same way. **UPDATE ADD-ONS** replaces the installed one.
-- **Visual Pinball X and UEVR** are updated from their GitHub releases. Only VPX 10.9 and later is offered. To pick a particular build, use **CHOOSE A BUILD…** under **Setup → Visual Pinball X**, which also has a switch for nightly builds.
-- **BAM** updates are checked for Future Pinball.
+- **Visual Pinball X** are updated from their GitHub releases. Only VPX 10.9 and later is offered. To pick a particular build, use **CHOOSE A BUILD…** under **Setup → Visual Pinball X**, which also has a switch for nightly builds.
 - **VR Table Manager** asks to update when a new release is out. It closes, updates and opens again, and your tables and settings stay as they are.
 
-**Update all** does VPX and UEVR first, then every table with an update, one at a time.
+**Update all** does VPX first, then every table with an update, one at a time.
 
 ## Download settings
 

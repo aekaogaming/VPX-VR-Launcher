@@ -6,7 +6,7 @@ using System.Text;
 namespace VrTableManager.Services;
 
 /// <summary>
-/// GET for GitHub's API (VPX, UEVR and app releases, VPX nightlies). GitHub allows 60 unauthenticated calls an hour
+/// GET for GitHub's API (VPX and app releases, VPX nightlies). GitHub allows 60 unauthenticated calls an hour
 /// per address, and a check, an install and a start each needed several, so answers are kept and reused:
 /// <list type="bullet">
 /// <item>for <see cref="FreshFor"/>, in memory and on disk (a restart reuses them too);</item>

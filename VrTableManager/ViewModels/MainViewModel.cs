@@ -37,7 +37,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public HeadsetViewModel Headset { get; }
     public FitViewModel Fit { get; }
     public GraphicsViewModel Graphics { get; }
-    public OtherGamesViewModel OtherGames { get; }
     public UpdatesViewModel Updates { get; }
     public MaintenanceViewModel Maintenance { get; }
     public LeaderboardsViewModel Leaderboards { get; }
@@ -65,7 +64,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             Headset = new(this),
             Fit = new(this),
             Graphics = new(this),
-            OtherGames = new(this),
             Updates = new(this),
             Maintenance = new(this),
             Leaderboards = new(this),
@@ -175,7 +173,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         }
 
         Vpx.RefreshStatus();
-        OtherGames.RefreshStatus();
         Headset.RefreshVrStatus();
     }
 

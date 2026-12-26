@@ -34,14 +34,12 @@ public static class LobbyArt
         return index;
     }
 
-    static bool IsStoreGame(LobbyTable t) => !Engines.For(t.Engine).ManagesFiles;
-
     /// <summary>
     /// Picture for the cabinet's playfield: the table's own image (VPS table shots are portrait).
-    /// Store games (Pinball FX / M) only have a landscape store header, which goes on the backglass instead.
+    /// VPX table artwork is used for the playfield and backglass.
     /// </summary>
     public static string? PlayfieldUrl(LobbyTable t) =>
-        IsStoreGame(t) || string.IsNullOrWhiteSpace(t.ImgUrl) ? null : t.ImgUrl;
+        string.IsNullOrWhiteSpace(t.ImgUrl) ? null : t.ImgUrl;
 
     /// <summary>Art key for a playfield read straight out of the table file (see <see cref="Services.VpxImages"/>).</summary>
     public const string VpxScheme = "vpx:";
@@ -74,8 +72,7 @@ public static class LobbyArt
     /// for the table you have;</item>
     /// <item>the catalog's backglass picture (<see cref="BackglassFallback"/>), which is often a photo or render of the
     /// whole backbox (frame, speaker panel and DMD), so on a cabinet's own backbox it showed a backbox inside a
-    /// backbox (Star Trek: TNG, Twilight Zone);</item>
-    /// <item>a store game's header picture.</item>
+    /// backbox (Star Trek: TNG, Twilight Zone).</item>
     /// </list>
     /// A table's own VR cabinet keeps the backglass printed on it unless you chose one (Cabinet.ShowReal).
     /// </summary>
@@ -111,7 +108,7 @@ public static class LobbyArt
     public static bool UsesGenericCabinet(LobbyTable t, AppSettings s) =>
         s.LobbyGenericCabinets || s.IsGenericCabinetTable(t.Source.TablePath);
 
-    /// <summary>The backglass picture used when there's no .directb2s or it has none: the catalog's, or a store game's header.</summary>
+    /// <summary>The backglass picture used when there's no .directb2s or it has none: the catalog's picture.</summary>
     public static string? BackglassFallback(
         LobbyTable t,
         IReadOnlyDictionary<string, string>? index
@@ -127,7 +124,7 @@ public static class LobbyArt
             return url;
         }
 
-        return IsStoreGame(t) && !string.IsNullOrWhiteSpace(t.ImgUrl) ? t.ImgUrl : null;
+        return null;
     }
 
     static readonly string[] AudioExts = [".ogg", ".mp3", ".wav"];
@@ -152,7 +149,7 @@ public static class LobbyArt
     /// <summary>
     /// A short sound to play when the cabinet is selected: an .ogg/.mp3/.wav in the VPX table's own
     /// folder or its music/ subfolder (names with "attract", "intro", "theme"… first). Never for
-    /// Future Pinball (its Tables folder is shared) or store games. Without such a file, the sound
+    /// VPX tables without a dedicated folder. Without such a file, the sound
     /// recorded from the table's ROM (<see cref="RomAudio"/>), at <paramref name="seconds"/> if there is one, else
     /// at another length. Null when there's nothing suitable.
     /// </summary>

@@ -7,11 +7,8 @@ namespace VrTableManager.Models;
 public sealed class TableManifest
 {
     public const string Vpx = "VPX";
-    public const string FuturePinball = "FP";
-    public const string PinballFx = "PFX";
-    public const string PinballM = "PM";
 
-    /// <summary>"VPX" or "FP".</summary>
+    /// <summary>The supported engine: VPX.</summary>
     public string Engine { get; set; } = Vpx;
     public string GameId { get; set; } = "";
     public string GameName { get; set; } = "";

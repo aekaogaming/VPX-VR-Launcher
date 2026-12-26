@@ -39,21 +39,11 @@ public static class LobbyLauncher
 
     /// <summary>Checks the engine is set up before the lobby quits, so problems show in VR instead of silently.</summary>
     public static string? CheckReady(LobbyTable t, AppSettings s) =>
-        t.Engine switch
-        {
-            TableManifest.Vpx when VpxSetup.FindExe(s) == null =>
-                "Visual Pinball X isn't installed. Install it from VR Table Manager's Setup tab.",
-            TableManifest.FuturePinball when !File.Exists(FpSetup.LoaderPath(s, vr: !Cabinet)) =>
-                $"{(Cabinet ? "BAM" : "BAM-OpenVR")}'s FPLoader.exe wasn't found. Install it from VR Table Manager's Setup tab.",
-            TableManifest.PinballFx
-            or TableManifest.PinballM
-                when ZenGames.For(t.Engine) is { } g && PfxSetup.Detect(g) == null =>
-                $"{g.Title} isn't installed (Steam or Epic).",
-            TableManifest.PinballFx
-            or TableManifest.PinballM when !Cabinet && !File.Exists(PfxSetup.InjectorPath(s)) =>
-                "UEVR wasn't found. Install it from VR Table Manager's Setup tab.",
-            _ => null,
-        };
+        t.Engine != TableManifest.Vpx
+            ? "This build supports VPX tables only."
+        : VpxSetup.FindExe(s) == null
+            ? "Visual Pinball X isn't installed. Install it from VR Table Manager's Setup tab."
+            : null;
 
     /// <summary>Whether this lobby was started for a cabinet's screens (CabinetLobby), which a restart keeps.</summary>
     public static bool Cabinet { get; } =

@@ -71,7 +71,7 @@ public sealed partial class InstalledItem : ObservableObject
     public bool CanTrackUpdates => CanRename && Table.Manifest.TableFileId != "";
     public bool IsUpdateTrackingOff =>
         Table.Manifest.TableFileId != "" && !Table.Manifest.TrackUpdates;
-    public bool IsUnlinked => Table.Manifest.TableFileId == "" && Table.EngineInfo.ManagesFiles;
+    public bool IsUnlinked => Table.Manifest.TableFileId == "" && Table.IsVpx;
     public string UpdateTrackingMenuHeader =>
         Table.Manifest.TrackUpdates ? "Turn off update tracking" : "Turn on update tracking";
 
@@ -239,17 +239,10 @@ public sealed partial class InstalledItem : ObservableObject
         UserWheel = UserArtwork.Key(Table, UserArtwork.Kind.Wheel);
     }
 
-    public string EngineBadge =>
-        Table.Manifest.Engine switch
-        {
-            TableManifest.FuturePinball => "FUTURE PINBALL",
-            TableManifest.PinballFx => "PINBALL FX",
-            TableManifest.PinballM => "PINBALL M",
-            _ => "VPX",
-        };
+    public string EngineBadge => "VPX";
     public bool CanPlayDesktop =>
         Engines.For(Table.Manifest.Engine).SupportsDesktopMode && !Table.IsIncomplete;
-    public bool CanRemove => Engines.For(Table.Manifest.Engine).ManagesFiles;
+    public bool CanRemove => Table.IsVpx;
 
     /// <summary>The page the table was installed from (the author's post), when it was a web page.</summary>
     public string? SourcePage =>

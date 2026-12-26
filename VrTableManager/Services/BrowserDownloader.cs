@@ -54,8 +54,7 @@ public sealed class BrowserDownloader : IAsyncDisposable
         return path.EndsWith(".zip")
             || path.EndsWith(".7z")
             || path.EndsWith(".rar")
-            || path.EndsWith(".vpx")
-            || path.EndsWith(".fpt");
+            || path.EndsWith(".vpx");
     }
 
     async Task<IBrowserContext> EnsureContextAsync(Action<string> status)

@@ -17,7 +17,6 @@ third-party work, each under a separate license.
 | SharpCompress | MIT | https://github.com/adamhathcock/sharpcompress |
 | SkiaSharp | MIT | https://github.com/mono/SkiaSharp |
 | .NET runtime (included in the release) | MIT | https://github.com/dotnet/runtime |
-| UEVR plugin interface (`API.h`, compiled into the plugins in `uevr-plugin\`) | MIT, copyright (c) 2023 praydog | https://github.com/praydog/UEVR |
 
 OpenMcdf is used unmodified. Its source code is available at the link above, under the
 [Mozilla Public License 2.0](https://www.mozilla.org/MPL/2.0/).
@@ -48,7 +47,7 @@ also under the SIL Open Font License 1.1.
 
 ## Programs the app downloads or starts
 
-Visual Pinball X (GPL-3.0), PinMAME and its plugins, UEVR (MIT) and the Godot engine (MIT) are downloaded from their
+Visual Pinball X (GPL-3.0), PinMAME and its plugins, and the Godot engine (MIT) are downloaded from their
 official releases or found on your PC, and run as separate programs. They aren't included in this repository or the
 release, and their licenses apply. DirectOutput (DOF, MIT) is used the same way: when the VR lobby's cabinet
 feedback is on, the lobby's DofBridge helper loads the copy installed on your PC.

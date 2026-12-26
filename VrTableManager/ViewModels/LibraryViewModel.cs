@@ -291,7 +291,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
         var facts = t.Facts();
         var roms = Lap();
         var addons = Enum.GetValues<AddonKind>()
-            .ToDictionary(k => k, k => Services.Addons.StateOf(t, k, Settings));
+            .ToDictionary(k => k, k => Services.Addons.StateOf(t, k));
         var addonTime = Lap();
         var artwork = new CardArtwork(
             UserArtwork.Key(t, UserArtwork.Kind.Card),
@@ -422,7 +422,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             return;
         }
 
-        if (!IsLoaded || changed.Any(t => !t.EngineInfo.ManagesFiles))
+        if (!IsLoaded || changed.Any(t => !t.IsVpx))
         {
             // Before the first scan is in, it may have read this table's folder already: read them all.
             RefreshInstalled();
@@ -1193,7 +1193,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
     async Task CountSizesAsync(IReadOnlyList<InstalledItem> items, bool isRescan)
     {
         var gen = isRescan ? ++_rescans : _rescans;
-        var tables = items.Select(i => i.Table).Where(t => t.EngineInfo.ManagesFiles).ToList();
+        var tables = items.Select(i => i.Table).Where(t => t.IsVpx).ToList();
         if (tables.Count == 0)
         {
             return;

@@ -32,8 +32,7 @@ public sealed record AddonState(InstalledAddon? Tracked, IReadOnlyList<string> F
 
 /// <summary>
 /// What PuP packs, colorizations and AltSound share: catalog links that can be fetched, the record in vrtm.json,
-/// update checks, and unpacking big archives. VPX add-ons go in the table folder; Future Pinball PuP packs go in
-/// PinUP Player's configured shared folder.
+/// update checks, and unpacking big archives. VPX add-ons go in the table folder.
 /// </summary>
 public static class Addons
 {
@@ -53,14 +52,7 @@ public static class Addons
     public static bool CanHold(InstalledTable t, AppSettings s) =>
         t.IsVpx && !t.IsIncomplete && !s.IsTablesRoot(t.Folder);
 
-    public static bool Supports(InstalledTable t, AddonKind kind) =>
-        t.IsVpx || (t.EngineInfo.SharedPupFolder && kind == AddonKind.Pup);
-
-    /// <summary>Future Pinball can have PuP packs in its configured shared PinUP Player folder.</summary>
-    public static bool CanHold(InstalledTable t, AppSettings s, AddonKind kind) =>
-        t.EngineInfo.SharedPupFolder && kind == AddonKind.Pup
-            ? !t.IsIncomplete && !string.IsNullOrWhiteSpace(s.FpPupVideosDir)
-            : CanHold(t, s);
+    public static bool Supports(InstalledTable t) => t.IsVpx;
 
     /// <summary>
     /// The file's first link that goes to a download page: not a site's front page or a category listing
@@ -147,12 +139,11 @@ public static class Addons
 
     public static AddonState StateOf(
         InstalledTable t,
-        AddonKind kind,
-        AppSettings? settings = null
+        AddonKind kind
     ) =>
         kind switch
         {
-            AddonKind.Pup => PupPacks.StateOf(t, settings),
+            AddonKind.Pup => PupPacks.StateOf(t),
             AddonKind.Backglass => Backglasses.StateOf(t),
             _ => AltPacks.StateOf(t, kind),
         };

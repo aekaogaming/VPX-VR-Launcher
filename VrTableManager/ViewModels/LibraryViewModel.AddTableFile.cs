@@ -4,7 +4,7 @@ using VrTableManager.Services;
 
 namespace VrTableManager.ViewModels;
 
-// My Tables → ADD A TABLE FILE…: install a table zip (or .vpx / .fpt) you already downloaded yourself.
+// My Tables → ADD A TABLE FILE…: install a table archive or .vpx file you already downloaded yourself.
 // Which table it is comes from the catalog (guessed from the file name, you confirm), so it gets its ROM,
 // add-ons, art and updates like a table installed from Get Tables.
 public sealed partial class LibraryViewModel
@@ -28,17 +28,6 @@ public sealed partial class LibraryViewModel
             return;
         }
 
-        var fp = TableFileMatch.IsFuturePinball(file);
-        if (fp && string.IsNullOrWhiteSpace(Settings.FpDir))
-        {
-            await Ui.ChoiceAsync(
-                "Future Pinball isn't set up",
-                "Set the Future Pinball folder on the Setup tab first.",
-                ["OK"]
-            );
-            return;
-        }
-
         // Which table is it?
         var name = Path.GetFileName(file);
         if (await AskWhichTableAsync(file) is not { } which)
@@ -51,11 +40,8 @@ public sealed partial class LibraryViewModel
         // A VPU Remix (.dif) is made by patching a table you have: it may replace that table or go in beside it.
         // A remix already made into a .vpx (with the VPURemix tool) installs like any table.
         var remix =
-            !fp && (await Task.Run(() => VpuRemix.IsPatchOnly(file)) ?? VpuRemix.IsRemix(tf));
-        var bases = fp
-            ? []
-            // The entry the file was matched to comes first: for a .dif named after its original, that's the base.
-            : App
+            (await Task.Run(() => VpuRemix.IsPatchOnly(file)) ?? VpuRemix.IsRemix(tf));
+        var bases = App
                 .Catalog.RemixBases(game, tf)
                 .OrderByDescending(b => b.Exact)
                 .ThenByDescending(b => b.Table.Manifest.TableFileId == tf.Id)
@@ -125,8 +111,7 @@ public sealed partial class LibraryViewModel
                 : _allInstalled
                     .FirstOrDefault(i =>
                         i.Table.Manifest.GameId == game.Id
-                        && i.Table.Manifest.Engine
-                            == (fp ? TableManifest.FuturePinball : TableManifest.Vpx)
+                        && i.Table.Manifest.Engine == TableManifest.Vpx
                     )
                     ?.Table;
             if (
@@ -486,7 +471,7 @@ public sealed partial class LibraryViewModel
     static string TablesLabel(VpsGame g, string file)
     {
         var n = TableFileMatch.TableFiles(g, file).Count;
-        var kind = TableFileMatch.IsFuturePinball(file) ? "Future Pinball" : "VPX";
+        const string kind = "VPX";
         return $"{n} {kind} table{(n == 1 ? "" : "s")}";
     }
 

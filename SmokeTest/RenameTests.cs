@@ -69,7 +69,7 @@ public class RenameTests
 
         TableInstaller.Rename(t, "Saucers");
         var rescanned = TableInstaller
-            .Scan(new AppSettings { TablesDir = Path.Combine(root, "rename"), FpDir = "" })
+            .Scan(new AppSettings { TablesDir = Path.Combine(root, "rename") })
             .FirstOrDefault(s => s.Folder == folder);
         results.Add(
             (
@@ -113,30 +113,6 @@ public class RenameTests
             )
         );
 
-        var fpDir = Path.Combine(root, "rename-fp", "Tables");
-        Directory.CreateDirectory(fpDir);
-        var fpt = Path.Combine(fpDir, "Space Station.fpt");
-        File.WriteAllText(fpt, "x");
-        var fpSettings = new AppSettings
-        {
-            TablesDir = Path.Combine(root, "rename-fp", "none"),
-            FpDir = Path.Combine(root, "rename-fp"),
-        };
-        var fp = TableInstaller.Scan(fpSettings).Single(s => s.TablePath == fpt);
-        var fpRenamed = TableInstaller.CanRename(fp) && TableInstaller.Rename(fp, "Orbit");
-        var fpAgain = TableInstaller.Scan(fpSettings).Single(s => s.TablePath == fpt);
-        File.Delete(fpt);
-        results.Add(
-            (
-                fpRenamed
-                    && File.Exists(Path.Combine(fpDir, "Space Station.vrtm.json"))
-                    && fpAgain.Manifest.GameName == "Orbit"
-                    && fpAgain.Manifest.OriginalName == "Space Station"
-                    && !TableInstaller.CanRename(fpAgain),
-                "rename: a Future Pinball table keeps its name beside the .fpt; not once the .fpt is gone"
-            )
-        );
-
         var hand = Path.Combine(root, "rename", "Hand made");
         Directory.CreateDirectory(hand);
         var handVpx = Path.Combine(hand, "Mine.vpx");
@@ -154,15 +130,24 @@ public class RenameTests
         {
             SharedFolder = true,
         };
-        var store = new InstalledTable(
-            new TableManifest { Engine = TableManifest.PinballFx, GameName = "Pinball FX" },
-            root,
-            root
-        );
+        var legacyFolder = Path.Combine(root, "rename", "legacy");
+        Directory.CreateDirectory(legacyFolder);
+        var legacyPath = Path.Combine(legacyFolder, "legacy.vpx");
+        File.WriteAllText(legacyPath, "x");
+        var legacyManifest = new TableManifest { Engine = "PFX", GameName = "Legacy", VpxFile = "legacy.vpx" };
+        File.WriteAllText(Path.Combine(legacyFolder, "vrtm.json"), JsonSerializer.Serialize(legacyManifest));
+        var legacy = new InstalledTable(legacyManifest, legacyPath, legacyFolder);
         results.Add(
             (
-                !TableInstaller.CanRename(loose) && !TableInstaller.CanRename(store),
-                "rename: not offered for a loose .vpx or a store game (nowhere to keep the name)"
+                !TableInstaller.CanRename(loose) && !TableInstaller.CanRename(legacy),
+                "rename: not offered for a loose .vpx or a legacy unsupported engine"
+            )
+        );
+        var scannedLegacy = TableInstaller.Scan(new AppSettings { TablesDir = Path.Combine(root, "rename") });
+        results.Add(
+            (
+                scannedLegacy.All(t => !t.TablePath.Equals(legacyPath, StringComparison.OrdinalIgnoreCase)),
+                "scanner ignores a legacy non-VPX manifest instead of treating it as VPX"
             )
         );
 

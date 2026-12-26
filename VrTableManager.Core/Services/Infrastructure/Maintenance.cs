@@ -445,7 +445,7 @@ public static class VpxLog
 
 /// <summary>
 /// Backs up what you'd hate to lose and can't download again: favourites, play stats and collections, app and
-/// VPX settings, per-table settings and high scores (PinMAME nvram/cfg), and the UEVR profiles.
+/// VPX settings, per-table settings and high scores (PinMAME NVRAM/config).
 /// Tables, ROMs and caches aren't included (they can be downloaded again).
 /// </summary>
 public static class Backup
@@ -453,8 +453,7 @@ public static class Backup
     const string App = "app/",
         Vpx = "vpx/",
         VpxPrefs = "vpx-prefs/",
-        Tables = "tables/",
-        Uevr = "uevr/";
+        Tables = "tables/";
     static readonly string[] AppFiles =
     [
         "settings.json",
@@ -578,19 +577,6 @@ public static class Backup
             }
         }
 
-        foreach (var g in new[] { ZenGames.PinballFx, ZenGames.PinballM })
-        {
-            var dir = PfxSetup.ProfileDirFor(g);
-            if (!Directory.Exists(dir))
-            {
-                continue;
-            }
-
-            foreach (var f in Directory.EnumerateFiles(dir, "*.txt"))
-            {
-                Add(f, $"{Uevr}{Path.GetFileName(dir)}/{Path.GetFileName(f)}");
-            }
-        }
         return count;
     }
 
@@ -600,10 +586,6 @@ public static class Backup
         using var zip = ZipFile.OpenRead(zipPath);
         var count = 0;
         var skipped = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);
-        var uevrRoot = Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-            "UnrealVRMod"
-        );
         foreach (var e in zip.Entries.Where(e => e.Name != ""))
         {
             var name = e.FullName;
@@ -611,7 +593,6 @@ public static class Backup
                 name.StartsWith(App) ? Under(AppSettings.DataDir, name[App.Length..])
                 : name.StartsWith(Vpx) ? Under(s.VpxDir, name[Vpx.Length..])
                 : name.StartsWith(VpxPrefs) ? Under(AppFolders.VpxPrefs, name[VpxPrefs.Length..])
-                : name.StartsWith(Uevr) ? Under(uevrRoot, name[Uevr.Length..])
                 : name.StartsWith(Tables) ? TableDest(name[Tables.Length..])
                 : null;
             if (dest == null)

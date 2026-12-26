@@ -24,7 +24,7 @@ public sealed record HeadsetStatus(HeadsetState State, string Detail);
 /// starts (xrCreateInstance + xrGetSystem for a head-mounted display). If the Quest isn't in a Link
 /// session, the runtime answers XR_ERROR_FORM_FACTOR_UNAVAILABLE and VPX silently opens on the
 /// monitor instead, so the app checks first and asks you to start Link.
-/// Uses the OpenXR loader that ships with VPX (openxr_loader64.dll) or UEVR; no session is created.
+/// Uses the OpenXR loader that ships with VPX (openxr_loader64.dll); no session is created.
 /// </summary>
 public static class HeadsetCheck
 {
@@ -66,13 +66,12 @@ public static class HeadsetCheck
     };
 
     /// <summary>
-    /// The OpenXR loader from VPX or UEVR: beside the exe, else a few folders down (VPX keeps it in its own folder,
-    /// UEVR builds in a subfolder), leaving out folders of tables and media. Null when there's none. Never throws.
+    /// The OpenXR loader from VPX: beside the exe, else a few folders down, leaving out folders of tables and media. Null when there's none. Never throws.
     /// </summary>
     public static string? FindLoader(AppSettings s)
     {
         string[] names = ["openxr_loader64.dll", "openxr_loader.dll"];
-        foreach (var dir in new[] { s.VpxDir, s.UevrDir })
+        foreach (var dir in new[] { s.VpxDir })
         {
             try
             {

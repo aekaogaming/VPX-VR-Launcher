@@ -25,7 +25,7 @@ public class HeadsetTests : SmokeBase
                 "headset check gets a real answer from the VR runtime"
             );
             var none = await HeadsetCheck.CheckAsync(
-                new AppSettings { VpxDir = Path.Combine(root, "nothing"), UevrDir = "" },
+                new AppSettings { VpxDir = Path.Combine(root, "nothing") },
                 TimeSpan.FromSeconds(5)
             );
             Check(none.State == HeadsetState.Unknown, "no OpenXR loader → don't block the launch");

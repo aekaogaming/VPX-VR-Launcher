@@ -201,16 +201,6 @@ public sealed partial class PlayViewModel(MainViewModel app) : ChildViewModel(ap
                 App.Status.Text = "";
                 return;
             }
-            if (
-                vr
-                && ZenGames.For(engine.Id) is { } zen
-                && Settings.ShowZenReminder
-                && !await ZenReminderAsync(zen)
-            )
-            {
-                App.Status.Text = "";
-                return;
-            }
             App.Status.Text = $"Starting {item.Title}…";
             // Busy while the launch prepares it: an update, removal or change of the table now would be undone or
             // half applied.
@@ -228,11 +218,6 @@ public sealed partial class PlayViewModel(MainViewModel app) : ChildViewModel(ap
             }
 
             _starting = false;
-            if (item.Table.Manifest.Engine == TableManifest.FuturePinball)
-            {
-                App.RefreshSetupStatus();
-            }
-
             App.Status.Text = $"Playing {item.Title}…";
             var started = DateTime.Now;
             TableRunning = true;
@@ -264,11 +249,6 @@ public sealed partial class PlayViewModel(MainViewModel app) : ChildViewModel(ap
                                 );
                             }
                             running.Dispose();
-                            if (ZenGames.For(engine.Id) != null)
-                            {
-                                // Setup shows where the player put themselves.
-                                Avalonia.Threading.Dispatcher.UIThread.Post(App.RefreshSetupStatus);
-                            }
                         },
                         TaskScheduler.Default
                     );
@@ -283,10 +263,6 @@ public sealed partial class PlayViewModel(MainViewModel app) : ChildViewModel(ap
             App.Library.TablePlayed(item);
             App.Status.Text = $"Finished {item.Title}. Pick your next table.";
             Ui.ShowAfterPlay();
-            if (ZenGames.For(engine.Id) != null)
-            {
-                App.RefreshSetupStatus(); // Setup shows where the player put themselves
-            }
             if (item.Table.IsVpx)
             {
                 // Save what VPX changed now, not on the background wait, so the panel and card show it.
@@ -324,17 +300,12 @@ public sealed partial class PlayViewModel(MainViewModel app) : ChildViewModel(ap
 
     /// <summary>
     /// Play on a saved card: reads that one table from disk first, so it launches with what's there now. False when
-    /// it's gone. A store's game has nothing to read here.
+    /// it's gone.
     /// </summary>
     static async Task<bool> ReadForPlayAsync(InstalledItem item)
     {
         var saved = item.Table;
-        var read = saved.EngineInfo.ManagesFiles
-            ? await Task.Run(() => TableInstaller.Rescan(saved))
-            : saved with
-            {
-                Saved = null,
-            };
+        var read = await Task.Run(() => TableInstaller.Rescan(saved));
         if (read == null)
         {
             return false;
@@ -410,49 +381,6 @@ public sealed partial class PlayViewModel(MainViewModel app) : ChildViewModel(ap
                     return false;
             }
         }
-    }
-
-    /// <summary>
-    /// Pinball FX / M through UEVR: a short checklist before launching (gamepad, controllers down,
-    /// OpenXR in the injector). Returns false if the user cancels.
-    /// </summary>
-    async Task<bool> ZenReminderAsync(ZenGame g)
-    {
-        var pad = Gamepad.IsConnected();
-        var runtime = UevrPinballProfile.LastRuntime(g);
-        var quest = Settings.ZenQuestControllers;
-        var lines = new List<string>
-        {
-            quest
-                ? "• Quest controllers are on: grips or triggers flip, the right stick is the plunger, the left stick nudges, tapping the left Menu button pauses."
-                : pad switch
-                {
-                    true => "✓ Gamepad connected. Play and use the menus with it.",
-                    false =>
-                        "⚠ No gamepad found. Connect an Xbox-style controller: the Quest controllers are switched off for this game (they confuse it and can crash it).",
-                    _ => "• Use a gamepad to play and for the menus.",
-                },
-            quest
-                ? "• A gamepad is ignored for a few seconds after anything is pressed on the Quest controllers."
-                : "• Put the Quest controllers down so nothing gets pressed by accident.",
-            runtime == "OpenVR"
-                ? "⚠ Last time UEVR ran through OpenVR (SteamVR). In the UEVR window that opens, choose OpenXR before it injects; it's smoother for these games."
-                : "• In the UEVR window that opens, keep OpenXR selected.",
-            "• UEVR's own menu: hold both thumbsticks for a moment (or press Insert). A quick click no longer opens it.",
-            "• Pinball settings are applied: level table, menus in front of you.",
-        };
-        string[] buttons = ["PLAY", "PLAY, DON'T SHOW AGAIN", "CANCEL"];
-        var pick = await Ui.ChoiceAsync(
-            $"Before {g.Title} starts in VR",
-            string.Join("\n\n", lines),
-            buttons
-        );
-        if (pick == 1)
-        {
-            App.OtherGames.ShowZenReminder = false;
-        }
-
-        return pick is 0 or 1;
     }
 
     void TrySaveStats(Action<PlayStats> change)
@@ -546,11 +474,9 @@ public sealed partial class PlayViewModel(MainViewModel app) : ChildViewModel(ap
             App.Status.Text = $"{item.Title}: {pupMoved.Done}.";
         }
 
-        // Future Pinball's BAM uses OpenVR (SteamVR) on purpose; the runtime check is for OpenXR games.
-        var usesOpenXr = engine.UsesOpenXr;
+        // VPX uses OpenXR.
         if (
-            usesOpenXr
-            && Settings.WarnSteamVrRuntime
+            Settings.WarnSteamVrRuntime
             && OpenXrRuntimes.Active() is { IsSteamVr: true }
         )
         {

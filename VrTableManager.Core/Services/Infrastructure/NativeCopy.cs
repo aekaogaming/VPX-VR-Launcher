@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace VrTableManager.Services;
 
 /// <summary>
-/// Loads a DLL that belongs to another program (VPX's OpenXR loader or PinMAME, UEVR's loader) from a private copy
+/// Loads a DLL that belongs to another program (VPX's OpenXR loader or PinMAME) from a private copy
 /// instead of where it lives. A loaded DLL stays locked until the manager exits (freeing one isn't safe while it may
 /// still have threads running), and locking the files in the VPX folder made VPX updates fail with "being used by
 /// another process" after a VR launch or a ROM check. The copy is keyed on the original's size and time, so an

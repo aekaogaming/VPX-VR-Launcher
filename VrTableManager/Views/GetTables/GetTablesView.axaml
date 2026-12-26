@@ -15,7 +15,7 @@
         <!-- One line: title and source; the match count on a slim score display on the right. -->
         <Grid ColumnDefinitions="*,Auto">
           <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center"
-                      ToolTip.Tip="Every VPX and Future Pinball table on the Virtual Pinball Spreadsheet. Pick one, hit Install, and it's downloaded, unpacked and ready to play in your headset. Sign in to the table site once; the app does the clicking after that.">
+                      ToolTip.Tip="Every VPX table on the Virtual Pinball Spreadsheet. Pick one, hit Install, and it's downloaded, unpacked and ready to play in your headset. Sign in to the table site once; the app does the clicking after that.">
             <TextBlock Classes="h2" Text="Get Tables" VerticalAlignment="Center" />
             <TextBlock Classes="eyebrow" Text="VIRTUAL PINBALL SPREADSHEET · ONE-CLICK INSTALL" VerticalAlignment="Center" />
           </StackPanel>
@@ -53,8 +53,6 @@
                       Command="{Binding ClearSearchCommand}" />
             </TextBox.InnerRightContent>
           </TextBox>
-          <ListBox Classes="segmented" Margin="0,0,14,8" VerticalAlignment="Center"
-                   ItemsSource="{Binding EngineFilters}" SelectedItem="{Binding EngineFilter}" />
           <ToggleSwitch Margin="0,0,14,8" IsChecked="{Binding VrOnly}" OnContent="VR-ready only" OffContent="VR-ready only"
                         FontWeight="SemiBold" VerticalAlignment="Center" />
           <ToggleSwitch Margin="0,0,14,8" IsChecked="{Binding HideInstalled}" OnContent="Hide installed" OffContent="Hide installed"
@@ -109,7 +107,6 @@
                       <Border Background="{StaticResource CardFade}" />
                       <StackPanel Orientation="Horizontal" Spacing="5" Margin="10" VerticalAlignment="Top">
                         <Border Classes="chip lit" IsVisible="{Binding IsVr}"><TextBlock Text="VR" /></Border>
-                        <Border Classes="chip hot" IsVisible="{Binding IsFpOnly}"><TextBlock Text="FP" /></Border>
                       </StackPanel>
                       <Border Classes="chip green" Margin="10" HorizontalAlignment="Right" VerticalAlignment="Top"
                               IsVisible="{Binding IsInstalled}">

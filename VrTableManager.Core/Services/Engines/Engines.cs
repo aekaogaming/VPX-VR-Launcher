@@ -6,8 +6,7 @@ using System.Text.Json;
 namespace VrTableManager.Services;
 
 /// <summary>
-/// A pinball program this app can launch. Add a new class here (and to <see cref="Engines.All"/>)
-/// to support another one, e.g. Pinball FX through UEVR.
+/// The pinball program this app can launch.
 /// </summary>
 public interface IPinballEngine
 {
@@ -18,21 +17,6 @@ public interface IPinballEngine
 
     /// <summary>One-line readiness summary for the Setup tab.</summary>
     string DescribeSetup(AppSettings s);
-
-    /// <summary>Tables this engine owns that don't come from the file installer (e.g. store-bought tables).</summary>
-    IEnumerable<InstalledTable> ListExtraTables(AppSettings s) => [];
-
-    /// <summary>False when the tables belong to a store (Steam/Epic), so the app must not remove files.</summary>
-    bool ManagesFiles => true;
-
-    /// <summary>
-    /// PuP packs live in one folder shared by all this engine's tables (a configured PUPVideos folder), not in each
-    /// table's own folder, so a pack on disk can't be taken as belonging to one table.
-    /// </summary>
-    bool SharedPupFolder => false;
-
-    /// <summary>False when the engine runs through OpenVR, so the OpenXR runtime check doesn't apply.</summary>
-    bool UsesOpenXr => true;
 
     /// <summary>Starts the table and returns the process whose exit means "back to the picker".</summary>
     Task<Process> LaunchAsync(
@@ -64,36 +48,11 @@ public sealed class VpxEngine : IPinballEngine
         Task.Run(() => Launcher.StartVpx(s, table.TablePath, mode, table.Manifest));
 }
 
-public sealed class FuturePinballEngine : IPinballEngine
-{
-    public string Id => Models.TableManifest.FuturePinball;
-    public string DisplayName => "Future Pinball (BAM)";
-
-    public bool SupportsDesktopMode => true;
-    public bool SharedPupFolder => true;
-
-    // BAM-OpenVR goes through SteamVR on purpose.
-    public bool UsesOpenXr => false;
-
-    public string DescribeSetup(AppSettings s) => FpSetup.Describe(s);
-
-    public Task<Process> LaunchAsync(
-        AppSettings s,
-        InstalledTable table,
-        PlayMode mode,
-        CancellationToken ct
-    ) => Task.FromResult(Launcher.StartFp(s, table.TablePath, mode));
-}
-
 public static class Engines
 {
-    public static readonly IReadOnlyList<IPinballEngine> All =
-    [
-        new VpxEngine(),
-        new FuturePinballEngine(),
-        new PinballFxUevrEngine(),
-        new PinballMUevrEngine(),
-    ];
+    public static readonly IReadOnlyList<IPinballEngine> All = [new VpxEngine()];
 
-    public static IPinballEngine For(string id) => All.FirstOrDefault(e => e.Id == id) ?? All[0];
+    public static IPinballEngine For(string id) =>
+        All.FirstOrDefault(e => e.Id == id)
+        ?? throw new InvalidOperationException($"Unsupported table engine '{id}'. This build supports VPX only.");
 }

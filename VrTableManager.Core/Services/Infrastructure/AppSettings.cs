@@ -62,66 +62,8 @@ public sealed class AppSettings
         }
     }
 
-    /// <summary>Future Pinball install folder (contains BAM\FPLoader.exe). Empty until found.</summary>
-    public string FpDir { get; set; } = "";
-
-    /// <summary>PinUPSystem's shared PUPVideos folder for Future Pinball packs.</summary>
-    public string FpPupVideosDir { get; set; } = "";
-
-    /// <summary>Run FPLoader elevated (shows a Windows UAC prompt for each launch).</summary>
-    public bool FpRunAsAdmin { get; set; }
-
-    /// <summary>Apply TerryRed's recommended Future Pinball desktop/VR settings before each table launch.</summary>
-    public bool ApplyFpRecommendedSettings { get; set; } = true;
-
-    /// <summary>Future Pinball controller settings, keyed by device profile and Joypad registry value.</summary>
-    public Dictionary<string, Dictionary<string, int>> FuturePinballGamepadBindings { get; set; } =
-        new(StringComparer.OrdinalIgnoreCase);
-
-    /// <summary>Folder containing UEVRInjector.exe (Pinball FX in VR). Empty until found.</summary>
-    public string UevrDir { get; set; } = "";
-
-    /// <summary>Play Pinball FX / M with the Quest (VR) controllers.</summary>
-    public bool ZenQuestControllers { get; set; } = true;
-
-    /// <summary>VR render resolution for Pinball FX / M, percent; 0 leaves UEVR's own setting.</summary>
-    public int ZenVrResolution { get; set; }
-
-    /// <summary>Anti-aliasing in VR: "" (the game's), "off", "fxaa", "taa", "dlaa" or "dlss-…".</summary>
-    public string ZenAntiAliasing { get; set; } = "";
-
-    /// <summary>Sharpening in VR: "" (the game's), "0", "0.5", "1" or "1.5".</summary>
-    public string ZenSharpening { get; set; } = "";
-
-    /// <summary>Runtime UEVR injects with for Pinball FX / M: "OpenXR", "OpenVR", or "Ask" (leave it to UEVR's own window).</summary>
-    public string ZenRuntime { get; set; } = "OpenXR";
-
-    /// <summary>Where the player stands in Pinball FX / M, by engine id (<see cref="ZenCameraStore"/>).</summary>
-    public Dictionary<string, ZenCamera> ZenCameras { get; set; } = [];
-
-    /// <summary>Install the diagnostic script that lists what Pinball FX / M has loaded. Off unless it is needed.</summary>
-    public bool ZenTableInventory { get; set; }
-
-    /// <summary>Camera positions for single tables, by engine id and the game's table id.</summary>
-    public Dictionary<string, Dictionary<int, ZenCamera>> ZenTableCameras { get; set; } = [];
-
-    /// <summary>The view each map's menus are seen from, by engine id and map name.</summary>
-    public Dictionary<string, Dictionary<string, ZenSpot>> ZenMenuSpots { get; set; } = [];
-
-    /// <summary>The games' short names for their tables, by engine id and table id, as last logged.</summary>
-    public Dictionary<string, Dictionary<int, string>> ZenTableNames { get; set; } = [];
-
-    /// <summary>When a game's per-table positions were last forgotten, so an older log can't bring them back.</summary>
-    public Dictionary<string, DateTime> ZenTablesForgotten { get; set; } = [];
-
-    /// <summary>Close SteamVR when Pinball FX / M exits, if this app started it for the launch.</summary>
-    public bool CloseSteamVrOnZenExit { get; set; } = true;
-
     /// <summary>On LAUNCH VR LOBBY, say how lobby videos bring the cabinets to life (while some tables have none).</summary>
     public bool ShowLobbyVideoTip { get; set; } = true;
-
-    /// <summary>Show the "before you start" checklist before Pinball FX / M VR launches.</summary>
-    public bool ShowZenReminder { get; set; } = true;
 
     /// <summary>How many table/ROM downloads run at the same time (1–4); the rest queue.</summary>
     public int MaxParallelDownloads { get; set; } = 2;

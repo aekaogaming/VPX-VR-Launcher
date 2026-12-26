@@ -6,7 +6,7 @@
 
 ![The VR lobby: your tables as 3D cabinets, picked from inside the headset](VrLobby/screenshots/screenshot.jpg)
 
-It works with any PC VR headset that has an OpenXR runtime (a Meta Quest through Link, Air Link or Virtual Desktop; a Valve Index, HTC Vive or Pico through SteamVR; Windows Mixed Reality) and the official Visual Pinball X 10.9 VR build (currently in beta). Future Pinball, Pinball FX and Pinball M work too. VPX has to be version 10.9 or later.
+It works with any PC VR headset that has an OpenXR runtime (a Meta Quest through Link, Air Link or Virtual Desktop; a Valve Index, HTC Vive or Pico through SteamVR; Windows Mixed Reality) and the official Visual Pinball X 10.9 VR build (currently in beta). VPX has to be version 10.9 or later.
 
 ## 10.8 tables on VPX 10.9
 
@@ -22,9 +22,9 @@ See [Fixes made for VR](docs/installing-tables.md#fixes-made-for-vr).
 ## Features
 
 ### Getting tables
-- **The whole catalog.** Every VPX and Future Pinball table in the [Virtual Pinball Spreadsheet](https://virtualpinballspreadsheet.github.io/), with its versions, authors and features. Filter by VR-ready, maker, era, type and theme.
+- **The whole catalog.** Every VPX table in the [Virtual Pinball Spreadsheet](https://virtualpinballspreadsheet.github.io/), with its versions, authors and features. Filter by VR-ready, maker, era, type and theme.
 - **One-click install.** For VPUniverse, VPForums and the other community sites, the table's page opens in your web browser, where you accept the site's terms. Click Download there and the app picks the file up from your Downloads folder and installs it. GitHub and direct links just download. Installs queue up, and if you close the app mid-download it offers to finish them next time.
-- **Already have the file?** **ADD A TABLE FILE…** in My Tables installs a zip, `.vpx` or `.fpt` you already downloaded. The app works out which catalog table it is from the file name and you confirm, so it still gets its ROM, add-ons and updates.
+- **Already have the file?** **ADD A TABLE FILE…** in My Tables installs a zip or `.vpx` you already downloaded. The app works out which catalog table it is from the file name and you confirm, so it still gets its ROM, add-ons and updates.
 - **Ready to play.** Each table is put in a separate folder, laid out the way VPX 10.9 expects. The app reads the table's script to find the exact ROM it needs and fetches it, Stern's free game code included, along with any parent ROM it depends on.
 - **Search.** Search matches the name, maker, author, theme, year or ROM, with words in any order. Typos are fine ("adams famly"), initials work ("afm", "tz", "lotr"), and "90s" or "1992" finds machines from then.
 - **A–Z rail** beside the cards, like the one in the VR lobby. Click a letter to jump there.
@@ -41,7 +41,7 @@ See [Fixes made for VR](docs/installing-tables.md#fixes-made-for-vr).
 Add-ons are matched to the table's ROM and installed where VPX's plugins look. They're tracked, so a newer version shows up as an update. Already have a pack? Each add-on menu has **Add a … you already have** for its archive or unpacked folder.
 
 ### Staying up to date
-- Every time the app starts, it checks for new versions of VR Table Manager, your tables, their add-ons, Visual Pinball X, UEVR and BAM. **SHOW THEM** (or the **Updates** filter) lists the tables with a newer version. Update one, or all of them with one button. Turn update tracking on or off for a linked table in its ⋯ menu; it is on by default.
+- Every time the app starts, it checks for new versions of VR Table Manager, your tables, their add-ons, Visual Pinball X. **SHOW THEM** (or the **Updates** filter) lists the tables with a newer version. Update one, or all of them with one button. Turn update tracking on or off for a linked table in its ⋯ menu; it is on by default.
 - Updating a table keeps its ROMs, high scores, settings, favourite star and play history.
 
 ### VR, desktop or cabinet
@@ -67,14 +67,12 @@ You can use the whole app without a mouse. The flipper, magna-save and Start but
 - **Favourites, play history and high scores**, shared between the app and the lobby. Grand champion scores are read from each table's saved memory.
 - **Online leaderboards.** Optionally send your scores to [PINemHi](https://www.pinemhi.com/) and see its boards in the lobby and beside the table. See [Online leaderboards](docs/leaderboards.md).
 - **Collections.** Group tables any way you like ("Party night", "Learning the rules"), or save a search as a smart collection that keeps itself up to date. Ready-made ones include Never played, New this month and Forgotten favourites. They're filters in the VR lobby too.
-- **Pinball FX and Pinball M** launch in VR through UEVR, with pinball-tuned VR settings. See [Pinball FX and Pinball M](docs/pinball-fx-and-pinball-m.md).
 
 ### Setup
-- Setup is grouped into **VPX**, **General**, **Future Pinball**, and **Other**. VPX installation, controls and VR graphics stay together; shared headset and app settings are under General; Future Pinball has separate setup and controls pages.
+- Setup keeps VPX installation, controls and VR graphics together, with shared headset and app settings under General.
 - Installs the official VPX VR build, checks your OpenXR runtime (for example Meta Quest Link, Virtual Desktop, SteamVR or Windows Mixed Reality), and sets the refresh rate, spacewarp and graphics quality. If you would rather set up VPX by hand, switch the VR graphics off and VR play uses the settings in your VPinballX.ini.
-- Future Pinball runs through BAM, and Setup can install both. Set the desktop resolution and table view in Future Pinball itself. See [Future Pinball](docs/future-pinball.md).
 - **FIT VR TO ME** puts every table at the same height and at real size, so you don't have to adjust each one in the headset.
-- Set VPX keys and buttons on **VPX → VPX controls**; Future Pinball's device-specific buttons and analog controls are on **Future Pinball → Controls**. Xbox and DualSense profile defaults come from the supplied setup guides; Virtual Desktop gamepad support is configured separately.
+- Set VPX keys and buttons on **VPX → VPX controls**. Xbox and DualSense profile defaults come from the supplied setup guides; Virtual Desktop gamepad support is configured separately.
 - Your `VPinballX.ini` isn't changed. Separate VR, desktop and cabinet settings are applied on top of it. See [VPX settings for VR and desktop play](docs/vpx-settings.md).
 - Copies the tables of another VPX install (with their ROMs, NVRAM, AltSound, AltColor, PuP packs and shared music) into the per-table layout, leaving the other install alone.
 - When a table crashes or closes early, **Setup → Maintenance** shows what VPX's log says about it. It can also show this in a window each time, if you turn that on.
@@ -109,10 +107,8 @@ You need Windows 10 or 11 (64-bit) and a web browser. There's nothing else to in
 - [The VR lobby](docs/vr-lobby.md): the 3D arcade table picker for a headset, a desktop window or a pinball cabinet: controls, getting around, cabinets, videos and music
 - [Online leaderboards (PINemHi)](docs/leaderboards.md): sending your scores to pinemhi.com, leaderboards in the lobby and beside the table
 - [Custom artwork, videos and sounds](docs/custom-artwork.md): changing the pictures, videos and music for any table
-- [Future Pinball](docs/future-pinball.md): installing it with BAM, controls, PuP packs
 - [VPX settings for VR and desktop play](docs/vpx-settings.md): VPinballX.ini, VR and desktop settings, FIT VR TO ME and controls
 - [Cabinet buttons and game controllers](docs/cabinet-buttons.md): PinOne, Pinscape, Xbox and PlayStation controllers in the lobby and the app, couch mode, and DOF
-- [Pinball FX and Pinball M](docs/pinball-fx-and-pinball-m.md): playing them in VR through UEVR
 - [Launching a table from the command line](docs/command-line.md): `VrTableManager.exe --play`, for shortcuts and other front ends
 
 Want to build it yourself or help out? See [DEVELOPING.md](DEVELOPING.md).

@@ -84,7 +84,7 @@ public static partial class TempLeftovers
         return newest;
     }
 
-    // vrtm-1a2b3c4d (an install), vrtm-romaudio-1a2b3c4d, vrtm-rom-…, vrtm-stern-…, vrtm-uevr-…, an add-on's
+    // vrtm-1a2b3c4d (an install), vrtm-romaudio-1a2b3c4d, vrtm-rom-…, vrtm-stern-…, , an add-on's
     // vrtm-<tag>-…, vrtm-update-1.2.3, and the smoke tests' vrtm-smoke-1a2b3c.
     [GeneratedRegex(
         @"^vrtm-(?:[a-z]+-)?[0-9a-f]{6,8}$|^vrtm-update-[\w.]+$",

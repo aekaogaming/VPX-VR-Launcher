@@ -11,7 +11,7 @@ public sealed class SmartRule
     public string Name { get; set; } = "";
     public string Search { get; set; } = "";
 
-    /// <summary>"VPX", "Future Pinball", "Pinball FX" or "Pinball M" (the engine filter's own words).</summary>
+    /// <summary>"VPX" (the engine filter's own words).</summary>
     public string Engine { get; set; } = "";
     public string Maker { get; set; } = "";
     public string Era { get; set; } = "";
@@ -144,20 +144,19 @@ public static class SmartCollections
         );
 
     /// <summary>The engine filter's words for each engine.</summary>
-    public static readonly Dictionary<string, string> EngineIds = new(
-        StringComparer.OrdinalIgnoreCase
-    )
+    public static readonly Dictionary<string, string> EngineIds = new(StringComparer.OrdinalIgnoreCase)
     {
         ["VPX"] = TableManifest.Vpx,
-        ["Future Pinball"] = TableManifest.FuturePinball,
-        ["Pinball FX"] = TableManifest.PinballFx,
-        ["Pinball M"] = TableManifest.PinballM,
     };
 
     /// <summary>Whether a table is in a saved smart collection.</summary>
     public static bool Matches(SmartRule r, SmartTable t, TableCollections collections)
     {
-        if (EngineIds.TryGetValue(r.Engine, out var engine) && t.Engine != engine)
+        if (
+            !string.IsNullOrWhiteSpace(r.Engine)
+            && !r.Engine.Equals("All", StringComparison.OrdinalIgnoreCase)
+            && (!EngineIds.TryGetValue(r.Engine, out var engine) || t.Engine != engine)
+        )
         {
             return false;
         }

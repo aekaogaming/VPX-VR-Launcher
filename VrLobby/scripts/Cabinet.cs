@@ -1118,15 +1118,7 @@ public static class Palette
     public static readonly Color DmdPanel = new("#120803");
     public static readonly Color Lamp = new("#FFB23E");
     public static readonly Color Blue = new("#3F95E8");
-    public static readonly Color Red = new("#E5483B");
-    public static readonly Color Green = new("#63C46E");
 
-    /// <summary>Insert colour for a table type: blue VPX, red Future Pinball, green Pinball FX / M.</summary>
-    public static Color Insert(string badge) =>
-        badge switch
-        {
-            "FP" => Red,
-            "FX" or "M" => Green,
-            _ => Blue,
-        };
+    /// <summary>Insert colour for VPX tables.</summary>
+    public static Color Insert(string badge) => Blue;
 }

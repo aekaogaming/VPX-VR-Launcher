@@ -31,8 +31,8 @@ public sealed record InstalledTable(TableManifest Manifest, string TablePath, st
     public IPinballEngine EngineInfo => Engines.For(Manifest.Engine);
 
     /// <summary>
-    /// The table shares its folder with other tables (a loose .vpx straight in the tables folder, a Future Pinball
-    /// table in FP's Tables folder), so nothing kept per folder (lobby video, add-ons) can be this table's alone.
+    /// The table shares its folder with other tables (a loose .vpx straight in the tables folder), so nothing kept
+    /// per folder (lobby video, add-ons) can be this table's alone.
     /// </summary>
     public bool SharedFolder { get; init; }
 
@@ -118,8 +118,7 @@ public sealed record InstallMarker(
 /// <summary>
 /// Turns a downloaded archive into a ready-to-play table:
 /// VPX tables get their own folder (the layout VPX 10.8.1 expects, with
-/// pinmame/roms, music, altsound and serum inside it); Future Pinball tables go to
-/// the FP Tables folder with libraries in Libraries.
+/// pinmame/roms, music, altsound, serum and other per-table files inside it).
 /// </summary>
 public static class TableInstaller
 {
@@ -161,8 +160,11 @@ public static class TableInstaller
         IReadOnlyList<string>? remixBases = null
     )
     {
-        var isFp = !VpsCatalog.IsVpx(tf);
-        var tableExt = isFp ? ".fpt" : ".vpx";
+        if (!VpsCatalog.IsVpx(tf))
+        {
+            throw new InvalidDataException("Only VPX table files are supported.");
+        }
+        const string tableExt = ".vpx";
         var staging = Path.Combine(Path.GetTempPath(), "vrtm-" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(staging);
         string? keptCopy = null; // the original a remix replaces, copied aside until the install is in place
@@ -207,7 +209,6 @@ public static class TableInstaller
             string? remixNote = null;
             if (
                 tables.Count == 0
-                && !isFp
                 && Find(staging, "*" + VpuRemix.PatchExt) is { Count: > 0 } difs
             )
             {
@@ -308,7 +309,7 @@ public static class TableInstaller
             // The script names the one ROM this table loads; fall back to VPS's list if it can't be read.
             // Originals that don't use PinMAME need no ROM even if they set cGameName.
             // VPS's "no ROM" tag on the table file settles it either way.
-            var rom = isFp ? new VpxRomInfo(null, false) : RomDetector.Inspect(main);
+            var rom = RomDetector.Inspect(main);
             var noRom = rom.NoRomNeeded || VpsCatalog.HasFeature(tf, RomRequirements.NoRomFeature);
             List<string> romNames =
                 noRom ? []
@@ -317,7 +318,7 @@ public static class TableInstaller
 
             // A remix put in place of a table keeps that table beside it (Name.vpx.original), so it can go back;
             // the remix's updates are patched from it too. A remix replacing a remix keeps the original kept before.
-            var remixInstall = !isFp && (remixNote != null || VpuRemix.IsRemix(tf));
+            var remixInstall = remixNote != null || VpuRemix.IsRemix(tf);
             var carried =
                 remixInstall && replacing != null && VpuRemix.KeptOriginal(replacing) != null
                     ? replacing.Manifest.RemixOriginal
@@ -370,7 +371,7 @@ public static class TableInstaller
                 carried = new RemixOriginal
                 {
                     File = Path.GetFileName(keptCopy),
-                    Manifest = ReadManifest(ManifestPathFor(from, false)) ?? replacing.Manifest,
+                    Manifest = ReadManifest(ManifestPathFor(from)) ?? replacing.Manifest,
                 };
             }
 
@@ -378,9 +379,7 @@ public static class TableInstaller
             overwriting = overwrites; // from here a failure must put the original back, not delete its copy
             var installed = await Task.Run(
                 () =>
-                    isFp
-                        ? InstallFp(staging, main, settings)
-                        : InstallVpx(
+                    InstallVpx(
                             staging,
                             main,
                             game,
@@ -396,13 +395,13 @@ public static class TableInstaller
             var name = NameAfterInstall(
                 replacing == null
                     ? null
-                    : ReadManifest(ManifestPathFor(replacing.TablePath, isFp))
+                    : ReadManifest(ManifestPathFor(replacing.TablePath))
                         ?? replacing.Manifest,
                 game.Name
             );
             var manifest = new TableManifest
             {
-                Engine = isFp ? TableManifest.FuturePinball : TableManifest.Vpx,
+                Engine = TableManifest.Vpx,
                 GameId = game.Id,
                 TrackUpdates = replacing?.Manifest.TrackUpdates ?? true,
                 VrBackglass = replacing?.Manifest.VrBackglass,
@@ -422,7 +421,7 @@ public static class TableInstaller
                     : !string.IsNullOrWhiteSpace(game.ImgUrl) ? game.ImgUrl
                     : null,
                 VpxFile = Path.GetFileName(installed.tablePath),
-                RomNames = isFp ? [] : romNames,
+                RomNames = romNames,
                 InstalledAt = DateTime.Now,
                 SourceUpdatedAt = tf.UpdatedAt,
                 PupName = rom.UsesPup ? rom.PupName ?? rom.GameName : null,
@@ -430,25 +429,22 @@ public static class TableInstaller
                 PupPack = replacing?.Manifest.PupPack,
                 AltColor = replacing?.Manifest.AltColor,
                 AltSound = replacing?.Manifest.AltSound,
-                Backglass = isFp ? null : KeptBackglass(replacing, installed.tablePath),
+                Backglass = KeptBackglass(replacing, installed.tablePath),
                 RemixOriginal = carried,
                 // An update (or a reinstall) into a folder of yours keeps it yours: Remove must still leave the folder.
                 UserFolder =
-                    !isFp
-                    && (
-                        replacing?.Manifest.UserFolder == true
-                        || ReadManifest(Path.Combine(installed.folder, ManifestName))?.UserFolder
-                            == true
-                    ),
+                    replacing?.Manifest.UserFolder == true
+                    || ReadManifest(Path.Combine(installed.folder, ManifestName))?.UserFolder
+                        == true,
             };
 
             var table = new InstalledTable(manifest, installed.tablePath, installed.folder);
             // Ask PinMAME what the ROM really is (aliases, parent sets) before the manifest is saved.
-            if (!isFp && !noRom)
+            if (!noRom)
             {
                 await Task.Run(() => RomRequirements.Update(table, settings), ct);
             }
-            else if (!isFp)
+            else
             {
                 // Tables without a ROM (EMs, originals) are the ones that use PlayMusic most (Update does it too).
                 await Task.Run(
@@ -458,7 +454,7 @@ public static class TableInstaller
             }
 
             await File.WriteAllTextAsync(
-                ManifestPathFor(installed.tablePath, isFp),
+                ManifestPathFor(installed.tablePath),
                 JsonSerializer.Serialize(manifest, JsonDefaults.Indented),
                 ct
             );
@@ -466,10 +462,7 @@ public static class TableInstaller
             var keptNow = keptCopy != null;
             keptCopy = null;
             // Everything's in place: the folder is no longer half-installed.
-            if (!isFp)
-            {
-                File.Delete(Path.Combine(installed.folder, InstallingMarker));
-            }
+            File.Delete(Path.Combine(installed.folder, InstallingMarker));
 
             // Updating: the new version usually has a new file name ("… v1.2.vpx"). Remove the old table file so
             // only one version shows up; ROMs, NVRAM and settings in the folder stay. Only now, once the new
@@ -485,10 +478,6 @@ public static class TableInstaller
                 File.Delete(replacing.TablePath);
                 File.Delete(VrDmdFix.BackupPath(replacing.TablePath));
                 PinemhiTable.Forget(replacing.TablePath);
-                if (isFp && File.Exists(ManifestPathFor(replacing.TablePath, true)))
-                {
-                    File.Delete(ManifestPathFor(replacing.TablePath, true));
-                }
             }
             if (replacing != null && !SamePath(replacing.TablePath, installed.tablePath))
             {
@@ -497,11 +486,8 @@ public static class TableInstaller
                     installed.tablePath,
                     settings.SourcePath
                 );
-                if (!isFp)
-                {
-                    KeepTableSettings(replacing.TablePath, installed.tablePath, settings);
-                    table.InstallNote = MoveBackglass(replacing, table);
-                }
+                KeepTableSettings(replacing.TablePath, installed.tablePath, settings);
+                table.InstallNote = MoveBackglass(replacing, table);
             }
             // A table that isn't a remix replacing a remix in an original's place: the kept original goes.
             if (
@@ -583,7 +569,7 @@ public static class TableInstaller
             : Path.GetFileName(keptPath)[..^VpuRemix.KeptSuffix.Length];
         var origPath = Path.Combine(remix.Folder, name);
 
-        var current = ReadManifest(ManifestPathFor(remix.TablePath, false)) ?? remix.Manifest;
+        var current = ReadManifest(ManifestPathFor(remix.TablePath)) ?? remix.Manifest;
         var m = kept.Manifest;
         (m.GameName, m.OriginalName) = NameAfterInstall(current, m.OriginalName ?? m.GameName);
         // What belongs to the folder (add-ons, backglass) is as it is now, not as it was before the remix.
@@ -621,7 +607,7 @@ public static class TableInstaller
             File.Delete(VrDmdFix.BackupPath(remix.TablePath));
         }
         File.WriteAllText(
-            ManifestPathFor(origPath, false),
+            ManifestPathFor(origPath),
             JsonSerializer.Serialize(m, JsonDefaults.Indented)
         );
 
@@ -1208,62 +1194,6 @@ public static class TableInstaller
         return dest;
     }
 
-    // ---- Future Pinball ----------------------------------------------------
-
-    static (string tablePath, string folder) InstallFp(
-        string staging,
-        string main,
-        AppSettings settings
-    )
-    {
-        if (string.IsNullOrWhiteSpace(settings.FpDir) || !Directory.Exists(settings.FpDir))
-        {
-            throw new InvalidOperationException(
-                "Set your Future Pinball folder on the Setup tab first."
-            );
-        }
-
-        var tablesDir = Path.Combine(settings.FpDir, "Tables");
-        var libsDir = Path.Combine(settings.FpDir, "Libraries");
-        var contentRoot = Path.GetDirectoryName(main)!;
-
-        foreach (var file in Directory.EnumerateFiles(staging, "*", SearchOption.AllDirectories))
-        {
-            var ext = Path.GetExtension(file).ToLowerInvariant();
-            if (ext == ".fpl")
-            {
-                CopyFile(file, Path.Combine(libsDir, Path.GetFileName(file)));
-            }
-            else if (
-                Path.GetDirectoryName(file)!.Equals(contentRoot, StringComparison.OrdinalIgnoreCase)
-            )
-            {
-                CopyFile(file, Path.Combine(tablesDir, Path.GetFileName(file))); // .fpt plus its .vbs/.ini/.directb2s
-            }
-        }
-
-        foreach (
-            var dir in Directory.EnumerateDirectories(staging, "*", SearchOption.AllDirectories)
-        )
-        {
-            var name = Path.GetFileName(dir).ToLowerInvariant();
-            if (name == "music")
-            {
-                CopyTree(dir, Path.Combine(settings.FpDir, "Music"));
-            }
-            else if (
-                name == "cfg"
-                && Path.GetFileName(Path.GetDirectoryName(dir))!
-                    .Equals("BAM", StringComparison.OrdinalIgnoreCase)
-            )
-            {
-                CopyTree(dir, Path.Combine(settings.FpDir, "BAM", "cfg"));
-            }
-        }
-
-        return (Path.Combine(tablesDir, Path.GetFileName(main)), tablesDir);
-    }
-
     // ---- Listing / removal -------------------------------------------------
 
     public static List<InstalledTable> Scan(AppSettings settings)
@@ -1287,37 +1217,21 @@ public static class TableInstaller
             }
         }
 
-        var fpTables = Path.Combine(settings.FpDir, "Tables");
-        if (!string.IsNullOrWhiteSpace(settings.FpDir) && Directory.Exists(fpTables))
-        {
-            foreach (var fpt in Directory.EnumerateFiles(fpTables, "*.fpt"))
-            {
-                result.Add(FpTable(fpt, fpTables));
-            }
-        }
-
-        foreach (var engine in Engines.All)
-        {
-            try
-            {
-                result.AddRange(engine.ListExtraTables(settings));
-            }
-            catch
-            { /* one engine failing to list shouldn't hide the rest */
-            }
-        }
-
         return result.OrderBy(t => t.Manifest.GameName, StringComparer.OrdinalIgnoreCase).ToList();
     }
 
     /// <summary>
-    /// One table read again where <see cref="Scan"/> found it: its folder, or for a table that shares a folder (a
-    /// loose .vpx, a Future Pinball table) its file. Null when it's not there any more. Only for tables whose files
-    /// this app manages: a store's games are listed by their engine.
+    /// One table read again where <see cref="Scan"/> found it: its folder, or for a loose .vpx its file.
+    /// Null when it's not there any more.
     /// </summary>
     public static InstalledTable? Rescan(InstalledTable t)
     {
-        if (t.IsVpx && !t.SharedFolder)
+        if (!t.IsVpx)
+        {
+            return null;
+        }
+
+        if (!t.SharedFolder)
         {
             return Directory.Exists(t.Folder) ? ReadTableFolder(t.Folder) : null;
         }
@@ -1327,7 +1241,7 @@ public static class TableInstaller
             return null;
         }
 
-        return t.IsVpx ? LooseTable(t.TablePath, t.Folder) : FpTable(t.TablePath, t.Folder);
+        return LooseTable(t.TablePath, t.Folder);
     }
 
     /// <summary>
@@ -1362,6 +1276,10 @@ public static class TableInstaller
         }
 
         var m = ReadManifest(Path.Combine(folder, ManifestName));
+        if (m != null && m.Engine != TableManifest.Vpx)
+        {
+            return null; // Ignore manifests from engines this VPX-only build no longer supports.
+        }
         var vpx =
             m != null && File.Exists(Path.Combine(folder, m.VpxFile))
                 ? Path.Combine(folder, m.VpxFile)
@@ -1408,23 +1326,6 @@ public static class TableInstaller
             SharedFolder = true,
         };
 
-    /// <summary>A Future Pinball table in FP's Tables folder, with the manifest beside it if there is one.</summary>
-    static InstalledTable FpTable(string fpt, string fpTables) =>
-        new(
-            ReadManifest(ManifestPathFor(fpt, true))
-                ?? new TableManifest
-                {
-                    Engine = TableManifest.FuturePinball,
-                    GameName = Path.GetFileNameWithoutExtension(fpt),
-                    VpxFile = Path.GetFileName(fpt),
-                },
-            fpt,
-            fpTables
-        )
-        {
-            SharedFolder = true,
-        };
-
     /// <summary>
     /// Whether <see cref="Remove"/> takes a VPX table's whole folder: only one this app made for that table. A loose
     /// table's folder is the tables folder itself, whatever vrtm.json may be lying in it.
@@ -1436,11 +1337,9 @@ public static class TableInstaller
 
     public static void Remove(InstalledTable table)
     {
-        if (!Engines.For(table.Manifest.Engine).ManagesFiles)
+        if (!table.IsVpx)
         {
-            throw new InvalidOperationException(
-                "This game belongs to a store; uninstall it there."
-            );
+            throw new InvalidOperationException("Only VPX tables are managed by this build.");
         }
 
         if (table.IsIncomplete && SamePath(table.TablePath, table.Folder))
@@ -1451,9 +1350,8 @@ public static class TableInstaller
             return;
         }
         if (
-            table.IsVpx
-            && Path.GetFullPath(table.Folder)
-                != Path.GetFullPath(Path.GetDirectoryName(table.TablePath)!)
+            Path.GetFullPath(table.Folder)
+            != Path.GetFullPath(Path.GetDirectoryName(table.TablePath)!)
         )
         {
             throw new InvalidOperationException("Unexpected table layout; not removing.");
@@ -1470,7 +1368,7 @@ public static class TableInstaller
             File.Delete(table.TablePath);
             File.Delete(VrDmdFix.BackupPath(table.TablePath)); // no-op when there's none
             PinemhiTable.Forget(table.TablePath);
-            var manifest = ManifestPathFor(table.TablePath, !table.IsVpx);
+            var manifest = ManifestPathFor(table.TablePath);
             if (File.Exists(manifest))
             {
                 File.Delete(manifest);
@@ -1480,15 +1378,13 @@ public static class TableInstaller
 
     // ---- Helpers -----------------------------------------------------------
 
-    static string ManifestPathFor(string tablePath, bool isFp) =>
-        isFp
-            ? Path.ChangeExtension(tablePath, ".vrtm.json")
-            : Path.Combine(Path.GetDirectoryName(tablePath)!, ManifestName);
+    static string ManifestPathFor(string tablePath) =>
+        Path.Combine(Path.GetDirectoryName(tablePath)!, ManifestName);
 
     /// <summary>Rewrites a table's vrtm.json (e.g. after narrowing its ROM name).</summary>
     public static void SaveManifest(InstalledTable table)
     {
-        var path = ManifestPathFor(table.TablePath, !table.IsVpx);
+        var path = ManifestPathFor(table.TablePath);
         // The first vrtm.json in a VPX folder this app didn't make (installs and imports write their own, not
         // through here): marked as yours, so Remove leaves the folder.
         if (table.IsVpx && !table.SharedFolder && !File.Exists(path))
@@ -1513,11 +1409,10 @@ public static class TableInstaller
     /// <summary>
     /// Whether the table's name (or catalog link) can be changed: it needs a manifest of its own to keep it in. A
     /// VPX table in a folder of its own can: one you set up by hand gets a vrtm.json marked as yours
-    /// (<see cref="TableManifest.UserFolder"/>), so Remove still leaves the folder. Loose .vpx files and store games
-    /// have nowhere to keep it. A Future Pinball table's manifest sits beside the .fpt.
+    /// (<see cref="TableManifest.UserFolder"/>), so Remove still leaves the folder. Loose .vpx files have nowhere to keep it.
     /// </summary>
     public static bool CanRename(InstalledTable table) =>
-        File.Exists(table.TablePath) // not removed meanwhile (no stray manifest beside a deleted .fpt)
+        File.Exists(table.TablePath) // not removed meanwhile
         && !table.IsIncomplete
         && table.Manifest.Engine switch
         {
@@ -1525,10 +1420,9 @@ public static class TableInstaller
                 && SamePath(table.Folder, Path.GetDirectoryName(table.TablePath)!)
                 // A folder of yours holding several tables: which one it "is" isn't clear, so no manifest goes in.
                 && (
-                    File.Exists(ManifestPathFor(table.TablePath, false))
+                    File.Exists(ManifestPathFor(table.TablePath))
                     || !Directory.EnumerateFiles(table.Folder, "*.vpx").Skip(1).Any()
                 ),
-            TableManifest.FuturePinball => true,
             _ => false,
         };
 
@@ -1681,7 +1575,7 @@ public static class TableInstaller
     /// itself when it has none.
     /// </summary>
     public static InstalledTable Fresh(InstalledTable t) =>
-        ReadManifest(ManifestPathFor(t.TablePath, !t.IsVpx)) is { } m
+        ReadManifest(ManifestPathFor(t.TablePath)) is { } m
             ? new InstalledTable(m, t.TablePath, t.Folder) { SharedFolder = t.SharedFolder }
             : t;
 

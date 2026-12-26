@@ -51,8 +51,8 @@ public class TableFileMatchTests
             ("2.4", "VPX", 50),
             ("1.6.0", "VPX", 40)
         );
-        var fpOnly = Game("fpo", "Space Station", "Williams", 1987, ("1.0", "FP", 10));
-        List<VpsGame> games = [afm, attack, v1, elvira, fpOnly];
+        var legacyFormatOnly = Game("fpo", "Space Station", "Williams", 1987, ("1.0", "FP", 10));
+        List<VpsGame> games = [afm, attack, v1, elvira, legacyFormatOnly];
 
         var results = new List<(bool, string)>();
         results.Add(
@@ -84,8 +84,9 @@ public class TableFileMatchTests
         results.Add(
             (
                 TableFileMatch.Guess("Space Station.vpx", games).Count == 0
-                    && TableFileMatch.Guess("Space Station.fpt", games).FirstOrDefault() == fpOnly,
-                "add table file: a .vpx only matches games with a VPX table, a .fpt only Future Pinball ones"
+                    && TableFileMatch.Guess("Space Station.fpt", games).Count == 0
+                    && !TableFileMatch.Extensions.Contains(".fpt"),
+                "add table file: unsupported legacy engine formats and .fpt files are ignored"
             )
         );
         // The Walking Dead: an original of the same name (2016), the Pro and the LE (Stern 2014).

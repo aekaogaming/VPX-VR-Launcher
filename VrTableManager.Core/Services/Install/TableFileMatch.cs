@@ -16,12 +16,8 @@ public static partial class TableFileMatch
         ".rar",
         ".7z",
         ".vpx",
-        ".fpt",
         VpuRemix.PatchExt,
     ];
-
-    public static bool IsFuturePinball(string file) =>
-        Path.GetExtension(file).Equals(".fpt", StringComparison.OrdinalIgnoreCase);
 
     // Words in file names that say nothing about which game it is.
     static readonly HashSet<string> Noise = new(StringComparer.OrdinalIgnoreCase)
@@ -64,7 +60,6 @@ public static partial class TableFileMatch
         "zip",
         "rar",
         "7z",
-        "fpt",
         "x",
         "v",
         "hybrid",
@@ -217,10 +212,9 @@ public static partial class TableFileMatch
     /// <summary>The likeliest catalog games for a file, best first (only games with a table file of its kind).</summary>
     public static List<VpsGame> Guess(string file, IEnumerable<VpsGame> games, int take = 3)
     {
-        var fp = IsFuturePinball(file);
         var name = Prepare(Path.GetFileName(file));
         return games
-            .Where(g => g.TableFiles?.Any(t => VpsCatalog.IsVpx(t) != fp) == true)
+            .Where(g => g.TableFiles?.Any(t => VpsCatalog.IsVpx(t)) == true)
             .Select(g => (g, s: Score(g, name)))
             .Where(x => x.s >= 0.5)
             .OrderByDescending(x => x.s)
@@ -240,12 +234,11 @@ public static partial class TableFileMatch
     /// <summary>The game's table files of the file's kind, likeliest first (see <see cref="PickTableFile"/>).</summary>
     public static List<VpsTableFile> TableFiles(VpsGame g, string file)
     {
-        var fp = IsFuturePinball(file);
         var name = Path.GetFileNameWithoutExtension(file).ToLowerInvariant();
         var versions = VersionsIn(name);
         var words = Words(name).ToHashSet();
         return (g.TableFiles ?? [])
-            .Where(t => VpsCatalog.IsVpx(t) != fp)
+            .Where(t => VpsCatalog.IsVpx(t))
             .OrderByDescending(t => SameVersion(t.Version, versions))
             .ThenByDescending(t => (t.Authors ?? []).Count(a => Words(a).Any(words.Contains)))
             .ThenByDescending(t => t.ReleasedAt ?? 0)
@@ -293,9 +286,8 @@ public static partial class TableFileMatch
             return [];
         }
 
-        var fp = IsFuturePinball(file);
         return games
-            .Where(g => g.TableFiles?.Any(t => VpsCatalog.IsVpx(t) != fp) == true)
+            .Where(g => g.TableFiles?.Any(t => VpsCatalog.IsVpx(t)) == true)
             .Select(g => (g, s: search.Score(SearchIndex.GetValue(g, TableSearch.Index))))
             .Where(x => x.s > 0)
             .OrderByDescending(x => x.s)
@@ -340,7 +332,7 @@ public static partial class TableFileMatch
             title = "Table";
         }
 
-        var tf = new VpsTableFile { Id = "", TableFormat = IsFuturePinball(file) ? "FP" : "VPX" };
+        var tf = new VpsTableFile { Id = "", TableFormat = "VPX" };
         return (
             new VpsGame
             {

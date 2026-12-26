@@ -367,7 +367,7 @@ public sealed partial class CatalogViewModel
     Dictionary<string, List<(VpsGame Game, VpsTableFile File)>> _remixesByGame = [];
     List<VpsGame>? _remixIndexFor;
 
-    /// <summary>The catalog's remixes of this table, made from it first, then newest first; none for other engines.</summary>
+    /// <summary>The catalog's remixes of this table, made from it first, then newest first; none for unsupported catalog formats.</summary>
     internal IReadOnlyList<RemixChoice> RemixChoicesFor(InstalledItem item)
     {
         var t = item.Table;

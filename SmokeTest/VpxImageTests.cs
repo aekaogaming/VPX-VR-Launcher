@@ -14,10 +14,7 @@ public class VpxImageTests : SmokeBase
         var root = Smoke.NewRoot();
         var fx = LobbyFixture.Create(Path.Combine(root, "lobby"));
         var lobbySettings = AppSettings.LoadFrom(fx.Settings);
-        var lib = LobbyLibrary
-            .Load(lobbySettings)
-            .Where(t => ZenGames.For(t.Engine) == null)
-            .ToList();
+        var lib = LobbyLibrary.Load(lobbySettings);
         var mmT = lib.Single(t => t.Id == fx.MedievalMadness);
         var lobbyState = LobbyState.Load(Path.Combine(root, "lobby-state.json"));
 

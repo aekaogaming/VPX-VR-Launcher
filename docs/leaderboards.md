@@ -14,7 +14,7 @@ It's off until you turn it on. PINemHi is a separate program, not part of VR Tab
 
 Windows Defender sometimes flags PINemHi's monitor program. That is common for programs made with AutoHotkey.
 
-A table that's on shows a **PINEMHI** badge. It works with Visual Pinball tables that run a ROM PINemHi knows, and with [tables without a ROM](#tables-without-a-rom) that carry PINemHi's code. Other tables get no badge; the table's PINemHi menu item says why in its tooltip. Future Pinball and Pinball FX tables aren't covered.
+A table that's on shows a **PINEMHI** badge. It works with Visual Pinball tables that run a ROM PINemHi knows, and with [tables without a ROM](#tables-without-a-rom) that carry PINemHi's code. Other tables get no badge; the table's PINemHi menu item says why in its tooltip. Only VPX tables are covered.
 
 ## Tables without a ROM
 

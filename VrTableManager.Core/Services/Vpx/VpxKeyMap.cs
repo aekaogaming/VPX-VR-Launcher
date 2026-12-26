@@ -26,7 +26,7 @@ public enum ControlsTarget
 /// </summary>
 public static class VpxKeyMap
 {
-    /// <summary>A VPX action and, when shared, its matching Future Pinball Joypad value.</summary>
+    /// <summary>A VPX action .</summary>
     public sealed record Control(string Mapping, string Label, string Group, int DefaultKey);
 
     /// <summary>The actions listed on the Setup tab, in order. VPX's default keys are those VPX 10.8.1 writes.</summary>

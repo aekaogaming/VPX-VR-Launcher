@@ -18,12 +18,8 @@ public class LobbyLibraryTests : SmokeBase
         var fx = LobbyFixture.Create(Path.Combine(root, "lobby"));
         var lobbySettings = AppSettings.LoadFrom(fx.Settings);
 
-        // Store games (Pinball FX / Pinball M) installed on this PC show up too; leave them out of the fixture counts.
-        var lib = LobbyLibrary
-            .Load(lobbySettings)
-            .Where(t => ZenGames.For(t.Engine) == null)
-            .ToList();
-        Check(lib.Count == 103, $"lobby library: 100 VPX + hand-installed + 2 FP ({lib.Count})");
+        var lib = LobbyLibrary.Load(lobbySettings);
+        Check(lib.Count == 101, $"lobby library: 100 VPX + hand-installed ({lib.Count})");
         var mmT = lib.Single(t => t.Id == fx.MedievalMadness);
         Check(
             mmT.Subtitle == "Visual Pinball X  ·  Williams 1997  ·  v2.1",
@@ -35,8 +31,8 @@ public class LobbyLibraryTests : SmokeBase
         );
         Check(
             lib.Any(t => t.Title == "Attack From Mars Hand" && t.Engine == TableManifest.Vpx)
-                && lib.Count(t => t.Badge == "FP") == 2,
-            "hand-installed table uses its folder name; FP tables badged"
+                && lib.All(t => t.Badge == "VPX"),
+            "hand-installed table uses its folder name; all cards are VPX"
         );
         Check(
             LobbyNav.LetterOf("The Getaway") == "G"
@@ -110,10 +106,6 @@ public class LobbyLibraryTests : SmokeBase
                 .Groups.Select(g => g.Label)
                 .SequenceEqual(["1970s", "1980s", "1990s", "2000s", "2010s", "2020s", "Unknown"]),
             "decade groups, no year last"
-        );
-        Check(
-            LobbyNav.Apply(lib, "Future Pinball", lobbyState).List.Count == 2,
-            "Future Pinball filter"
         );
         lobbyState.ToggleFavourite(all.List[5].Id);
         lobbyState.ToggleFavourite(all.List[50].Id);
@@ -317,7 +309,6 @@ public class LobbyLibraryTests : SmokeBase
         );
         Check(
             LobbyText.Empty("Most played", 5).StartsWith("No plays counted")
-                && LobbyText.Empty("Pinball M", 5).Contains("isn't installed")
                 && LobbyText.Empty("All", 0).StartsWith("Install tables"),
             "empty-filter messages"
         );
@@ -367,10 +358,7 @@ public class LobbyLibraryTests : SmokeBase
         var games = Smoke.Games;
         var fx = LobbyFixture.Create(Path.Combine(root, "lobby"));
         var lobbySettings = AppSettings.LoadFrom(fx.Settings);
-        var lib = LobbyLibrary
-            .Load(lobbySettings)
-            .Where(t => ZenGames.For(t.Engine) == null)
-            .ToList();
+        var lib = LobbyLibrary.Load(lobbySettings);
         var mmT = lib.Single(t => t.Id == fx.MedievalMadness);
         var lobbyState = LobbyState.Load(Path.Combine(root, "lobby-state.json"));
 
@@ -407,23 +395,10 @@ public class LobbyLibraryTests : SmokeBase
             bgIndex.Count == 1 && bgIndex["x"] == "bx.webp",
             "backglass index skips games with no picture and duplicate ids"
         );
-        var store = new LobbyTable(
-            "pfx",
-            TableManifest.PinballFx,
-            "Pinball FX",
-            "",
-            "Zen",
-            0,
-            "header.jpg",
-            [],
-            new InstalledTable(new TableManifest { Engine = TableManifest.PinballFx }, root, root)
-        );
         Check(
-            LobbyArt.PlayfieldUrl(store) == null
-                && LobbyArt.BackglassFor(store, bgIndex) == "header.jpg"
-                && LobbyArt.PlayfieldUrl(mmT) == LobbyFixture.ArtUrl
+            LobbyArt.PlayfieldUrl(mmT) == LobbyFixture.ArtUrl
                 && LobbyArt.BackglassFor(mmT, bgIndex) == null,
-            "store games' landscape header goes on the backglass; VPX table image on the playfield"
+            "VPX table image on the playfield"
         );
         var mmFolder = Path.GetDirectoryName(fx.MedievalMadness)!;
         Check(LobbyArt.AttractSound(mmT) == null, "no sound file: no attract sound");
@@ -433,10 +408,6 @@ public class LobbyLibraryTests : SmokeBase
         Check(
             Path.GetFileName(LobbyArt.AttractSound(mmT)) == "Attract Loop.mp3",
             "attract sound prefers names like \"attract\""
-        );
-        Check(
-            LobbyArt.AttractSound(lib.First(t => t.Badge == "FP")) == null,
-            "no attract sound for Future Pinball (shared Tables folder)"
         );
         Check(
             VpsCatalog.LoadCached(Path.Combine(root, "missing.json")) == null,

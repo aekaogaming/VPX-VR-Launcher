@@ -14,10 +14,6 @@ public static class LobbyNav
     public static readonly string[] Filters =
     [
         "All",
-        "VPX",
-        "Future Pinball",
-        "Pinball FX",
-        "Pinball M",
         "Recently played",
         "Most played",
         "Favourites",
@@ -85,10 +81,6 @@ public static class LobbyNav
             _ when state.IsCollection(filter) => tables.Where(t =>
                 state.Collections.Contains(filter, t.Id)
             ),
-            "VPX" => tables.Where(t => t.Engine == TableManifest.Vpx),
-            "Future Pinball" => tables.Where(t => t.Engine == TableManifest.FuturePinball),
-            "Pinball FX" => tables.Where(t => t.Engine == TableManifest.PinballFx),
-            "Pinball M" => tables.Where(t => t.Engine == TableManifest.PinballM),
             "Favourites" => tables.Where(t => state.IsFavourite(t.Id)),
             _ => tables,
         };

@@ -209,21 +209,11 @@ public class RomAudioBatchTests
         var noZip = Table(root, "nozip", "cv_14", zip: false);
         var noRom = Table(root, "original", null);
         var sameRom = Table(root, "tz-mod", "tz_92");
-        var fp = new InstalledTable(
-            new TableManifest
-            {
-                Engine = TableManifest.FuturePinball,
-                GameName = "fp",
-                RomNames = ["x"],
-            },
-            Path.Combine(root, "fp.fpt"),
-            root
-        );
-        var todo = RomAudioBatch.Todo([plain, withMusic, noZip, noRom, sameRom, fp, afm, mm], 10);
+        var todo = RomAudioBatch.Todo([plain, withMusic, noZip, noRom, sameRom, afm, mm], 10);
         yield return (
             todo.Select(t => t.Rom).Order().SequenceEqual(["mm_109c", "tz_92"])
                 && todo.Single(t => t.Rom == "tz_92").Table == plain,
-            "a run records each ROM table without music once: not one with a sound file, no ROM zip, already recorded, or not VPX "
+            "a run records each ROM table without music once: not one with a sound file, no ROM zip, already recorded, or a legacy unsupported engine "
                 + $"({string.Join(", ", todo.Select(t => t.Rom))})"
         );
 

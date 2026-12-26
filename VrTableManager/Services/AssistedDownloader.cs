@@ -51,7 +51,6 @@ public sealed class AssistedDownloader
         ".tar",
         ".gz",
         ".vpx",
-        ".fpt",
         ".dif", // a VPU Remix patch
         ".directb2s",
         ".mp3",

@@ -12,8 +12,7 @@ namespace VrTableManager.Services;
 /// <item><b>wheel</b>: the game's logo over the selected cabinet in the VR lobby (<see cref="WheelArt"/>).</item>
 /// </list>
 /// They live in <c>&lt;table folder&gt;\artwork\</c> as card.png, playfield.jpg, … (any of png/jpg/jpeg/webp/bmp),
-/// so you can also drop files there by hand. Tables without a folder of their own (Future Pinball and store
-/// games, or a .vpx loose in the tables folder) keep theirs under the app's data folder instead. A table in a folder
+/// so you can also drop files there by hand. Loose .vpx files keep theirs under the app's data folder instead. A table in a folder
 /// the app didn't make also keeps them there, and a picture put in its <c>artwork\</c> by hand is used too.
 /// </summary>
 public static class UserArtwork

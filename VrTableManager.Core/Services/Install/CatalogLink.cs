@@ -36,17 +36,14 @@ public static class CatalogLink
     public static VpsGame? Find(
         IEnumerable<string> romNames,
         IEnumerable<string> names,
-        IReadOnlyList<VpsGame> games,
-        bool futurePinball = false
+        IReadOnlyList<VpsGame> games
     )
     {
-        bool HasTableFormat(VpsTableFile f) =>
-            futurePinball ? VpsCatalog.IsFuturePinball(f) : VpsCatalog.IsVpx(f);
-        var candidates = games.Where(g => g.TableFiles?.Any(HasTableFormat) == true).ToList();
+        var candidates = games.Where(g => g.TableFiles?.Any(VpsCatalog.IsVpx) == true).ToList();
         // Score() strips an extension, which would eat "2.0" off a folder name: give every name one.
         var labels = names
             .Where(n => !string.IsNullOrWhiteSpace(n))
-            .Select(n => Path.GetFileNameWithoutExtension(n) + (futurePinball ? ".fpt" : ".vpx"))
+            .Select(n => Path.GetFileNameWithoutExtension(n) + ".vpx")
             .Distinct(StringComparer.OrdinalIgnoreCase)
             .Select(TableFileMatch.Prepare)
             .ToList();
@@ -98,17 +95,16 @@ public static class CatalogLink
         InstalledTable t,
         IReadOnlyList<string> names,
         IReadOnlyList<VpsGame> games,
-        bool futurePinball = false,
         TableFileGuess.TableInfo? info = null
     )
     {
         var m = t.Manifest;
         List<string> roms = [.. m.RomNames, .. m.RomParents];
-        if (Find(roms, names, games, futurePinball) is { } game)
+        if (Find(roms, names, games) is { } game)
         {
             return game;
         }
-        if (futurePinball || !t.IsVpx)
+        if (!t.IsVpx)
         {
             return null;
         }
@@ -123,23 +119,17 @@ public static class CatalogLink
     }
 
     /// <summary>
-    /// Tries to link an unlinked VPX or Future Pinball table and records that it tried. Returns true when the manifest changed
+    /// Tries to link an unlinked VPX table and records that it tried. Returns true when the manifest changed
     /// (linked, or only marked as tried) and should be saved.
     /// </summary>
     public static bool TryLink(InstalledTable t, IReadOnlyList<VpsGame> games)
     {
         var m = t.Manifest;
-        var futurePinball = m.Engine == TableManifest.FuturePinball;
         if (
-            (!t.IsVpx && !futurePinball)
-            || (
-                t.IsVpx
-                && (
-                    t.SharedFolder
-                    // A shared VPX folder cannot safely keep a table-specific manifest.
-                    || !File.Exists(Path.Combine(t.Folder, "vrtm.json"))
-                )
-            )
+            !t.IsVpx
+            || t.SharedFolder
+            // A shared VPX folder cannot safely keep a table-specific manifest.
+            || !File.Exists(Path.Combine(t.Folder, "vrtm.json"))
             || m.GameId != ""
             || m.CatalogLink >= Version
             || games.Count == 0
@@ -152,8 +142,7 @@ public static class CatalogLink
         var game = FindFor(
             t,
             [Path.GetFileName(t.TablePath), Path.GetFileName(t.Folder), m.GameName],
-            games,
-            futurePinball
+            games
         );
         if (game != null)
         {

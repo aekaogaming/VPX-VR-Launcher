@@ -21,7 +21,7 @@ public sealed record PupInstall(InstalledAddon Record, PupLayout Layout);
 
 /// <summary>
 /// PinUP Player packs: videos for the backglass, DMD and topper. VPX 10.8.1's PUP plugin reads them from each
-/// table's <c>pupvideos\</c>; Future Pinball reads them from PinUP Player's shared <c>PUPVideos\</c>. A pack folder
+/// table's <c>pupvideos\</c>. A pack folder
 /// holds screens.pup, playlists.pup and triggers.pup beside its video folders. The folder name is what the table
 /// script opens (<c>PuPlayer.Init pBackglass, "name"</c>); for ROM tables whose pack follows the DMD it's the ROM name.
 /// Packs are only ever copied: the option .bat files and installers some ship with are never run.
@@ -30,12 +30,9 @@ public static class PupPacks
 {
     public const string FolderName = "pupvideos";
 
-    /// <summary>The pack root: per-table for VPX, shared PinUPSystem storage for Future Pinball.</summary>
-    public static string? VideosDirFor(InstalledTable table, AppSettings? settings = null) =>
-        table.IsVpx ? Path.Combine(table.Folder, FolderName)
-        : table.EngineInfo.SharedPupFolder && !string.IsNullOrWhiteSpace(settings?.FpPupVideosDir)
-            ? settings.FpPupVideosDir
-        : null;
+    /// <summary>The table's own PuPVideos folder.</summary>
+    public static string? VideosDirFor(InstalledTable table) =>
+        table.IsVpx ? Path.Combine(table.Folder, FolderName) : null;
 
     /// <summary>Files that mark a PuP pack folder.</summary>
     static readonly string[] PackFiles = ["screens.pup", "playlists.pup", "triggers.pup"];
@@ -92,9 +89,9 @@ public static class PupPacks
             : Addons.Describe(f, "PuP pack");
 
     /// <summary>The pack folders relevant to this table, and which one this app installed.</summary>
-    public static AddonState StateOf(InstalledTable t, AppSettings? settings = null)
+    public static AddonState StateOf(InstalledTable t)
     {
-        var root = VideosDirFor(t, settings);
+        var root = VideosDirFor(t);
         if (root == null)
         {
             return AddonState.None;
@@ -117,15 +114,6 @@ public static class PupPacks
         )
         {
             folders.Add(mediaOnly.Folder);
-        }
-        if (t.EngineInfo.SharedPupFolder)
-        {
-            // PUPVideos is shared by all FP tables; only a pack this table tracks (or names) belongs on its card.
-            var names = PupNamesForState(t);
-            folders.RemoveAll(f =>
-                !f.Equals(t.Manifest.PupPack?.Folder, StringComparison.OrdinalIgnoreCase)
-                && !names.Contains(f, StringComparer.OrdinalIgnoreCase)
-            );
         }
         var tracked =
             t.Manifest.PupPack is { } p
@@ -308,8 +296,7 @@ public static class PupPacks
         VpsFile file,
         PupNames expectedNames,
         Action<string>? status = null,
-        string? password = null,
-        AppSettings? settings = null
+        string? password = null
     )
     {
         var staging = Addons.StagingDir("pup");
@@ -330,17 +317,10 @@ public static class PupPacks
             }
 
             var (root, name) = Choose(roots, staging, expectedNames);
-            var pupDir =
-                VideosDirFor(table, settings)
-                ?? throw new InvalidOperationException(
-                    "Choose the PinUPSystem PUPVideos folder on Setup → Future Pinball before installing a Future Pinball PuP pack."
-                );
+            var pupDir = VideosDirFor(table)
+                ?? throw new InvalidOperationException("PuP packs are supported for VPX tables only.");
             var dest = Path.Combine(pupDir, TableInstaller.SafeName(name));
-            status?.Invoke(
-                table.EngineInfo.SharedPupFolder
-                    ? $"Installing to {dest}…"
-                    : $"Installing to {FolderName}\\{Path.GetFileName(dest)}…"
-            );
+            status?.Invoke($"Installing to {FolderName}\\{Path.GetFileName(dest)}…");
             Directory.CreateDirectory(pupDir);
 
             // In beside the old pack first, and only then swapped for it: a copy that fails halfway (a full disk)
@@ -360,8 +340,7 @@ public static class PupPacks
 
             // An update may come under another folder name; the old one would only take up space.
             if (
-                !table.EngineInfo.SharedPupFolder
-                && table.Manifest.PupPack is { Folder: { Length: > 0 } old }
+                table.Manifest.PupPack is { Folder: { Length: > 0 } old }
                 && !old.Equals(Path.GetFileName(dest), StringComparison.OrdinalIgnoreCase)
             )
             {
@@ -392,8 +371,7 @@ public static class PupPacks
         string archive,
         InstalledTable table,
         Action<string>? status = null,
-        string? password = null,
-        AppSettings? settings = null
+        string? password = null
     )
     {
         if (!Addons.IsArchive(archive))
@@ -403,11 +381,8 @@ public static class PupPacks
             );
         }
 
-        var pupDir =
-            VideosDirFor(table, settings)
-            ?? throw new InvalidOperationException(
-                "Choose the PinUPSystem PUPVideos folder on Setup → Future Pinball before installing a Future Pinball PuP pack."
-            );
+        var pupDir = VideosDirFor(table)
+            ?? throw new InvalidOperationException("PuP packs are supported for VPX tables only.");
         var staging = Addons.StagingDir("pup-media");
         try
         {
@@ -494,9 +469,7 @@ public static class PupPacks
     /// <summary>Deletes the pack this app installed (or, given a name, that pack folder) from the table's pupvideos\.</summary>
     public static void Remove(
         InstalledTable table,
-        string? folder = null,
-        AppSettings? settings = null,
-        bool removeFiles = true
+        string? folder = null
     )
     {
         folder ??= table.Manifest.PupPack?.Folder;
@@ -505,8 +478,8 @@ public static class PupPacks
             return;
         }
 
-        var pupDir = VideosDirFor(table, settings);
-        if (pupDir == null || !removeFiles)
+        var pupDir = VideosDirFor(table);
+        if (pupDir == null)
         {
             return;
         }
@@ -514,53 +487,25 @@ public static class PupPacks
         // Leftovers of an update that was cut short (Addons.SwapIn) go with it.
         Addons.DeleteFolder(Path.Combine(pupDir, folder) + Addons.OldSuffix);
         Addons.DeleteFolder(Path.Combine(pupDir, folder) + Addons.NewSuffix);
-        if (!table.EngineInfo.SharedPupFolder)
-        {
-            Addons.DeleteIfEmpty(pupDir);
-        }
+        Addons.DeleteIfEmpty(pupDir);
     }
-
-    public static bool IsUsedByAnotherFuturePinballTable(
-        InstalledTable table,
-        string folder,
-        IEnumerable<InstalledTable> tables
-    ) =>
-        table.EngineInfo.SharedPupFolder
-        && tables.Any(other =>
-            !ReferenceEquals(other, table)
-            && other.EngineInfo.SharedPupFolder
-            && (
-                string.Equals(
-                    other.Manifest.PupPack?.Folder,
-                    folder,
-                    StringComparison.OrdinalIgnoreCase
-                )
-                || string.Equals(other.Manifest.PupName, folder, StringComparison.OrdinalIgnoreCase)
-            )
-        );
 
     public static void RemoveReplaced(
         InstalledTable table,
         InstalledAddon? previous,
-        string replacementFolder,
-        IEnumerable<InstalledTable> tables,
-        AppSettings? settings = null
+        string replacementFolder
     )
     {
         if (
             previous == null
             || previous.Folder.Equals(replacementFolder, StringComparison.OrdinalIgnoreCase)
-            || IsUsedByAnotherFuturePinballTable(table, previous.Folder, tables)
         )
         {
             return;
         }
 
-        Remove(table, previous.Folder, settings);
+        Remove(table, previous.Folder);
     }
-
-    static IReadOnlyList<string> PupNamesForState(InstalledTable table) =>
-        string.IsNullOrWhiteSpace(table.Manifest.PupName) ? [] : [table.Manifest.PupName];
 
     /// <summary>
     /// Which pack folder to install and the name to give it. The script's name wins when it's known

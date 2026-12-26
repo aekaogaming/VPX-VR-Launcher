@@ -121,7 +121,6 @@ public sealed partial class CatalogViewModel(MainViewModel app) : ChildViewModel
 
     public ObservableCollection<GameItem> Games { get; } = [];
     public ObservableCollection<TableVersionItem> Versions { get; } = [];
-    public string[] EngineFilters { get; } = ["VPX", "Future Pinball", "All"];
 
     [ObservableProperty]
     public partial string SearchText { get; set; } = "";
@@ -132,9 +131,6 @@ public sealed partial class CatalogViewModel(MainViewModel app) : ChildViewModel
     /// <summary>Leaves out machines that already have a table installed (in My Tables).</summary>
     [ObservableProperty]
     public partial bool HideInstalled { get; set; }
-
-    [ObservableProperty]
-    public partial string EngineFilter { get; set; } = "VPX";
 
     [ObservableProperty]
     public partial GameItem? SelectedGame { get; set; }
@@ -154,7 +150,6 @@ public sealed partial class CatalogViewModel(MainViewModel app) : ChildViewModel
 
     partial void OnHideInstalledChanged(bool value) => ApplyFilter();
 
-    partial void OnEngineFilterChanged(string value) => ApplyFilter();
 
     partial void OnSelectedGameChanged(GameItem? value) => ShowVersions(value);
 
@@ -312,19 +307,10 @@ public sealed partial class CatalogViewModel(MainViewModel app) : ChildViewModel
         }
     }
 
-    bool MatchesEngine(VpsTableFile t) =>
-        EngineFilter switch
-        {
-            "VPX" => VpsCatalog.IsVpx(t),
-            "Future Pinball" => GameItem.IsFp(t),
-            _ => VpsCatalog.IsVpx(t) || GameItem.IsFp(t),
-        };
-
     bool IsVisible(VpsTableFile t) =>
-        MatchesEngine(t)
+        VpsCatalog.IsVpx(t)
         && (!HideAdult || !VpsCatalog.IsAdult(t))
-        // FP VR goes through BAM-OpenVR, which works with most FP tables, so the VR filter is VPX-only.
-        && (!VrOnly || GameItem.IsFp(t) || VpsCatalog.IsVrReady(t));
+        && (!VrOnly || VpsCatalog.IsVrReady(t));
 
     /// <summary>When the newest of a machine's shown table files was released.</summary>
     long LastUpdated(VpsGame g) => g.TableFiles!.Where(IsVisible).Max(t => t.ReleasedAt ?? 0);
@@ -696,7 +682,7 @@ public sealed partial class CatalogViewModel(MainViewModel app) : ChildViewModel
             // "incl. PuP" tables mostly offer the pack as a second file on their page, which the table download doesn't bring.
             var pupNote =
                 VpsCatalog.HasFeature(tf, PupPacks.BundledFeature)
-                && !PupPacks.StateOf(installed, Settings).IsInstalled
+                && !PupPacks.StateOf(installed).IsInstalled
                     ? " Its PuP pack is a separate file on the table's page: get it from PUP on its card."
                     : "";
             // This job is done; the ROM (if any) gets its own entry in the downloads list.

@@ -3,7 +3,7 @@ using System.Text.Json;
 namespace VrLobby.Tests;
 
 /// <summary>
-/// A fake VR Table Manager install with 100 VPX tables, 2 Future Pinball tables, a hand-installed
+/// A fake VR Table Manager install with 100 VPX tables, a hand-installed
 /// table and an empty folder. Plain .NET (no Godot), shared by the lobby's self-test and SmokeTest.
 /// </summary>
 public static class LobbyFixture
@@ -126,7 +126,6 @@ public static class LobbyFixture
         string Settings,
         string VpxDir,
         string TablesDir,
-        string FpDir,
         string MedievalMadness
     );
 
@@ -139,7 +138,6 @@ public static class LobbyFixture
 
         var vpx = Path.Combine(root, "VPinball X");
         var tables = Path.Combine(root, "Tables");
-        var fp = Path.Combine(root, "Future Pinball");
         Write(Path.Combine(vpx, "VPinballX_GL64.exe"), "");
         Write(Path.Combine(vpx, "VPinballX_BGFX64.exe"), "");
 
@@ -176,22 +174,6 @@ public static class LobbyFixture
         Write(Path.Combine(tables, "Attack From Mars Hand", "AFM.vpx"), "");
         Write(Path.Combine(tables, "Empty folder", "readme.txt"), "");
 
-        Write(Path.Combine(fp, "Future Pinball.exe"), "");
-        Write(Path.Combine(fp, "BAM", "FPLoader.exe"), "");
-        Write(Path.Combine(fp, "Tables", "Blood Machines.fpt"), "");
-        Write(
-            Path.Combine(fp, "Tables", "Blood Machines.vrtm.json"),
-            JsonSerializer.Serialize(
-                new
-                {
-                    Engine = "FP",
-                    GameName = "Blood Machines",
-                    Year = 2020,
-                    VpxFile = "Blood Machines.fpt",
-                }
-            )
-        );
-        Write(Path.Combine(fp, "Tables", "Plain.fpt"), "");
 
         var settings = Path.Combine(root, "settings.json");
         Write(
@@ -201,12 +183,10 @@ public static class LobbyFixture
                 {
                     VpxDir = vpx,
                     TablesDir = tables,
-                    FpDir = fp,
-                    FpRunAsAdmin = true,
                 }
             )
         );
-        return new Paths(root, settings, vpx, tables, fp, mm);
+        return new Paths(root, settings, vpx, tables, mm);
     }
 
     static void Write(string path, string text)

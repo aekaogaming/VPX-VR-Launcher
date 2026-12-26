@@ -96,7 +96,7 @@ public sealed partial class LibraryViewModel
 
     // ---- AUTO-LINK: tables that didn't come from the catalog (Import tables, copied in by hand) ----
 
-    /// <summary>VPX and Future Pinball tables with no catalog version, so update checks skip them.</summary>
+    /// <summary>VPX tables with no catalog version, so update checks skip them.</summary>
     [ObservableProperty]
     public partial int UnlinkedCount { get; set; }
 
@@ -112,7 +112,7 @@ public sealed partial class LibraryViewModel
     public partial string AutoLinkProgress { get; set; } = "";
 
     static bool IsUnlinked(InstalledItem i) =>
-        i.Table.Manifest.TableFileId == "" && i.Table.EngineInfo.ManagesFiles;
+        i.Table.Manifest.TableFileId == "" && i.Table.IsVpx;
 
     /// <summary>
     /// Links every table it can to its catalog version (<see cref="CatalogLink.AutoLink"/>), then says how many
@@ -293,8 +293,7 @@ public sealed partial class LibraryViewModel
 
     void ApplyRules()
     {
-        // Store games (Pinball FX, Pinball M) are whole collections, not one machine.
-        foreach (var item in _allInstalled.Where(i => i.Table.EngineInfo.ManagesFiles))
+        foreach (var item in _allInstalled.Where(i => i.Table.IsVpx))
         {
             var m = item.Table.Manifest;
             var game = App.Catalog.CatalogGame(m.GameId);

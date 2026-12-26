@@ -81,7 +81,7 @@ public class InstallerTests : SmokeBase
         Check(File.Exists(Path.Combine(folder, "Test Table.directb2s")), "backglass kept");
         Check(inst.MissingRoms.Count == 0, "no missing ROMs");
 
-        // Store engines (Pinball FX) may add their own entries on this PC; only look at file tables.
+        // The scanner lists only tables in the configured VPX folders.
         var scanned = TableInstaller.Scan(settings).Where(t => t.IsVpx).ToList();
         Check(
             scanned.Count == 1 && scanned[0].Manifest.GameId == "g1",

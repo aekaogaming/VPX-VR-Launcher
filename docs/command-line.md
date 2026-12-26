@@ -16,7 +16,7 @@ This plays the table the same way the **Play** button does, waits for it to clos
 - It counts as a play, just like the **Play** button, so it shows up in your play history.
 - The exit code is `0` when the table ran and closed, and `1` when it couldn't start.
 
-It works for every kind of table the app supports (VPX, Future Pinball, Pinball FX and M), as long as that game is set up in the app first.
+It works for VPX tables listed in My Tables.
 
 ## Options
 

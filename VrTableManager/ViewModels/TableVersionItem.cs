@@ -21,7 +21,7 @@ public sealed class TableVersionItem
 
     public string Url => File.Urls?.FirstOrDefault(u => !u.Broken)?.Url ?? "";
     public bool HasUrl => Url != "";
-    public string Engine => GameItem.IsFp(File) ? "Future Pinball" : "VPX";
+    public string Engine => "VPX";
     public bool IsVr =>
         VpsCatalog.IsVpx(File) ? VpsCatalog.IsVrReady(File) : VpsCatalog.HasFeature(File, "VR");
 

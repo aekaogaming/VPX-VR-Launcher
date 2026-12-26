@@ -409,11 +409,10 @@ public static class SelfTest
             .FullName;
         myBackglass.SavePng(Path.Combine(artDir, "backglass.png"));
 
-        // Pinball FX / Pinball M appear only if they're installed on this PC.
-        var files = lobby.Library.Count(t => t.Engine is not ("PFX" or "PM"));
+        var files = lobby.Library.Count;
         Check(
-            files == 103,
-            $"library: 100 VPX + hand-installed + 2 FP tables, empty folder skipped ({files})"
+            files == 101,
+            $"library: 100 VPX + hand-installed table, empty folder skipped ({files})"
         );
 
         // ---- Cabinet ring ------------------------------------------------------------
@@ -906,8 +905,8 @@ public static class SelfTest
 
         // ---- Shared favourites / plays ---------------------------------------------------
         Check(
-            LobbyNav.Filters.Contains("Pinball M") && LobbyNav.Filters.Contains("Most played"),
-            "filters include Pinball M and Most played"
+            !LobbyNav.Filters.Contains("VPX") && LobbyNav.Filters.Contains("Most played"),
+            "filters omit the redundant engine filter and include Most played"
         );
         Check(lobby.StatusText.Contains("Not played yet"), "unplayed table says so");
         SetFilter(lobby, "Most played");
@@ -960,24 +959,6 @@ public static class SelfTest
             lobby.Shown.Count == 0 && !PlayStats.Load(lobby.State.StatsPath).IsFavourite(afm.Id),
             "unfavouriting in the lobby writes the shared file"
         );
-
-        SetFilter(lobby, "Pinball M");
-        Check(
-            lobby.Shown.All(t => t.Engine == "PM" && t.Badge == "M")
-                && (
-                    lobby.Shown.Count > 0 || lobby.StatusText.Contains("Pinball M isn't installed")
-                ),
-            lobby.Shown.Count > 0
-                ? "Pinball M filter shows the installed game, badged M"
-                : "Pinball M filter explains it isn't installed"
-        );
-        if (lobby.Shown.Count > 0)
-        {
-            Check(
-                lobby.SelectedCabinet?.PlayfieldUrl == null,
-                "store games put their landscape header on the backglass, not the playfield"
-            );
-        }
 
         SetFilter(lobby, "All");
 

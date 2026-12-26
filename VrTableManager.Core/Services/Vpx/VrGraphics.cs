@@ -261,7 +261,7 @@ public sealed record OpenXrRuntime(string Name, string ManifestPath, bool IsActi
 }
 
 /// <summary>
-/// Which OpenXR runtime VPX (and UEVR in OpenXR mode) will use, and switching it. Windows keeps the
+/// Which OpenXR runtime VPX will use, and switching it. Windows keeps the
 /// choice in HKLM\SOFTWARE\Khronos\OpenXR\1\ActiveRuntime; changing it needs administrator rights.
 /// </summary>
 public static class OpenXrRuntimes

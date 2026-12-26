@@ -17,20 +17,12 @@ public sealed record LobbyTable(
 )
 {
     /// <summary>Short badge text for the card.</summary>
-    public string Badge =>
-        Engine switch
-        {
-            TableManifest.Vpx => "VPX",
-            TableManifest.FuturePinball => "FP",
-            TableManifest.PinballFx => "FX",
-            TableManifest.PinballM => "M",
-            _ => Engine,
-        };
+    public string Badge => "VPX";
 }
 
 public static class LobbyLibrary
 {
-    /// <summary>Everything the manager knows about: its table folders plus engine-owned tables (Pinball FX).</summary>
+    /// <summary>The VPX tables found in the manager's configured table folders.</summary>
     public static List<LobbyTable> Load(AppSettings s) =>
         // Half-installed tables (install cut off) can't be played; they're fixed from the manager.
         TableInstaller

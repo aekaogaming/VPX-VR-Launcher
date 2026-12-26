@@ -74,11 +74,10 @@ Empty letters are greyed out and skipped. Tables starting with "The" go under th
 
 ## Filters
 
-Press **B** (Tab on the keyboard) to go through them: All, VPX, Future Pinball, Pinball FX, Pinball M, Recently played, Most played, Favourites, Manufacturer and Decade. After those come your collections and smart collections from VR Table Manager.
+Press **B** (Tab on the keyboard) to go through them: All, Recently played, Most played, Favourites, Manufacturer and Decade. After those come your collections and smart collections from VR Table Manager.
 
 - **Manufacturer** and **Decade** group the tables, and the rail shows Bally, Gottlieb, Stern… or 1970s, 1980s… instead of letters.
 - **Recently played** is the last 30 tables you launched. **Most played** is your top 30.
-- **Pinball FX** and **Pinball M** each show up as one cabinet when the game's installed. You pick the table inside the game.
 - Collections you add or change in VR Table Manager show up in the lobby while it's open.
 - An empty filter tells you why, like "No plays counted yet".
 
@@ -86,7 +85,7 @@ Favourites, play counts and play time are shared with VR Table Manager. Star a t
 
 ## The cabinets
 
-A VR-ready table usually comes with a VR cabinet built into the file, with the side art, backbox, lockdown bar, legs and coin door. The lobby shows the table in that cabinet. Tables without one (desktop-only tables, Future Pinball, Pinball FX and M) are shown on a generic cabinet with the table's art on it: cabinet art, side walls, back panel and backglass where the table file has them.
+A VR-ready table usually comes with a VR cabinet built into the file, with the side art, backbox, lockdown bar, legs and coin door. The lobby shows the table in that cabinet. Tables without one (desktop-only tables) are shown on a generic cabinet with the table's art on it: cabinet art, side walls, back panel and backglass where the table file has them.
 
 **Setup → VR lobby** has the options:
 

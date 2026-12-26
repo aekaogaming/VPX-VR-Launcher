@@ -284,37 +284,5 @@ public static class Launcher
         return args;
     }
 
-    public static Process StartFp(AppSettings s, string tablePath, PlayMode mode)
-    {
-        var vr = mode == PlayMode.Vr;
-        var loader = FpSetup.LoaderPath(s, vr);
-        if (!File.Exists(loader))
-        {
-            throw new InvalidOperationException(
-                vr
-                    ? "BAM-OpenVR's FPLoader.exe wasn't found (Setup → Future Pinball)."
-                    : "BAM's desktop FPLoader.exe wasn't found (Setup → Future Pinball)."
-            );
-        }
 
-        if (s.ApplyFpRecommendedSettings)
-        {
-            FuturePinballProfile.Apply(mode);
-        }
-
-        return Process.Start(FpStartInfo(s, tablePath, vr))!;
-    }
-
-    public static ProcessStartInfo FpStartInfo(AppSettings s, string tablePath, bool vr)
-    {
-        var loader = FpSetup.LoaderPath(s, vr);
-        return new ProcessStartInfo(loader)
-        {
-            WorkingDirectory = Path.GetDirectoryName(loader)!,
-            // Verb "runas" needs the shell, which means arguments go in as one string.
-            UseShellExecute = s.FpRunAsAdmin,
-            Verb = s.FpRunAsAdmin ? "runas" : "",
-            Arguments = $"/open \"{tablePath}\" /play /exit",
-        };
-    }
 }

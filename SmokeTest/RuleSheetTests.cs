@@ -57,7 +57,7 @@ public class RuleSheetTests
         yield return (
             RuleSheets.PrimerUrl("JP's Terminator 3", 2003, t3)?.EndsWith("terminator3_GR91N.html")
                 == true
-                && RuleSheets.PrimerUrl("Pinball FX", null, t3) == null,
+                && RuleSheets.PrimerUrl("Unsupported engine", null, t3) == null,
             "a table author's name in front is tried without it; partial names need matching years"
         );
 

@@ -85,6 +85,7 @@ public class SmartTests
         col.Set("Party", "a", true);
         bool Match(SmartRule r, SmartTable t) => SmartCollections.Matches(r, t, col);
         var afm = Table("a");
+        var unsupported = Table("legacy", "Legacy", engine: "PFX");
         var em = Table(
             "b",
             "Big Indian",
@@ -92,13 +93,6 @@ public class SmartTests
             year: 1974,
             type: "EM",
             themes: ["American West"]
-        );
-        var fp = Table(
-            "c",
-            "Some FP Table",
-            engine: TableManifest.FuturePinball,
-            maker: "Original",
-            year: 2010
         );
         Check(
             new SmartRule().IsEmpty && Match(new SmartRule(), em),
@@ -115,10 +109,10 @@ public class SmartTests
             "smart rule: type and theme"
         );
         Check(
-            Match(new SmartRule { Engine = "Future Pinball" }, fp)
-                && !Match(new SmartRule { Engine = "Future Pinball" }, afm)
-                && Match(new SmartRule { Engine = "All engines" }, afm),
-            "smart rule: engine (and any other words mean all)"
+            Match(new SmartRule { Engine = "VPX" }, afm)
+                && !Match(new SmartRule { Engine = "VPX" }, unsupported)
+                && Match(new SmartRule { Engine = "All" }, afm),
+            "smart rule: VPX filter and All selection"
         );
         Check(
             Match(new SmartRule { Collection = "party" }, afm)
