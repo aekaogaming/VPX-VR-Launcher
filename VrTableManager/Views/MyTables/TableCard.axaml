@@ -382,5 +382,6 @@
           </Button>
       </Grid>
     </Grid>
+    </Grid>
   </Border>
 </UserControl>
