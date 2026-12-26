@@ -38,7 +38,7 @@
     </DataTemplate>
   </UserControl.Resources>
 
-  <Border Classes="tile" HorizontalAlignment="Stretch" Margin="0,0,8,16" Cursor="Arrow">
+  <Border Classes="tile" Classes.favourite="{Binding IsFavourite}" HorizontalAlignment="Stretch" Margin="0,0,8,16" Cursor="Arrow">
     <Grid RowDefinitions="Auto,Auto,Auto">
       <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="14,10,14,6">
         <Button Classes="icon" Padding="6,2" BorderThickness="0" FontSize="20" VerticalAlignment="Center"
@@ -68,7 +68,6 @@
                     IsVisible="{Binding Owner.Library.BadgesOnArt}">
           <Border Classes="chip hot" IsVisible="{Binding IsIncomplete}"><TextBlock Text="INCOMPLETE" /></Border>
           <Border Classes="chip hot" IsVisible="{Binding HasUpdate}"><TextBlock Text="UPDATE" /></Border>
-          <Border Classes="chip hot" IsVisible="{Binding NeedsRom}"><TextBlock Text="NEEDS ROM" /></Border>
           <Border Classes="chip quiet" IsVisible="{Binding IsUpdateTrackingOff}"
                   ToolTip.Tip="Update tracking is off; this table is omitted from catalog update checks">
             <TextBlock Text="NOT TRACKED" VerticalAlignment="Center" />
@@ -88,7 +87,6 @@
             <Border Classes="chip" Margin="0,0,5,4"><TextBlock Text="{Binding EngineBadge}" /></Border>
             <Border Classes="chip hot" Margin="0,0,5,4" IsVisible="{Binding IsIncomplete}"><TextBlock Text="INCOMPLETE" /></Border>
             <Border Classes="chip hot" Margin="0,0,5,4" IsVisible="{Binding HasUpdate}"><TextBlock Text="UPDATE" /></Border>
-            <Border Classes="chip hot" Margin="0,0,5,4" IsVisible="{Binding NeedsRom}"><TextBlock Text="NEEDS ROM" /></Border>
             <Border Classes="chip quiet" Margin="0,0,5,4" IsVisible="{Binding IsUpdateTrackingOff}"
                     ToolTip.Tip="Update tracking is off; this table is omitted from catalog update checks">
               <TextBlock Text="NOT TRACKED" VerticalAlignment="Center" />
@@ -111,12 +109,6 @@
           <Panel IsVisible="{Binding Owner.Library.ShowCardDetails}">
             <TextBlock Classes="mono" Text="{Binding DiskInfo}" TextTrimming="CharacterEllipsis"
                        IsVisible="{Binding DiskInfo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
-          </Panel>
-          <TextBlock FontSize="12" Foreground="{StaticResource Orange}" Text="{Binding RomStatus}" TextWrapping="Wrap"
-                     IsVisible="{Binding NeedsRom}" />
-          <Panel IsVisible="{Binding Owner.Library.ShowCardDetails}">
-            <TextBlock Classes="muted" FontSize="11.5" TextWrapping="Wrap" Text="{Binding RomUnavailableText}"
-                       IsVisible="{Binding RomUnavailable}" />
           </Panel>
           <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0" IsVisible="{Binding HasUpdate}">
             <TextBlock FontSize="12" Foreground="{StaticResource Insert}" FontWeight="SemiBold" Text="{Binding UpdateLabel}"
@@ -163,7 +155,7 @@
                       Command="{Binding Owner.Roms.SearchRomCommand}" CommandParameter="{Binding}" />
             </Panel>
             <Panel IsVisible="{Binding !Compact}">
-              <Button Classes="small" Content="ADD ROM" Margin="0,0,6,6" IsVisible="{Binding NeedsRom}"
+              <Button Classes="small" Content="ADD ROM" Margin="0,0,6,6" IsVisible="{Binding IsVpx}"
                       ToolTip.Tip="Install a ROM zip you already have"
                       Command="{Binding Owner.Roms.AddRomCommand}" CommandParameter="{Binding}" />
             </Panel>
@@ -275,7 +267,7 @@
                   </MultiBinding>
                 </MenuItem.IsVisible>
                 </MenuItem>
-                <MenuItem Header="Add ROM…" IsVisible="{Binding NeedsRom}" Command="{Binding Owner.Roms.AddRomCommand}" CommandParameter="{Binding}" />
+                <MenuItem Header="Add ROM…" IsVisible="{Binding IsVpx}" Command="{Binding Owner.Roms.AddRomCommand}" CommandParameter="{Binding}" />
                 <MenuItem Header="ROM">
                 <MenuItem.IsVisible>
                   <MultiBinding Converter="{x:Static BoolConverters.And}">

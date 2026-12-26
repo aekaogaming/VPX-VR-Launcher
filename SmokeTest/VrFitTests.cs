@@ -120,6 +120,35 @@ public class VrFitTests
             "fit: leaving same-width mode clears the width it wrote"
         );
 
+        // Horizontal correction: TableX is metres in VPX; the setting is a cm adjustment on top of
+        // the existing position, and changing it later removes the old correction before applying the new one.
+        var offsetIni = Path.Combine(root, "vr fit", "offset.ini");
+        File.WriteAllText(offsetIni, "[PlayerVR]\\nTableX = 0.02\\n");
+        VrFit.Write(
+            offsetIni,
+            new VrFit.Choice(91, 15, VrFit.SizeReal, 57.1, 5),
+            resetPosition: false,
+            VrFit.SizeReal,
+            previousTableXOffsetCm: 0
+        );
+        var offset = IniFile.Read(offsetIni);
+        Check(
+            offset[("PlayerVR", "TableX")] == "0.07",
+            "fit: a 5 cm right correction adds to the existing 2 cm table position"
+        );
+        VrFit.Write(
+            offsetIni,
+            new VrFit.Choice(91, 15, VrFit.SizeReal, 57.1, -2),
+            resetPosition: false,
+            VrFit.SizeReal,
+            previousTableXOffsetCm: 5
+        );
+        offset = IniFile.Read(offsetIni);
+        Check(
+            offset[("PlayerVR", "TableX")] == "",
+            "fit: changing the correction removes the old 5 cm before applying 2 cm left"
+        );
+
         // Real size: each table's own lockbar width, for its launch only.
         var tables = Path.Combine(root, "vr fit", "tables");
         var wpc = Table(tables, "wpc", 0, 952); // 20.25" playfield

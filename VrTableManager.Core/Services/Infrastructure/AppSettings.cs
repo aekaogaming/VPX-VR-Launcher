@@ -176,6 +176,9 @@ public sealed class AppSettings
     /// </summary>
     public bool VrFitByVpx { get; set; }
 
+    /// <summary>The horizontal correction applied to VPX's VR TableX position (cm; negative left, positive right).</summary>
+    public double VrTableXOffsetCm { get; set; }
+
     /// <summary>The lockbar width every table gets in <see cref="VrFit.SizeSame"/> mode (cm); a WPC table's real one.</summary>
     public double VrSameLockbarWidthCm { get; set; } = 57.1;
 

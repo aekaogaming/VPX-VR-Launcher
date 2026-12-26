@@ -316,23 +316,13 @@ public sealed partial class InstalledItem : ObservableObject
     }
     public bool HasRomInfo => RomInfo != "";
 
-    public string RomStatus =>
-        Table.MissingRoms.Count switch
-        {
-            0 => Table.Manifest.RomNames.Count > 0 ? "ROM ready" : "",
-            1 => $"Needs ROM {Table.MissingRoms[0]}.zip",
-            _ => "Needs one of these ROMs: "
-                + string.Join(", ", Table.MissingRoms.Select(r => r + ".zip")),
-        };
-
     /// <summary>The catalog's download for the missing ROM (set by the view model), if it has one.</summary>
     [
         ObservableProperty,
         NotifyPropertyChangedFor(
             nameof(CanGetRom),
             nameof(CanGetAllRoms),
-            nameof(RomUnavailable),
-            nameof(RomUnavailableText)
+            nameof(RomUnavailable)
         )
     ]
     public partial VpsFile? RomSource { get; set; }
@@ -342,21 +332,13 @@ public sealed partial class InstalledItem : ObservableObject
         ObservableProperty,
         NotifyPropertyChangedFor(
             nameof(CanGetRom),
-            nameof(RomUnavailable),
-            nameof(RomUnavailableText)
+            nameof(RomUnavailable)
         )
     ]
     public partial bool HasSternSource { get; set; }
 
     /// <summary>Needs a ROM nobody we know of offers.</summary>
     public bool RomUnavailable => NeedsRom && RomSource == null && !HasSternSource;
-
-    public string RomUnavailableText =>
-        !RomUnavailable
-            ? ""
-            : $"The catalog has no download for {string.Join(" / ", Table.MissingRoms.Select(r => r + ".zip"))}. "
-                + "Some ROMs (often modified ones ending in c, like …hc) are made by players rather than published. "
-                + "Search VPUniverse for it, or use Add ROM if you have the file.";
 
     /// <summary>ROM missing and the catalog has a download for it.</summary>
     public bool CanGetRom => NeedsRom && (RomSource != null || HasSternSource);

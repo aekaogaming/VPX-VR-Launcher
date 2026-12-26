@@ -115,6 +115,30 @@ public sealed partial class FitViewModel(MainViewModel app) : ChildViewModel(app
     [ObservableProperty]
     public partial string FitEyesText { get; set; } = "";
 
+    /// <summary>Horizontal correction from the calculated centre: negative left, positive right, in cm.</summary>
+    [ObservableProperty]
+    public partial string FitHorizontalText { get; set; } = "0 cm";
+
+    [RelayCommand]
+    void FitHorizontalLeft() => StepFitHorizontal(-1);
+
+    [RelayCommand]
+    void FitHorizontalRight() => StepFitHorizontal(+1);
+
+    [RelayCommand]
+    void FitHorizontalCenter() => FitHorizontalText = ShowFit(nameof(FitHorizontalText), 0, FitUseInches);
+
+    void StepFitHorizontal(int direction)
+    {
+        var cm = FitCm(nameof(FitHorizontalText), FitHorizontalText) ?? Settings.VrTableXOffsetCm;
+        var step = FitUseInches ? 2.54 : 1.0;
+        FitHorizontalText = ShowFit(
+            nameof(FitHorizontalText),
+            Math.Clamp(cm + direction * step, -30, 30),
+            FitUseInches
+        );
+    }
+
     [RelayCommand]
     void FitEyesCloser() => StepFitEyes(-1);
 
@@ -232,6 +256,7 @@ public sealed partial class FitViewModel(MainViewModel app) : ChildViewModel(app
                     ? VrFit.Value(ini, "LockbarWidth", Settings.VrSameLockbarWidthCm)
                     : Settings.VrSameLockbarWidthCm;
             FitSameWidthText = ShowFit(nameof(FitSameWidthText), sameWidth, inches);
+            FitHorizontalText = ShowFit(nameof(FitHorizontalText), Settings.VrTableXOffsetCm, inches);
             FitSummary = "Now: " + VrFit.Describe(ini, Settings);
             // The boxes now show what's saved, so an earlier "Not saved yet" no longer applies.
             FitStatus = "";
@@ -254,6 +279,8 @@ public sealed partial class FitViewModel(MainViewModel app) : ChildViewModel(app
     partial void OnFitLockbarTextChanged(string value) => FitChanged();
 
     partial void OnFitEyesTextChanged(string value) => FitChanged();
+
+    partial void OnFitHorizontalTextChanged(string value) => FitChanged();
 
     partial void OnFitSizeIndexChanged(int value) => FitChanged();
 
@@ -299,6 +326,7 @@ public sealed partial class FitViewModel(MainViewModel app) : ChildViewModel(app
         var defaults = new AppSettings();
         Settings.VrTableSizing = defaults.VrTableSizing;
         Settings.VrSameLockbarWidthCm = defaults.VrSameLockbarWidthCm;
+        Settings.VrTableXOffsetCm = 0;
         Settings.VrFitSaved = false;
         Settings.Save();
         FitResetPosition = true;
@@ -329,6 +357,7 @@ public sealed partial class FitViewModel(MainViewModel app) : ChildViewModel(app
             FitLockbarText = Convert(nameof(FitLockbarText), FitLockbarText);
             FitSameWidthText = Convert(nameof(FitSameWidthText), FitSameWidthText);
             FitEyesText = Convert(nameof(FitEyesText), FitEyesText, eyes: true);
+            FitHorizontalText = Convert(nameof(FitHorizontalText), FitHorizontalText);
         }
         finally
         {
@@ -365,6 +394,12 @@ public sealed partial class FitViewModel(MainViewModel app) : ChildViewModel(app
                 "Your eyes can be up to 100 cm (39\") behind the lockbar, or up to 70 cm (27\") over the glass (a negative number).";
             return;
         }
+        var horizontal = FitCm(nameof(FitHorizontalText), FitHorizontalText);
+        if (horizontal is not (>= -30 and <= 30))
+        {
+            FitStatus = "The left/right adjustment must be between 30 cm left and 30 cm right.";
+            return;
+        }
         var size = FitSizeIds[Math.Clamp(FitSizeIndex, 0, FitSizeIds.Length - 1)];
         var width = Settings.VrSameLockbarWidthCm;
         if (size == VrFit.SizeSame)
@@ -382,9 +417,10 @@ public sealed partial class FitViewModel(MainViewModel app) : ChildViewModel(app
         {
             VrFit.Write(
                 VpxSetup.VrIniPath(Settings),
-                new VrFit.Choice(lockbar.Value, eyes.Value, size, width),
+                new VrFit.Choice(lockbar.Value, eyes.Value, size, width, horizontal.Value),
                 FitResetPosition,
-                Settings.VrTableSizing
+                Settings.VrTableSizing,
+                Settings.VrTableXOffsetCm
             );
         }
         catch (Exception e)
@@ -395,6 +431,7 @@ public sealed partial class FitViewModel(MainViewModel app) : ChildViewModel(app
         Settings.VrPlayerHeightCm = height;
         Settings.VrTableSizing = size;
         Settings.VrSameLockbarWidthCm = width;
+        Settings.VrTableXOffsetCm = horizontal.Value;
         Settings.VrFitSaved = true;
         Settings.Save();
         LoadVrView();

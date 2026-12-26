@@ -158,6 +158,10 @@
         </Transitions>
       </Setter>
     </Style>
+    <!-- Favourites get a restrained lift in surface brightness, not a new accent colour. -->
+    <Style Selector="Border.tile.favourite">
+      <Setter Property="Background" Value="#242428" />
+    </Style>
     <!-- Hover lights the card's edge like a lamp. No lift: in the grid there's no room above the
          top row, so moving the card up clipped its top border. -->
     <!-- A card's picture, clipped to the card's inner top corners: clipped only by the card's outer edge, its

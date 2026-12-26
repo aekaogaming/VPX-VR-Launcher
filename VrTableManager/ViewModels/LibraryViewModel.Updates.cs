@@ -34,7 +34,6 @@ public sealed partial class LibraryViewModel
             item.AttractAudioSources = App.Media.AttractAudioSourcesFor(item.Table);
             item.WheelArtSources = App.Media.WheelArtSourcesFor(item.Table);
             item.RemixChoices = App.Catalog.RemixChoicesFor(item);
-            _ = App.Roms.RecheckRomNeedAsync(item.Table);
         }
         TableUpdateCount = updates.Count;
         // Only tables linked to a catalog version (installed from the catalog, AUTO-LINK, Fix table match) can be

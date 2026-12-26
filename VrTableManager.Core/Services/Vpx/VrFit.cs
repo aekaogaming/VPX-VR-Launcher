@@ -109,7 +109,8 @@ public static class VrFit
         double LockbarHeightCm,
         double EyesBehindCm,
         string Size,
-        double SameWidthCm
+        double SameWidthCm,
+        double TableXOffsetCm = 0
     );
 
     /// <summary>VPX's own defaults, used once the player has saved a fit (VPX writes an empty value for them).</summary>
@@ -124,8 +125,27 @@ public static class VrFit
     /// The lockbar width is only the panel's in "same width" mode: otherwise a width set in VPX's own menu is left
     /// alone, except the one this panel wrote when it was in "same width" mode (<paramref name="previousSize"/>).
     /// </summary>
-    public static void Write(string vrIni, Choice c, bool resetPosition, string previousSize)
+    public static void Write(
+        string vrIni,
+        Choice c,
+        bool resetPosition,
+        string previousSize,
+        double previousTableXOffsetCm = 0
+    )
     {
+        var current = IniFile.Read(vrIni);
+        var currentTableXCm =
+            double.TryParse(
+                current.GetValueOrDefault(("PlayerVR", "TableX")),
+                NumberStyles.Float,
+                CultureInfo.InvariantCulture,
+                out var tableXMetres
+            )
+                ? tableXMetres * 100
+                : 0;
+        var tableXBaseCm = resetPosition ? 0 : currentTableXCm - previousTableXOffsetCm;
+        var tableXTargetCm = tableXBaseCm + c.TableXOffsetCm;
+        var setTableX = resetPosition || Math.Abs(c.TableXOffsetCm - previousTableXOffsetCm) > 0.0001;
         var same = c.Size == SizeSame;
         var eyes = Num(Math.Clamp(c.EyesBehindCm, MinEyesBehind, MaxEyesBehind));
         var player = new List<(string, string)>
@@ -147,7 +167,11 @@ public static class VrFit
         }
         if (resetPosition)
         {
-            vr.AddRange([("TableX", ""), ("TableY", eyes), ("Orientation", "")]);
+            vr.AddRange([("TableY", eyes), ("Orientation", "")]);
+        }
+        if (setTableX)
+        {
+            vr.Add(("TableX", Math.Abs(tableXTargetCm) < 0.005 ? "" : NumTableX(tableXTargetCm)));
         }
         VpxIniLayers.SetOverrides(vrIni, "Player", player);
         VpxIniLayers.SetOverrides(vrIni, "PlayerVR", vr);
@@ -500,4 +524,7 @@ public static class VrFit
     }
 
     static string Num(double v) => v.ToString("0.#", CultureInfo.InvariantCulture);
+
+    /// <summary>TableX is metres, and needs finer precision than the centimetre settings.</summary>
+    static string NumTableX(double cm) => (cm / 100).ToString("0.####", CultureInfo.InvariantCulture);
 }

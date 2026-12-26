@@ -194,23 +194,9 @@ public sealed partial class LibraryViewModel
                 bases
             );
             App.Play.QueueVrPatchCheck(installed.TablePath);
-            var getRom =
-                installed.MissingRoms.Count > 0 && App.Roms.FindRomSource(installed) != null;
-            job.Finish(
-                (
-                    installed.MissingRoms.Count == 0 ? "✓ Installed. Ready to play."
-                    : getRom ? "✓ Installed. Getting its ROM next (see below)."
-                    : "✓ Installed. Its ROM isn't in the catalog; use Add ROM in My Tables."
-                ) + installed.InstallNote
-            );
+            job.Finish("✓ Installed. ROM tools are available from My Tables if you need them." + installed.InstallNote);
             RefreshTable(replacing, installed);
             App.Catalog.ApplyFilter(preserveSelection: true);
-            if (getRom)
-            {
-                // Its ROM fetch marks the table busy itself.
-                ReleaseReplacing();
-                _ = App.Roms.GetRomAsync(installed);
-            }
         }
         catch (OperationCanceledException)
         {
