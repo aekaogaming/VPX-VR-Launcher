@@ -214,7 +214,10 @@
         </StackPanel>
 
       </Grid>
-      <!-- Play is directly beneath the artwork; MORE fills the remaining card width. -->
+      </Grid>
+      <!-- This is a sibling of the artwork/details row in the OUTER card grid.
+           Keeping it outside Grid.Row="1" is essential: otherwise row 2 is
+           interpreted by the inner details grid and the buttons overlay the art. -->
       <Grid Grid.Row="2" ColumnDefinitions="190,*" Margin="0,8,14,14">
         <Button Grid.Column="0" Classes="primary" Content="{Binding Owner.Library.PlayLabel}" IsVisible="{Binding CanPlay}"
                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
@@ -381,7 +384,6 @@
             </Button.Flyout>
           </Button>
       </Grid>
-    </Grid>
     </Grid>
   </Border>
 </UserControl>
