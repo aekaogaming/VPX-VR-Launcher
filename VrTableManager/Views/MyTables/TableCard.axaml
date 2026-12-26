@@ -39,7 +39,7 @@
   </UserControl.Resources>
 
   <Border Classes="tile" HorizontalAlignment="Stretch" Margin="0,0,8,16" Cursor="Arrow">
-    <Grid RowDefinitions="Auto,*,Auto">
+    <Grid RowDefinitions="Auto,Auto,Auto">
       <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="14,10,14,6">
         <Button Classes="icon" Padding="6,2" BorderThickness="0" FontSize="20" VerticalAlignment="Center"
                 Content="{Binding IsFavourite, Converter={x:Static v:Converters.Star}}"
@@ -81,7 +81,7 @@
         </StackPanel>
       </Grid>
       </Border>
-      <Grid Grid.Column="1" RowDefinitions="*" Margin="14,0,14,0">
+      <Grid Grid.Column="1" RowDefinitions="Auto" Margin="14,0,14,0">
         <StackPanel Grid.Row="0" Spacing="4" VerticalAlignment="Top" Margin="0,0,0,4">
           <!-- Medium, small and text-only cards: the badges that sit on the picture on large ones. -->
           <WrapPanel IsVisible="{Binding Owner.Library.BadgesInText}">
