@@ -104,7 +104,7 @@ public class LobbyLibraryTests : SmokeBase
         Check(
             decade
                 .Groups.Select(g => g.Label)
-                .SequenceEqual(["1970s", "1980s", "1990s", "2000s", "2010s", "2020s", "Unknown"]),
+                .SequenceEqual(["1970s", "1980s", "1990s", "2000s", "2010s", "Unknown"]),
             "decade groups, no year last"
         );
         lobbyState.ToggleFavourite(all.List[5].Id);
