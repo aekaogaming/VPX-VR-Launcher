@@ -81,13 +81,6 @@
     </StackPanel>
 
   </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
-        </ScrollViewer>
-      </DockPanel>
-    </Border>
-  </Grid>
   <v:CouchView x:Name="CouchScreen" DataContext="{Binding Couch}" IsVisible="{Binding IsOpen}" />
   </Panel>
   </LayoutTransformControl>
