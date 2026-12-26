@@ -63,64 +63,84 @@ public sealed class AppSettings
     }
 
     /// <summary>Future Pinball install folder (contains BAM\FPLoader.exe). Empty until found.</summary>
+    [JsonIgnore]
     public string FpDir { get; set; } = "";
 
     /// <summary>PinUPSystem's shared PUPVideos folder for Future Pinball packs.</summary>
+    [JsonIgnore]
     public string FpPupVideosDir { get; set; } = "";
 
     /// <summary>Run FPLoader elevated (shows a Windows UAC prompt for each launch).</summary>
+    [JsonIgnore]
     public bool FpRunAsAdmin { get; set; }
 
     /// <summary>Apply TerryRed's recommended Future Pinball desktop/VR settings before each table launch.</summary>
+    [JsonIgnore]
     public bool ApplyFpRecommendedSettings { get; set; } = true;
 
     /// <summary>Future Pinball controller settings, keyed by device profile and Joypad registry value.</summary>
+    [JsonIgnore]
     public Dictionary<string, Dictionary<string, int>> FuturePinballGamepadBindings { get; set; } =
         new(StringComparer.OrdinalIgnoreCase);
 
     /// <summary>Folder containing UEVRInjector.exe (Pinball FX in VR). Empty until found.</summary>
+    [JsonIgnore]
     public string UevrDir { get; set; } = "";
 
     /// <summary>Play Pinball FX / M with the Quest (VR) controllers.</summary>
+    [JsonIgnore]
     public bool ZenQuestControllers { get; set; } = true;
 
     /// <summary>VR render resolution for Pinball FX / M, percent; 0 leaves UEVR's own setting.</summary>
+    [JsonIgnore]
     public int ZenVrResolution { get; set; }
 
     /// <summary>Anti-aliasing in VR: "" (the game's), "off", "fxaa", "taa", "dlaa" or "dlss-…".</summary>
+    [JsonIgnore]
     public string ZenAntiAliasing { get; set; } = "";
 
     /// <summary>Sharpening in VR: "" (the game's), "0", "0.5", "1" or "1.5".</summary>
+    [JsonIgnore]
     public string ZenSharpening { get; set; } = "";
 
     /// <summary>Runtime UEVR injects with for Pinball FX / M: "OpenXR", "OpenVR", or "Ask" (leave it to UEVR's own window).</summary>
+    [JsonIgnore]
     public string ZenRuntime { get; set; } = "OpenXR";
 
     /// <summary>Where the player stands in Pinball FX / M, by engine id (<see cref="ZenCameraStore"/>).</summary>
+    [JsonIgnore]
     public Dictionary<string, ZenCamera> ZenCameras { get; set; } = [];
 
     /// <summary>Install the diagnostic script that lists what Pinball FX / M has loaded. Off unless it is needed.</summary>
+    [JsonIgnore]
     public bool ZenTableInventory { get; set; }
 
     /// <summary>Camera positions for single tables, by engine id and the game's table id.</summary>
+    [JsonIgnore]
     public Dictionary<string, Dictionary<int, ZenCamera>> ZenTableCameras { get; set; } = [];
 
     /// <summary>The view each map's menus are seen from, by engine id and map name.</summary>
+    [JsonIgnore]
     public Dictionary<string, Dictionary<string, ZenSpot>> ZenMenuSpots { get; set; } = [];
 
     /// <summary>The games' short names for their tables, by engine id and table id, as last logged.</summary>
+    [JsonIgnore]
     public Dictionary<string, Dictionary<int, string>> ZenTableNames { get; set; } = [];
 
     /// <summary>When a game's per-table positions were last forgotten, so an older log can't bring them back.</summary>
+    [JsonIgnore]
     public Dictionary<string, DateTime> ZenTablesForgotten { get; set; } = [];
 
     /// <summary>Close SteamVR when Pinball FX / M exits, if this app started it for the launch.</summary>
+    [JsonIgnore]
     public bool CloseSteamVrOnZenExit { get; set; } = true;
 
     /// <summary>On LAUNCH VR LOBBY, say how lobby videos bring the cabinets to life (while some tables have none).</summary>
+    [JsonIgnore]
     public bool ShowLobbyVideoTip { get; set; } = true;
 
     /// <summary>Show the "before you start" checklist before Pinball FX / M VR launches.</summary>
+    [JsonIgnore]
     public bool ShowZenReminder { get; set; } = true;
 
     /// <summary>How many table/ROM downloads run at the same time (1–4); the rest queue.</summary>
@@ -218,13 +238,15 @@ public sealed class AppSettings
     /// Tables with a hand-set VR room switch in their script (VRRoom = 0 / 1) get it set for the mode being
     /// played: on in VR, off on the desktop (<see cref="VrRoomSwitch"/>). Off: every table plays as it came.
     /// </summary>
-    public bool AutoVrRoom { get; set; } = true;
+    [JsonIgnore]
+    public bool AutoVrRoom { get; set; } = false;
 
     /// <summary>
     /// Ask before a VR launch to fix a table's backglass or DMD in its file (<see cref="VrDmdFix"/>). Off: never asked,
     /// and MORE offers the fix instead.
     /// </summary>
-    public bool OfferTableFixes { get; set; } = true;
+    [JsonIgnore]
+    public bool OfferTableFixes { get; set; } = false;
 
     /// <summary>Whether VPX uses its built-in PinMAME; retained internally for PINemHi launch handling.</summary>
     public bool UseBuiltInPinmame { get; set; } = true;
@@ -250,6 +272,7 @@ public sealed class AppSettings
     /// once it's ready if you're still there. Off: the lobby only plays music that's already there (a sound file, or
     /// music generated by the manager). Its name is from when this was the only way music got recorded.
     /// </summary>
+    [JsonIgnore]
     public bool LobbyRecordsRomAudio { get; set; } = true;
 
     /// <summary>
@@ -257,6 +280,7 @@ public sealed class AppSettings
     /// (<see cref="RomAudio.MinSeconds"/>–<see cref="RomAudio.MaxSeconds"/>; read through <see cref="AttractSeconds"/>).
     /// Settings from before it existed get the default, the 10 s the lobby always played.
     /// </summary>
+    [JsonIgnore]
     public int AttractMusicSeconds { get; set; } = RomAudio.DefaultSeconds;
 
     /// <summary><see cref="AttractMusicSeconds"/>, kept in range whatever the file says.</summary>
@@ -267,6 +291,7 @@ public sealed class AppSettings
     /// Cabinets in view play their table's lobby video on the playfield (medias\lobby-video), with its depth map. Off:
     /// still playfields, and the lobby never reads the videos or builds depth maps (weaker PCs, slow drives, testing).
     /// </summary>
+    [JsonIgnore]
     public bool LobbyPlayfieldVideos { get; set; } = true;
 
     /// <summary>
@@ -275,21 +300,25 @@ public sealed class AppSettings
     /// default. A table's toys can be a million vertices and more, so tables over the lobby's budget are left without,
     /// and older tables' toys, lit by VPX at play time, can look flat.
     /// </summary>
+    [JsonIgnore]
     public bool LobbyTableToys { get; set; } = true;
 
     /// <summary>
     /// Most the VR lobby's saved 3D toys may take on disk, in GB (<see cref="Lobby.ToyFiles"/>); 0, the default, is no
     /// limit. Over it, the tables used longest ago are dropped and read again from their table when next picked.
     /// </summary>
+    [JsonIgnore]
     public int LobbyToyCacheGb { get; set; }
 
     /// <summary>On LAUNCH VR LOBBY, offer PREPARE TABLES while many tables haven't been read for the lobby yet.</summary>
+    [JsonIgnore]
     public bool AskToPrepareLobbyTables { get; set; } = true;
 
     /// <summary>
     /// The <see cref="Lobby.CabinetFiles.Version"/> the offer to prepare tables was last made for. An update that
     /// reads tables differently asks once more, even after "don't ask again".
     /// </summary>
+    [JsonIgnore]
     public int LobbyPrepareAskedVersion { get; set; }
 
     /// <summary>
@@ -297,6 +326,7 @@ public sealed class AppSettings
     /// headset over (or fails, and says why). Off: the lobby closes at once, as before, and the headset shows
     /// an empty view while the table loads. For OpenXR runtimes that won't hand the headset from one app to another.
     /// </summary>
+    [JsonIgnore]
     public bool LobbyWaitsForTable { get; set; } = true;
 
     /// <summary>
@@ -304,6 +334,7 @@ public sealed class AppSettings
     /// headset straight back when the table closes instead of starting up again. Off: it closes once the table
     /// has the headset, and the manager starts it again afterwards.
     /// </summary>
+    [JsonIgnore]
     public bool LobbyStaysOpen { get; set; } = true;
 
     /// <summary>
@@ -311,6 +342,7 @@ public sealed class AppSettings
     /// ticked it in cabinet play, and copies their desktop settings into the cabinet file once
     /// (<see cref="VpxSetup.SeedCabinetIni"/>).
     /// </summary>
+    [JsonIgnore]
     public bool LobbyCabinetMode { get; set; }
 
     /// <summary>The play mode last picked on My Tables. Null until one is picked.</summary>
@@ -325,6 +357,7 @@ public sealed class AppSettings
         LastPlayMode ?? (LobbyCabinetMode ? PlayMode.Cabinet : PlayMode.Vr);
 
     /// <summary>In cabinet play, the lobby button opens VPX's own frontend instead of this app's lobby.</summary>
+    [JsonIgnore]
     public bool CabinetUsesVpxFrontend { get; set; }
 
     /// <summary>The manager opens straight into couch mode (full screen, for a controller).</summary>
@@ -335,12 +368,14 @@ public sealed class AppSettings
     /// treats as landscape but that stands upright in the cabinet. Null: by the screen's shape
     /// (<see cref="Lobby.CabinetLobby.Turn"/>).
     /// </summary>
+    [JsonIgnore]
     public int? LobbyCabinetTurn { get; set; }
 
     /// <summary>
     /// The turn as older versions saved it. They saved 0 whether or not it was picked, so only a quarter turn here
     /// is taken as the player's choice.
     /// </summary>
+    [JsonIgnore]
     public int LobbyCabinetRotation { get; set; }
 
     /// <summary>
@@ -360,18 +395,21 @@ public sealed class AppSettings
     public bool ButtonNavigation { get; set; } = true;
 
     /// <summary>The cabinet lobby's playfield screen (<see cref="Lobby.CabinetLobby.Key"/>); empty is the primary one.</summary>
+    [JsonIgnore]
     public string LobbyPlayfieldScreen { get; set; } = "";
 
     /// <summary>
     /// The cabinet lobby's backbox screen: empty picks one (<see cref="Lobby.CabinetLobby.Backbox"/>),
     /// <see cref="Lobby.CabinetLobby.Off"/> leaves it alone.
     /// </summary>
+    [JsonIgnore]
     public string LobbyBackboxScreen { get; set; } = "";
 
     /// <summary>
     /// With <see cref="LobbyWaitsForTable"/>: the loading screen plays the table's loading video (<see cref="LoadingVideo"/>),
     /// or the one for every table, on a big screen with its sound. Off: only the table and its lamps.
     /// </summary>
+    [JsonIgnore]
     public bool LobbyLoadingVideos { get; set; } = true;
 
     /// <summary>
@@ -379,6 +417,7 @@ public sealed class AppSettings
     /// (<see cref="Lobby.LobbyDof"/>): flippers, Start and the rest fire the effects set up for "pinupmenu" in the DOF
     /// Config Tool. Off by default: DOF holds the output boards while the lobby runs (it lets go before a table starts).
     /// </summary>
+    [JsonIgnore]
     public bool LobbyDof { get; set; }
 
     /// <summary>
@@ -387,36 +426,43 @@ public sealed class AppSettings
     /// ("dof_test"), which work without setting anything up, or "auto" (the default): Popper's menu when the
     /// player's config sets it up, otherwise basic.
     /// </summary>
+    [JsonIgnore]
     public string LobbyDofEffects { get; set; } = "auto";
 
     /// <summary>
     /// How big the VR lobby's cabinets are, in percent of a real machine (75–125, see <see cref="Lobby.LobbyLayout"/>).
     /// A bigger cabinet keeps the same gap to its neighbours, so the ring grows with it.
     /// </summary>
+    [JsonIgnore]
     public int LobbyCabinetScalePercent { get; set; } = Lobby.LobbyLayout.DefaultScalePercent;
 
     /// <summary>
     /// How many cabinets stand in the VR lobby's ring, the selected one included (odd, 5–21). Fewer than fit at the
     /// default spacing may show when big cabinets would otherwise reach the wall (<see cref="Lobby.LobbyLayout.Ring"/>).
     /// </summary>
+    [JsonIgnore]
     public int LobbyCabinetCount { get; set; } = Lobby.LobbyLayout.DefaultCount;
 
     /// <summary>
     /// Every table stands in the VR lobby on the generic cabinet, wearing its own playfield and backglass, instead of
     /// the VR cabinet built into its file (some look poor out of their table). Off: a table's own cabinet when it has one.
     /// </summary>
+    [JsonIgnore]
     public bool LobbyGenericCabinets { get; set; }
 
     /// <summary>
     /// The background colour of the VR lobby in passthrough, as "#RRGGBB". The headset software swaps it for the
     /// camera view (Virtual Desktop's colour-keyed passthrough), so it has to match the colour set there.
     /// </summary>
+    [JsonIgnore]
     public string LobbyPassthroughColour { get; set; } = Lobby.PassthroughColours.Default;
 
     /// <summary>Show table details and high scores below the selected table's title in the VR lobby.</summary>
+    [JsonIgnore]
     public bool LobbyShowTableDetails { get; set; } = true;
 
     /// <summary>Tables (by path) shown on the generic cabinet in the VR lobby even when the rest use their own (My Tables).</summary>
+    [JsonIgnore]
     public List<string> LobbyGenericCabinetTables { get; set; } = [];
 
     public bool IsGenericCabinetTable(string tablePath) =>
@@ -458,6 +504,7 @@ public sealed class AppSettings
     public string SetupSection { get; set; } = "vpx";
 
     /// <summary>Tables (by path) whose PuP DMD fix (<see cref="VrDmdFix"/>) the user said not to ask about again.</summary>
+    [JsonIgnore]
     public List<string> DmdFixDeclined { get; set; } = [];
 
     /// <summary>A table was copied to a new path: the choices made for it go along.</summary>
@@ -487,6 +534,7 @@ public sealed class AppSettings
     public string SkippedAppVersion { get; set; } = "";
 
     /// <summary>Path of VrTableManager.exe, recorded at startup so the VR lobby can launch tables through it.</summary>
+    [JsonIgnore]
     public string ManagerExe { get; set; } = "";
 
     /// <summary>Where this instance was loaded from (tests and the lobby can point at another settings.json).</summary>
