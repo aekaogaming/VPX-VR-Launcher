@@ -185,7 +185,7 @@ public static class Addons
                     ? !TableUpdates.SameVersion(f.Version, rec.Version)
                     : string.IsNullOrWhiteSpace(rec.Version)
                         && f.UpdatedAt > (rec.SourceUpdatedAt ?? long.MaxValue);
-                if (newer && StateOf(t, kind, settings).Tracked != null)
+                if (newer && StateOf(t, kind).Tracked != null)
                 {
                     result.Add(new AddonUpdate(t, game, f, kind));
                 }
