@@ -23,6 +23,7 @@ public sealed class TableCollection
 public sealed class TableCollections
 {
     public const int MaxNameLength = 40;
+    public const int MaxCollections = 10;
 
     public List<TableCollection> Collections { get; set; } = [];
 
@@ -205,7 +206,7 @@ public sealed class TableCollections
     public string? Create(string? name, IEnumerable<string>? reserved = null)
     {
         var n = CleanName(name);
-        if (n == null || IsTaken(n, reserved))
+        if (n == null || Collections.Count >= MaxCollections || IsTaken(n, reserved))
         {
             return null;
         }
