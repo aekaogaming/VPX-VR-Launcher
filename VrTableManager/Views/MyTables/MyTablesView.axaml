@@ -26,6 +26,11 @@
           </ListBox>
           <Button Content="⛶  COUCH MODE" Command="{Binding App.Couch.OpenCommand}" VerticalAlignment="Center"
                   ToolTip.Tip="Full screen, to pick and play tables with a controller, a cabinet's buttons or the keyboard (F11)" />
+          <StackPanel Orientation="Horizontal" Spacing="8" Margin="14,0,0,0" VerticalAlignment="Center">
+            <TextBlock Classes="eyebrow" Foreground="{StaticResource Muted}" Text="SIZE" VerticalAlignment="Center" />
+            <ListBox Classes="segmented" ItemsSource="{Binding CardSizes}" SelectedItem="{Binding CardSize}"
+                     ToolTip.Tip="Card size: Large shows fewer, wider cards; Small fits more across" />
+          </StackPanel>
         </StackPanel>
         <!-- Wraps onto a second line in a narrow window, rather than covering the switcher. -->
         <WrapPanel Grid.Column="1" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="10,0,-10,-6"
@@ -74,11 +79,6 @@
           <TextBlock Classes="eyebrow" Foreground="{StaticResource Muted}" Text="SORT" VerticalAlignment="Center" />
           <ComboBox ItemsSource="{Binding InstalledSorts}" SelectedItem="{Binding InstalledSort}" MinWidth="170"
                     ToolTip.Tip="Sort All tables; Favourites are alphabetical and Recently Played follows your play history" />
-        </StackPanel>
-        <StackPanel Orientation="Horizontal" Spacing="8" Margin="0,0,16,8" VerticalAlignment="Center">
-          <TextBlock Classes="eyebrow" Foreground="{StaticResource Muted}" Text="SIZE" VerticalAlignment="Center" />
-          <ListBox Classes="segmented" ItemsSource="{Binding CardSizes}" SelectedItem="{Binding CardSize}"
-                   ToolTip.Tip="Card size: Text shows no pictures, so many more tables fit" />
         </StackPanel>
         <TextBlock Classes="mono shownCount" Classes.narrowed="{Binding IsInstalledNarrowed}" VerticalAlignment="Center" Margin="0,0,16,8"
                    Text="{Binding InstalledShownText}"
