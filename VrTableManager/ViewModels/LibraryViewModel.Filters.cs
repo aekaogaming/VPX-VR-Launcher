@@ -6,9 +6,13 @@ namespace VrTableManager.ViewModels;
 /// <summary>Search indexing for installed tables in My Tables.</summary>
 public sealed partial class LibraryViewModel
 {
+    bool _refillingChoices;
+
+    VpsGame? CatalogGameOf(InstalledItem item) => App.Catalog.CatalogGame(item.Table.Manifest.GameId);
+
     void InstalledFilterChanged(string? value)
     {
-        if (value != null)
+        if (value != null && !_refillingChoices)
         {
             FilterInstalled();
         }

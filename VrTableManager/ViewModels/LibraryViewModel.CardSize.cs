@@ -40,8 +40,6 @@ public sealed partial class LibraryViewModel
     internal override void LoadSettings(AppSettings s)
     {
         CardSize = s.CardSize;
-        // Put back when the Collection filter's lines are next filled (at startup they aren't yet).
-        _rememberedCollection = (s.LibraryCollectionKind, s.LibraryCollection);
         // No refilter here: the tables haven't been read yet, and the list is filtered when they are.
         _refillingChoices = true;
         InstalledFilter = InstalledFilters.Contains(s.LibraryFilter)

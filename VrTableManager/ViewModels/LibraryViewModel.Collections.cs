@@ -23,6 +23,9 @@ public sealed partial class LibraryViewModel
 
     TableCollections _collections = new();
 
+    SmartTable SmartTableOf(InstalledItem item) =>
+        SmartTable.From(item.Table, CatalogGameOf(item), _stats, SearchEntryOf(item));
+
     /// <summary>Re-reads collections.json (the lobby never writes it, but another manager window could).</summary>
     void LoadCollections()
     {
