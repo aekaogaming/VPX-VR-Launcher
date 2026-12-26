@@ -84,8 +84,8 @@
         </StackPanel>
       </Grid>
       </Border>
-      <DockPanel Margin="14,0,14,14">
-        <StackPanel Spacing="4" VerticalAlignment="Top" Margin="0,0,0,4">
+      <Grid Grid.Row="1" RowDefinitions="*,Auto" Margin="14,0,14,14">
+        <StackPanel Grid.Row="0" Spacing="4" VerticalAlignment="Top" Margin="0,0,0,4">
           <!-- Medium, small and text-only cards: the badges that sit on the picture on large ones. -->
           <WrapPanel IsVisible="{Binding Owner.Library.BadgesInText}">
             <Border Classes="chip" Margin="0,0,5,4"><TextBlock Text="{Binding EngineBadge}" /></Border>
@@ -147,7 +147,7 @@
                      Text="This install was cut off before it finished, so files may be missing. Reinstall it." />
         </StackPanel>
         <!-- Play and the other buttons sit at the bottom, lined up across a row of cards. -->
-        <StackPanel DockPanel.Dock="Bottom">
+        <StackPanel Grid.Row="1">
           <Panel IsEnabled="{Binding IsChecked}">
           <Button Classes="primary" Content="⟳  REINSTALL" Margin="0,8,0,0" IsVisible="{Binding IsIncomplete}"
                   HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
@@ -386,7 +386,7 @@
           </Grid>
         </StackPanel>
 
-      </DockPanel>
+      </Grid>
     </DockPanel>
     </Grid>
   </Border>
