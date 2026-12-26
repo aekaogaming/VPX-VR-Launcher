@@ -229,6 +229,19 @@ public sealed partial class DownloadsViewModel : ChildViewModel, IAsyncDisposabl
     /// <summary>Finished jobs are no longer retained: the list tracks work still in progress only.</summary>
     void OnJobFinished(JobItem job) => Jobs.Remove(job);
 
+    /// <summary>Removes the temporary download folder after an install attempt has finished.</summary>
+    internal static void CleanJobDownloads(JobItem job)
+    {
+        try
+        {
+            Directory.Delete(
+                Path.Combine(AppSettings.DataDir, "downloads", job.Id),
+                recursive: true
+            );
+        }
+        catch { }
+    }
+
     [RelayCommand]
     async Task OpenSiteAsync(string url)
     {
