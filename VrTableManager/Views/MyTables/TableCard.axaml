@@ -222,7 +222,31 @@
         <Button Grid.Column="0" Classes="primary" Content="{Binding Owner.Library.PlayLabel}" IsVisible="{Binding CanPlay}"
                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                 Command="{Binding Owner.Play.PlayCommand}" CommandParameter="{Binding}" />
-        <Button x:Name="MoreButton" Grid.Column="1" HorizontalAlignment="Stretch" IsEnabled="{Binding IsChecked}" Classes="small" Content="⋯" FontSize="20" Padding="12,0" Margin="8,0,0,0" VerticalAlignment="Stretch" VerticalContentAlignment="Center" ToolTip.Tip="More: ROMs, add-ons, collections, artwork, table settings and folders">
+        <Grid Grid.Column="1" ColumnDefinitions="*,Auto" Margin="8,0,0,0">
+          <Button Grid.Column="0" Classes="small" Content="ADD" IsEnabled="{Binding IsChecked}"
+                  HorizontalAlignment="Stretch" VerticalAlignment="Stretch" VerticalContentAlignment="Center"
+                  ToolTip.Tip="Add or remove this table from your collections">
+            <Button.Flyout>
+              <MenuFlyout Placement="BottomEdgeAlignedLeft">
+                <MenuItem Header="Collections" ItemsSource="{Binding CollectionChoices}">
+                  <MenuItem.ItemTemplate>
+                    <DataTemplate x:DataType="vm:CollectionChoice"><TextBlock Text="{Binding Header}" /></DataTemplate>
+                  </MenuItem.ItemTemplate>
+                  <MenuItem.Styles>
+                    <Style Selector="MenuItem > MenuItem" x:DataType="vm:CollectionChoice">
+                      <Setter Property="ToggleType" Value="{Binding ToggleType}" />
+                      <Setter Property="IsChecked" Value="{Binding IsIn, Mode=OneWay}" />
+                      <Setter Property="Command" Value="{Binding Item.Owner.Library.ChooseCollectionCommand}" />
+                      <Setter Property="CommandParameter" Value="{Binding}" />
+                    </Style>
+                  </MenuItem.Styles>
+                </MenuItem>
+                <Separator />
+                <MenuItem Header="Manage Collections…" Command="{Binding Owner.Library.ManageCollectionsCommand}" />
+              </MenuFlyout>
+            </Button.Flyout>
+          </Button>
+          <Button x:Name="MoreButton" Grid.Column="1" HorizontalAlignment="Stretch" IsEnabled="{Binding IsChecked}" Classes="small" Content="⋯" FontSize="20" Padding="12,0" Margin="6,0,0,0" VerticalAlignment="Stretch" VerticalContentAlignment="Center" ToolTip.Tip="More: ROMs, add-ons, artwork, table settings and folders">
             <Button.Flyout>
               <MenuFlyout Placement="BottomEdgeAlignedLeft">
                 <!-- Grouped: playing in the other modes, card actions, add-ons, artwork,
@@ -282,20 +306,6 @@
                     <Style Selector="MenuItem > MenuItem" x:DataType="vm:RuleChoice">
                       <Setter Property="Command" Value="{Binding Item.Owner.OpenPageCommand}" />
                       <Setter Property="CommandParameter" Value="{Binding Url}" />
-                    </Style>
-                  </MenuItem.Styles>
-                </MenuItem>
-                <MenuItem Header="Collections" ItemsSource="{Binding CollectionChoices}"
-                          ToolTip.Tip="Your own groups of tables: tick one to put this table in it. Each is a filter in My Tables.">
-                  <MenuItem.ItemTemplate>
-                    <DataTemplate x:DataType="vm:CollectionChoice"><TextBlock Text="{Binding Header}" /></DataTemplate>
-                  </MenuItem.ItemTemplate>
-                  <MenuItem.Styles>
-                    <Style Selector="MenuItem > MenuItem" x:DataType="vm:CollectionChoice">
-                      <Setter Property="ToggleType" Value="{Binding ToggleType}" />
-                      <Setter Property="IsChecked" Value="{Binding IsIn, Mode=OneWay}" />
-                      <Setter Property="Command" Value="{Binding Item.Owner.Library.ChooseCollectionCommand}" />
-                      <Setter Property="CommandParameter" Value="{Binding}" />
                     </Style>
                   </MenuItem.Styles>
                 </MenuItem>
@@ -383,6 +393,7 @@
               </MenuFlyout>
             </Button.Flyout>
           </Button>
+        </Grid>
       </Grid>
     </Grid>
   </Border>
