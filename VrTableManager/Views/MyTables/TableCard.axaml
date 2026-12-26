@@ -40,16 +40,54 @@
 
   <Border Classes="tile" HorizontalAlignment="Stretch" Margin="0,0,8,16" Cursor="Arrow">
     <Grid RowDefinitions="Auto,*">
-        <StackPanel Spacing="4" VerticalAlignment="Top" Margin="14,10,14,6">
+      <TextBlock Grid.Row="0" Classes="title" Text="{Binding Title}" TextWrapping="Wrap"
+                 Margin="14,10,14,6" ToolTip.Tip="{Binding Title}" Foreground="White" />
+
+      <DockPanel Grid.Row="1">
+      <Border Classes="tileArt" DockPanel.Dock="Left" Width="190" Height="{Binding Owner.Library.CardArtHeight}"
+            IsVisible="{Binding Owner.Library.ShowCardArt}">
+      <Grid>
+        <Border Background="{StaticResource Stripes}" />
+        <TextBlock Classes="mono" Text="NO ARTWORK" HorizontalAlignment="Center" VerticalAlignment="Center"
+                   IsVisible="{Binding !HasImage}" />
+        <Image v:ImageLoader.Url="{Binding ImgUrl}" Stretch="UniformToFill" />
+        <Border Background="{StaticResource CardFade}" />
+        <Border Classes="chip" Margin="10" HorizontalAlignment="Left" VerticalAlignment="Top"
+                IsVisible="{Binding Owner.Library.BadgesOnArt}">
+          <TextBlock Text="{Binding EngineBadge}" />
+        </Border>
+        <StackPanel Orientation="Horizontal" Spacing="5" Margin="10" HorizontalAlignment="Right" VerticalAlignment="Top"
+                    IsVisible="{Binding Owner.Library.BadgesOnArt}">
+          <Border Classes="chip hot" IsVisible="{Binding IsIncomplete}"><TextBlock Text="INCOMPLETE" /></Border>
+          <Border Classes="chip hot" IsVisible="{Binding HasUpdate}"><TextBlock Text="UPDATE" /></Border>
+          <Border Classes="chip hot" IsVisible="{Binding NeedsRom}"><TextBlock Text="NEEDS ROM" /></Border>
+          <Border Classes="chip quiet" IsVisible="{Binding IsUpdateTrackingOff}"
+                  ToolTip.Tip="Update tracking is off; this table is omitted from catalog update checks">
+            <TextBlock Text="NOT TRACKED" VerticalAlignment="Center" />
+          </Border>
+          <Border Classes="chip quiet" IsVisible="{Binding IsUnlinked}"
+                  ToolTip.Tip="This table isn't linked to a catalog version, so it can't be checked for updates">
+            <TextBlock Text="UNLINKED" VerticalAlignment="Center" />
+          </Border>
+          <Border Classes="chip" IsVisible="{Binding Pup.IsInstalled}" ToolTip.Tip="{Binding Pup.Status}"><TextBlock Text="PUP" /></Border>
+          <Border Classes="chip" IsVisible="{Binding Colour.IsInstalled}" ToolTip.Tip="{Binding Colour.Status}"><TextBlock Text="COLOUR" /></Border>
+          <Border Classes="chip" IsVisible="{Binding Sound.IsInstalled}" ToolTip.Tip="{Binding Sound.Status}"><TextBlock Text="ALTSOUND" /></Border>
+          <Border Classes="chip" IsVisible="{Binding Backglass.IsInstalled}" ToolTip.Tip="{Binding Backglass.Status}"><TextBlock Text="B2S" /></Border>
+          <Border Classes="chip" Classes.green="{Binding PinemhiShown}" IsVisible="{Binding PinemhiOn}" ToolTip.Tip="{Binding PinemhiTip}"><TextBlock Text="{Binding PinemhiBadge}" /></Border>
+        </StackPanel>
+      </Grid>
+      </Border>
+      <DockPanel Margin="14,0,14,14">
+        <StackPanel Spacing="4" VerticalAlignment="Top" Margin="0,0,0,4">
           <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap" VerticalAlignment="Center"
-                       ToolTip.Tip="{Binding Title}" />
+            <TextBlock Text="" />
             <Button Grid.Column="1" Classes="icon" Padding="6,2" BorderThickness="0" FontSize="20"
                     Content="{Binding IsFavourite, Converter={x:Static v:Converters.Star}}"
                     Foreground="{Binding IsFavourite, Converter={x:Static v:Converters.StarBrush}}"
                     ToolTip.Tip="Favourite"
                     Command="{Binding Owner.Library.ToggleFavouriteCommand}" CommandParameter="{Binding}" />
           </Grid>
+
           <!-- Medium, small and text-only cards: the badges that sit on the picture on large ones. -->
           <WrapPanel IsVisible="{Binding Owner.Library.BadgesInText}">
             <Border Classes="chip" Margin="0,0,5,4"><TextBlock Text="{Binding EngineBadge}" /></Border>
@@ -110,41 +148,6 @@
           <TextBlock FontSize="12" Foreground="{StaticResource Insert}" TextWrapping="Wrap" IsVisible="{Binding IsIncomplete}"
                      Text="This install was cut off before it finished, so files may be missing. Reinstall it." />
         </StackPanel>
-      <DockPanel Grid.Row="1">
-      <Border Classes="tileArt" DockPanel.Dock="Left" Width="190" Height="{Binding Owner.Library.CardArtHeight}"
-            IsVisible="{Binding Owner.Library.ShowCardArt}">
-      <Grid>
-        <Border Background="{StaticResource Stripes}" />
-        <TextBlock Classes="mono" Text="NO ARTWORK" HorizontalAlignment="Center" VerticalAlignment="Center"
-                   IsVisible="{Binding !HasImage}" />
-        <Image v:ImageLoader.Url="{Binding ImgUrl}" Stretch="UniformToFill" />
-        <Border Background="{StaticResource CardFade}" />
-        <Border Classes="chip" Margin="10" HorizontalAlignment="Left" VerticalAlignment="Top"
-                IsVisible="{Binding Owner.Library.BadgesOnArt}">
-          <TextBlock Text="{Binding EngineBadge}" />
-        </Border>
-        <StackPanel Orientation="Horizontal" Spacing="5" Margin="10" HorizontalAlignment="Right" VerticalAlignment="Top"
-                    IsVisible="{Binding Owner.Library.BadgesOnArt}">
-          <Border Classes="chip hot" IsVisible="{Binding IsIncomplete}"><TextBlock Text="INCOMPLETE" /></Border>
-          <Border Classes="chip hot" IsVisible="{Binding HasUpdate}"><TextBlock Text="UPDATE" /></Border>
-          <Border Classes="chip hot" IsVisible="{Binding NeedsRom}"><TextBlock Text="NEEDS ROM" /></Border>
-          <Border Classes="chip quiet" IsVisible="{Binding IsUpdateTrackingOff}"
-                  ToolTip.Tip="Update tracking is off; this table is omitted from catalog update checks">
-            <TextBlock Text="NOT TRACKED" VerticalAlignment="Center" />
-          </Border>
-          <Border Classes="chip quiet" IsVisible="{Binding IsUnlinked}"
-                  ToolTip.Tip="This table isn't linked to a catalog version, so it can't be checked for updates">
-            <TextBlock Text="UNLINKED" VerticalAlignment="Center" />
-          </Border>
-          <Border Classes="chip" IsVisible="{Binding Pup.IsInstalled}" ToolTip.Tip="{Binding Pup.Status}"><TextBlock Text="PUP" /></Border>
-          <Border Classes="chip" IsVisible="{Binding Colour.IsInstalled}" ToolTip.Tip="{Binding Colour.Status}"><TextBlock Text="COLOUR" /></Border>
-          <Border Classes="chip" IsVisible="{Binding Sound.IsInstalled}" ToolTip.Tip="{Binding Sound.Status}"><TextBlock Text="ALTSOUND" /></Border>
-          <Border Classes="chip" IsVisible="{Binding Backglass.IsInstalled}" ToolTip.Tip="{Binding Backglass.Status}"><TextBlock Text="B2S" /></Border>
-          <Border Classes="chip" Classes.green="{Binding PinemhiShown}" IsVisible="{Binding PinemhiOn}" ToolTip.Tip="{Binding PinemhiTip}"><TextBlock Text="{Binding PinemhiBadge}" /></Border>
-        </StackPanel>
-      </Grid>
-      </Border>
-      <DockPanel Margin="14,0,14,14">
         <!-- Play and the other buttons sit at the bottom, lined up across a row of cards. -->
         <StackPanel DockPanel.Dock="Bottom">
           <Panel IsEnabled="{Binding IsChecked}">
