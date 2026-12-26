@@ -53,7 +53,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
 
     public ObservableCollection<InstalledItem> Installed { get; } = [];
 
-    public string[] InstalledFilters { get; } = ["All", "Favourites", "Recently played"];
+    public ObservableCollection<string> InstalledFilters { get; } = new() { "All", "Favourites", "Recently played" };
 
     [ObservableProperty]
     public partial string InstalledFilter { get; set; } = "All";
@@ -73,7 +73,8 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
 
     partial void OnInstalledFilterChanged(string value)
     {
-        // Ignore category names saved by older versions; only the three supported views remain.
+        // Settings are restored before collections.json is read; validate after the collection list is loaded.
+        if (_refillingChoices) return;
         if (!InstalledFilters.Contains(value, StringComparer.OrdinalIgnoreCase))
         {
             InstalledFilter = "All";
@@ -760,6 +761,9 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
                 .OrderBy(i => LetterRails.SortKey(i.Title), StringComparer.OrdinalIgnoreCase),
             "Recently played" => pool.Where(i => i.LastPlayed != null)
                 .OrderByDescending(i => i.LastPlayed),
+            _ when _collections.Find(InstalledFilter) is { } collection => pool
+                .Where(i => collection.Contains(i.Table.TablePath))
+                .OrderBy(i => LetterRails.SortKey(i.Title), StringComparer.OrdinalIgnoreCase),
             _ => InstalledSort switch
             {
                 "Recently installed" => pool.OrderByDescending(i => i.Table.Manifest.InstalledAt),
@@ -796,6 +800,8 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
                 ? "No favourites yet. Tap the ☆ on a table (or press the right grip on it in the VR lobby)."
             : InstalledFilter == "Recently played"
                 ? "Nothing played yet. Your plays from here and from the VR lobby show up in this list."
+            : _collections.Find(InstalledFilter) is { } emptyCollection
+                ? $"No tables in “{emptyCollection.Name}” yet. Use ADD on a table to put it in this collection."
             : "No installed tables to show.";
     }
 
