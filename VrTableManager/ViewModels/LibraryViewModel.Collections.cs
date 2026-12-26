@@ -40,9 +40,14 @@ public sealed partial class LibraryViewModel
         InstalledFilters.Add("Favourites");
         InstalledFilters.Add("Recently played");
         foreach (var collection in _collections.Collections)
+        {
             InstalledFilters.Add(collection.Name);
+        }
+
         if (!InstalledFilters.Contains(selected, StringComparer.OrdinalIgnoreCase))
+        {
             InstalledFilter = "All";
+        }
     }
 
     void ShowCollections()
@@ -71,10 +76,14 @@ public sealed partial class LibraryViewModel
             ShowCollections();
             return false;
         }
+
         RefreshCollectionFilters();
         ShowCollections();
         if (IsLoaded || ShowingSaved)
+        {
             FilterInstalled();
+        }
+
         return true;
     }
 
@@ -87,26 +96,34 @@ public sealed partial class LibraryViewModel
             ChangeCollections(c => c.Set(choice.Name!, path, !choice.IsIn));
             return;
         }
+
         if (_collections.Collections.Count >= TableCollections.MaxCollections)
         {
             App.Status.Text = $"You can create up to {TableCollections.MaxCollections} collections. Delete one before creating another.";
             return;
         }
+
         if (await AskCollectionNameAsync(
             "New collection", "",
             $"Name the new collection. {choice.Item.Title} goes in it, and the VR lobby shows it as a filter (B / Tab)."
         ) is not { } name)
+        {
             return;
+        }
 
         string? made = null;
         var saved = ChangeCollections(c =>
         {
             made = c.Create(name, ReservedNames);
             if (made != null)
+            {
                 c.Set(made, path, true);
+            }
         });
         if (saved && made == null)
+        {
             App.Status.Text = $"The name “{name}” is already taken; nothing was added.";
+        }
     }
 
     [RelayCommand]
@@ -119,7 +136,10 @@ public sealed partial class LibraryViewModel
                 _ => _collections.Collections.Select(c => (c.Name, c.Name)).ToList(), "SELECT"
             );
             if (selected == null)
+            {
                 return;
+            }
+
             var action = await Ui.ChoiceAsync(
                 selected, "What would you like to do with this collection?",
                 ["Rename…", "Delete", "Done"]
@@ -129,7 +149,9 @@ public sealed partial class LibraryViewModel
                 if (await AskCollectionNameAsync(
                     "Rename Collection", selected, "Enter a new name for this collection.", selected
                 ) is { } newName)
+                {
                     ChangeCollections(c => c.Rename(selected, newName, ReservedNames));
+                }
             }
             else if (action == 1)
             {
@@ -138,11 +160,16 @@ public sealed partial class LibraryViewModel
                     $"Delete “{selected}”? Its table memberships and navigation button will be removed. The tables themselves will not be deleted.",
                     "DELETE"
                 ))
+                {
                     ChangeCollections(c => c.Delete(selected));
+                }
             }
             else
+            {
                 return;
+            }
         }
+
         App.Status.Text = "You don't have any collections yet.";
     }
 
@@ -155,21 +182,33 @@ public sealed partial class LibraryViewModel
         {
             var typed = await Ui.AskTextAsync(title, prompt, initial, "SAVE");
             if (typed == null)
+            {
                 return null;
+            }
+
             var name = TableCollections.CleanName(typed);
             if (name == null)
+            {
                 prompt = message + "\n\nThe name can't be blank.";
+            }
             else if (
                 ReservedNames.Contains(name, StringComparer.OrdinalIgnoreCase)
                 || SmartCollections.FindBuiltIn(name) != null
             )
+            {
                 prompt = message + $"\n\n“{name}” is already reserved. Pick another name.";
+            }
             else if (_collections.IsTaken(
                 name, null, exceptCollection == null ? null : _collections.Find(exceptCollection)
             ))
+            {
                 prompt = message + $"\n\nThere's already a collection called “{name}”.";
+            }
             else
+            {
                 return name;
+            }
+
             initial = typed;
         }
     }
