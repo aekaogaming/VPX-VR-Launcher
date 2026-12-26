@@ -39,7 +39,7 @@
   </UserControl.Resources>
 
   <Border Classes="tile" HorizontalAlignment="Stretch" Margin="0,0,8,16" Cursor="Arrow">
-    <Grid RowDefinitions="Auto,*">
+    <Grid RowDefinitions="Auto,*,Auto">
       <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="14,10,14,6">
         <Button Classes="icon" Padding="6,2" BorderThickness="0" FontSize="20" VerticalAlignment="Center"
                 Content="{Binding IsFavourite, Converter={x:Static v:Converters.Star}}"
@@ -50,8 +50,8 @@
                    VerticalAlignment="Center" ToolTip.Tip="{Binding Title}" Foreground="White" />
       </Grid>
 
-      <DockPanel Grid.Row="1">
-      <Border Classes="tileArt" DockPanel.Dock="Left" Width="190" Height="{Binding Owner.Library.CardArtHeight}"
+      <Grid Grid.Row="1" ColumnDefinitions="190,*">
+      <Border Grid.Column="0" Classes="tileArt" Width="190" Height="{Binding Owner.Library.CardArtHeight}"
             VerticalAlignment="Top"
             IsVisible="{Binding Owner.Library.ShowCardArt}">
       <Grid>
@@ -73,10 +73,6 @@
                   ToolTip.Tip="Update tracking is off; this table is omitted from catalog update checks">
             <TextBlock Text="NOT TRACKED" VerticalAlignment="Center" />
           </Border>
-          <Border Classes="chip quiet" IsVisible="{Binding IsUnlinked}"
-                  ToolTip.Tip="This table isn't linked to a catalog version, so it can't be checked for updates">
-            <TextBlock Text="UNLINKED" VerticalAlignment="Center" />
-          </Border>
           <Border Classes="chip" IsVisible="{Binding Pup.IsInstalled}" ToolTip.Tip="{Binding Pup.Status}"><TextBlock Text="PUP" /></Border>
           <Border Classes="chip" IsVisible="{Binding Colour.IsInstalled}" ToolTip.Tip="{Binding Colour.Status}"><TextBlock Text="COLOUR" /></Border>
           <Border Classes="chip" IsVisible="{Binding Sound.IsInstalled}" ToolTip.Tip="{Binding Sound.Status}"><TextBlock Text="ALTSOUND" /></Border>
@@ -85,7 +81,7 @@
         </StackPanel>
       </Grid>
       </Border>
-      <Grid Grid.Row="1" RowDefinitions="*,Auto" Margin="14,0,14,14">
+      <Grid Grid.Column="1" RowDefinitions="*" Margin="14,0,14,0">
         <StackPanel Grid.Row="0" Spacing="4" VerticalAlignment="Top" Margin="0,0,0,4">
           <!-- Medium, small and text-only cards: the badges that sit on the picture on large ones. -->
           <WrapPanel IsVisible="{Binding Owner.Library.BadgesInText}">
@@ -96,10 +92,6 @@
             <Border Classes="chip quiet" Margin="0,0,5,4" IsVisible="{Binding IsUpdateTrackingOff}"
                     ToolTip.Tip="Update tracking is off; this table is omitted from catalog update checks">
               <TextBlock Text="NOT TRACKED" VerticalAlignment="Center" />
-            </Border>
-            <Border Classes="chip quiet" Margin="0,0,5,4" IsVisible="{Binding IsUnlinked}"
-                    ToolTip.Tip="This table isn't linked to a catalog version, so it can't be checked for updates">
-              <TextBlock Text="UNLINKED" VerticalAlignment="Center" />
             </Border>
             <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Pup.IsInstalled}" ToolTip.Tip="{Binding Pup.Status}"><TextBlock Text="PUP" /></Border>
             <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Colour.IsInstalled}" ToolTip.Tip="{Binding Colour.Status}"><TextBlock Text="COLOUR" /></Border>
@@ -218,12 +210,16 @@
                     Command="{Binding Owner.Library.RemoveCommand}" CommandParameter="{Binding}" />
             </Panel>
           </WrapPanel>
-          <!-- The bottom row of every card: Play and MORE, lined up across a row of cards. -->
-          <Grid ColumnDefinitions="*,Auto" Margin="0,4,0,0">
-            <Button Grid.Column="0" Classes="primary" Content="{Binding Owner.Library.PlayLabel}" IsVisible="{Binding CanPlay}"
-                    HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
-                    Command="{Binding Owner.Play.PlayCommand}" CommandParameter="{Binding}" />
-          <Button x:Name="MoreButton" Grid.Column="1" IsEnabled="{Binding IsChecked}" Classes="small" Content="⋯" FontSize="20" Padding="12,0" Margin="8,0,0,0" VerticalAlignment="Stretch" VerticalContentAlignment="Center" ToolTip.Tip="More: ROMs, add-ons, collections, artwork, table settings and folders">
+
+        </StackPanel>
+
+      </Grid>
+      <!-- Play is directly beneath the artwork; MORE fills the remaining card width. -->
+      <Grid Grid.Row="2" ColumnDefinitions="190,*" Margin="0,8,14,14">
+        <Button Grid.Column="0" Classes="primary" Content="{Binding Owner.Library.PlayLabel}" IsVisible="{Binding CanPlay}"
+                HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
+                Command="{Binding Owner.Play.PlayCommand}" CommandParameter="{Binding}" />
+        <Button x:Name="MoreButton" Grid.Column="1" HorizontalAlignment="Stretch" IsEnabled="{Binding IsChecked}" Classes="small" Content="⋯" FontSize="20" Padding="12,0" Margin="8,0,0,0" VerticalAlignment="Stretch" VerticalContentAlignment="Center" ToolTip.Tip="More: ROMs, add-ons, collections, artwork, table settings and folders">
             <Button.Flyout>
               <MenuFlyout Placement="BottomEdgeAlignedLeft">
                 <!-- Grouped: playing in the other modes, card actions, add-ons, artwork,
@@ -384,11 +380,7 @@
               </MenuFlyout>
             </Button.Flyout>
           </Button>
-          </Grid>
-        </StackPanel>
-
       </Grid>
-    </DockPanel>
     </Grid>
   </Border>
 </UserControl>
