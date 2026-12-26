@@ -40,8 +40,15 @@
 
   <Border Classes="tile" HorizontalAlignment="Stretch" Margin="0,0,8,16" Cursor="Arrow">
     <Grid RowDefinitions="Auto,*">
-      <TextBlock Grid.Row="0" Classes="title" Text="{Binding Title}" TextWrapping="Wrap"
-                 Margin="14,10,14,6" ToolTip.Tip="{Binding Title}" Foreground="White" />
+      <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="14,10,14,6">
+        <Button Classes="icon" Padding="6,2" BorderThickness="0" FontSize="20" VerticalAlignment="Center"
+                Content="{Binding IsFavourite, Converter={x:Static v:Converters.Star}}"
+                Foreground="{Binding IsFavourite, Converter={x:Static v:Converters.StarBrush}}"
+                ToolTip.Tip="Favourite"
+                Command="{Binding Owner.Library.ToggleFavouriteCommand}" CommandParameter="{Binding}" />
+        <TextBlock Grid.Column="1" Classes="title" Text="{Binding Title}" TextWrapping="Wrap"
+                   VerticalAlignment="Center" ToolTip.Tip="{Binding Title}" Foreground="White" />
+      </Grid>
 
       <DockPanel Grid.Row="1">
       <Border Classes="tileArt" DockPanel.Dock="Left" Width="190" Height="{Binding Owner.Library.CardArtHeight}"
@@ -79,15 +86,6 @@
       </Border>
       <DockPanel Margin="14,0,14,14">
         <StackPanel Spacing="4" VerticalAlignment="Top" Margin="0,0,0,4">
-          <Grid ColumnDefinitions="*,Auto">
-            <TextBlock Text="" />
-            <Button Grid.Column="1" Classes="icon" Padding="6,2" BorderThickness="0" FontSize="20"
-                    Content="{Binding IsFavourite, Converter={x:Static v:Converters.Star}}"
-                    Foreground="{Binding IsFavourite, Converter={x:Static v:Converters.StarBrush}}"
-                    ToolTip.Tip="Favourite"
-                    Command="{Binding Owner.Library.ToggleFavouriteCommand}" CommandParameter="{Binding}" />
-          </Grid>
-
           <!-- Medium, small and text-only cards: the badges that sit on the picture on large ones. -->
           <WrapPanel IsVisible="{Binding Owner.Library.BadgesInText}">
             <Border Classes="chip" Margin="0,0,5,4"><TextBlock Text="{Binding EngineBadge}" /></Border>
