@@ -78,14 +78,24 @@ public sealed partial class JobItem : ObservableObject
                 IsDone = true;
             }
 
-            if (!error)
+            try
             {
-                Succeeded?.Invoke(this);
+                if (!error)
+                {
+                    Succeeded?.Invoke(this);
+                }
+            }
+            finally
+            {
+                Finished?.Invoke(this);
             }
         });
 
     /// <summary>Raised on the UI thread when the job finishes without an error.</summary>
     public event Action<JobItem>? Succeeded;
+
+    /// <summary>Raised on the UI thread after success cleanup or failure handling has run.</summary>
+    public event Action<JobItem>? Finished;
 
     readonly List<string> _sourceFiles = [];
 

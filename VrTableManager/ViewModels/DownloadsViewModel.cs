@@ -37,6 +37,12 @@ public sealed partial class DownloadsViewModel : ChildViewModel, IAsyncDisposabl
             foreach (JobItem j in e.NewItems ?? Array.Empty<JobItem>())
             {
                 j.Succeeded += OnJobSucceeded;
+                j.Finished += OnJobFinished;
+            }
+            foreach (JobItem j in e.OldItems ?? Array.Empty<JobItem>())
+            {
+                j.Succeeded -= OnJobSucceeded;
+                j.Finished -= OnJobFinished;
             }
         };
         // Partial files from downloads cut off when the app last closed. (Their queue entries are
@@ -220,36 +226,8 @@ public sealed partial class DownloadsViewModel : ChildViewModel, IAsyncDisposabl
         }
     }
 
-    /// <summary>Takes a finished or failed job off the downloads list.</summary>
-    [RelayCommand]
-    void DismissJob(JobItem job)
-    {
-        if (job.IsDone || job.IsError)
-        {
-            Jobs.Remove(job);
-        }
-    }
-
-    internal static void CleanJobDownloads(JobItem job)
-    {
-        try
-        {
-            Directory.Delete(
-                Path.Combine(AppSettings.DataDir, "downloads", job.Id),
-                recursive: true
-            );
-        }
-        catch { }
-    }
-
-    [RelayCommand]
-    void ClearFinishedJobs()
-    {
-        foreach (var j in Jobs.Where(j => j.IsDone || j.IsError).ToList())
-        {
-            Jobs.Remove(j);
-        }
-    }
+    /// <summary>Finished jobs are no longer retained: the list tracks work still in progress only.</summary>
+    void OnJobFinished(JobItem job) => Jobs.Remove(job);
 
     [RelayCommand]
     async Task OpenSiteAsync(string url)
