@@ -21,6 +21,7 @@ public sealed partial class LibraryViewModel
     static readonly string[] ReservedNames = [.. LobbyNav.Filters, AnyCollection];
 
     TableCollections _collections = new();
+    readonly SemaphoreSlim _collectionWrite = new(1, 1);
 
     SmartTable SmartTableOf(InstalledItem item) =>
         SmartTable.From(item.Table, CatalogGameOf(item), _stats, SearchEntryOf(item));
@@ -50,9 +51,10 @@ public sealed partial class LibraryViewModel
         }
     }
 
-    void ShowCollections()
+    void ShowCollections(InstalledItem? only = null)
     {
-        foreach (var item in _allInstalled)
+        IEnumerable<InstalledItem> items = only == null ? _allInstalled : [only];
+        foreach (var item in items)
         {
             item.CollectionChoices =
             [
@@ -64,27 +66,43 @@ public sealed partial class LibraryViewModel
         }
     }
 
-    bool ChangeCollections(Action<TableCollections> change)
+    /// <summary>
+    /// Saves collection changes away from the UI thread. A normal membership toggle refreshes only that card's
+    /// choices; it deliberately does not rebuild Installed or the virtualized card rows, so scrolling stays put.
+    /// </summary>
+    async Task<bool> ChangeCollectionsAsync(Action<TableCollections> change, InstalledItem? onlyItem = null)
     {
+        await _collectionWrite.WaitAsync();
         try
         {
-            _collections = TableCollections.Mutate(change);
+            var updated = await Task.Run(() => TableCollections.Mutate(change));
+            _collections = updated;
+
+            if (onlyItem == null)
+            {
+                // Names changed: update the filter buttons and every card's menu. If the selected collection
+                // was deleted or renamed, RefreshCollectionFilters selects All and the normal filter handler runs.
+                RefreshCollectionFilters();
+                ShowCollections();
+            }
+            else
+            {
+                // Membership changed: don't touch the card list or its scroll position.
+                ShowCollections(onlyItem);
+            }
+
+            return true;
         }
         catch (Exception e) when (e is IOException or UnauthorizedAccessException)
         {
             App.Status.Text = "Couldn't save your collections: " + e.Message;
-            ShowCollections();
+            ShowCollections(onlyItem);
             return false;
         }
-
-        RefreshCollectionFilters();
-        ShowCollections();
-        if (IsLoaded || ShowingSaved)
+        finally
         {
-            FilterInstalled();
+            _collectionWrite.Release();
         }
-
-        return true;
     }
 
     [RelayCommand]
@@ -93,7 +111,12 @@ public sealed partial class LibraryViewModel
         var path = choice.Item.Table.TablePath;
         if (!choice.IsNew)
         {
-            ChangeCollections(c => c.Set(choice.Name!, path, !choice.IsIn));
+            // Read the current membership inside Mutate, rather than relying on a possibly stale menu snapshot.
+            // Mutate re-reads under its cross-process lock, so rapid changes and the VR lobby stay consistent.
+            await ChangeCollectionsAsync(
+                c => c.Set(choice.Name!, path, !c.Contains(choice.Name!, path)),
+                choice.Item
+            );
             return;
         }
 
@@ -112,7 +135,7 @@ public sealed partial class LibraryViewModel
         }
 
         string? made = null;
-        var saved = ChangeCollections(c =>
+        var saved = await ChangeCollectionsAsync(c =>
         {
             made = c.Create(name, ReservedNames);
             if (made != null)
@@ -150,7 +173,7 @@ public sealed partial class LibraryViewModel
                     "Rename Collection", selected, "Enter a new name for this collection.", selected
                 ) is { } newName)
                 {
-                    ChangeCollections(c => c.Rename(selected, newName, ReservedNames));
+                    await ChangeCollectionsAsync(c => c.Rename(selected, newName, ReservedNames));
                 }
             }
             else if (action == 1)
@@ -161,7 +184,7 @@ public sealed partial class LibraryViewModel
                     "DELETE"
                 ))
                 {
-                    ChangeCollections(c => c.Delete(selected));
+                    await ChangeCollectionsAsync(c => c.Delete(selected));
                 }
             }
             else

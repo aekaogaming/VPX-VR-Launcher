@@ -275,6 +275,7 @@
                   </MultiBinding>
                 </MenuItem.IsVisible>
                 </MenuItem>
+                <MenuItem Header="Add ROM…" IsVisible="{Binding NeedsRom}" Command="{Binding Owner.Roms.AddRomCommand}" CommandParameter="{Binding}" />
                 <MenuItem Header="ROM">
                 <MenuItem.IsVisible>
                   <MultiBinding Converter="{x:Static BoolConverters.And}">
@@ -290,7 +291,6 @@
                   <MenuItem Header="Get ROM" IsVisible="{Binding CanGetRom}" Command="{Binding Owner.Roms.GetRomCommand}" CommandParameter="{Binding}" />
                   <MenuItem Header="Get all ROM versions" IsVisible="{Binding CanGetAllRoms}" Command="{Binding Owner.Roms.GetRomCommand}" CommandParameter="{Binding}" />
                   <MenuItem Header="Search VPUniverse for the ROM" IsVisible="{Binding RomUnavailable}" Command="{Binding Owner.Roms.SearchRomCommand}" CommandParameter="{Binding}" />
-                  <MenuItem Header="Add a ROM zip you have…" IsVisible="{Binding NeedsRom}" Command="{Binding Owner.Roms.AddRomCommand}" CommandParameter="{Binding}" />
                 </MenuItem>
                 <MenuItem Header="Rules" ItemsSource="{Binding Rules}">
                 <MenuItem.IsVisible>
