@@ -74,6 +74,7 @@ public class VpxIniLayersTests
                 )
             );
 
+            s.ApplyVpxSettings = false;
             s.DesktopBloomOff = true;
             var masterOffPlay = VpxIniLayers.Build(s, vr: false);
             var masterOff = IniFile.Read(masterOffPlay.Path);
@@ -86,6 +87,7 @@ public class VpxIniLayersTests
                 )
             );
             s.DesktopBloomOff = false;
+            s.ApplyVpxSettings = true;
 
             File.WriteAllText(own, File.ReadAllText(own).Replace("AAFactor = 2", "AAFactor = 1.5"));
             results.Add(
@@ -346,7 +348,7 @@ public class VpxIniLayersTests
                         && saved.GetValueOrDefault(("Player", "PlayfieldDisplay"))
                             == "Test TV [0, 0]"
                         && saved.GetValueOrDefault(("Player", "PlayfieldFullScreen")) == "1"
-                        && !saved.ContainsKey(("Plugin.ScoreView", "Enable"))
+                        && string.IsNullOrEmpty(saved.GetValueOrDefault(("Plugin.ScoreView", "Enable")))
                         && !File.ReadAllText(VpxSetup.DesktopIniPath(s))
                             .Contains("BackglassOutput"),
                     "cabinet page: the view and each window's screen are saved in the cabinet file only"

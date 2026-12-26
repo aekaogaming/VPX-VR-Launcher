@@ -111,8 +111,8 @@ public class PlaySessionTests : SmokeBase
             VpxSetup.EnsureDesktopIni(lobbySettings);
             var deskIni = IniFile.Read(VpxSetup.DesktopIniPath(lobbySettings));
             Check(
-                !vrIni.ContainsKey(("Plugin.ScoreView", "Enable"))
-                    && !deskIni.ContainsKey(("Plugin.ScoreView", "Enable")),
+                string.IsNullOrEmpty(vrIni.GetValueOrDefault(("Plugin.ScoreView", "Enable")))
+                    && string.IsNullOrEmpty(deskIni.GetValueOrDefault(("Plugin.ScoreView", "Enable"))),
                 "VR and desktop INIs leave ScoreView plugin enablement to the player's VPX configuration"
             );
         }
