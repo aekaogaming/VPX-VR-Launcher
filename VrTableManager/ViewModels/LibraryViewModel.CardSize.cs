@@ -42,9 +42,7 @@ public sealed partial class LibraryViewModel
         CardSize = s.CardSize;
         // No refilter here: the tables haven't been read yet, and the list is filtered when they are.
         _refillingChoices = true;
-        InstalledFilter = InstalledFilters.Contains(s.LibraryFilter)
-            ? s.LibraryFilter
-            : InstalledFilters[0];
+        InstalledFilter = string.IsNullOrWhiteSpace(s.LibraryFilter) ? "All" : s.LibraryFilter;
         _refillingChoices = false;
     }
 
