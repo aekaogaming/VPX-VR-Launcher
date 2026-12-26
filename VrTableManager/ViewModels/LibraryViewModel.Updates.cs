@@ -86,10 +86,6 @@ public sealed partial class LibraryViewModel
                 $"{string.Join(", ", updates.Values.Select(u => u.Table.Manifest.GameName).Order())} have newer versions.",
             _ => $"{updates.Count} tables have newer versions.",
         };
-        if (InstalledFilter is UpdatesFilter or NotTrackedFilter or LinkedFilter or UnlinkedFilter)
-        {
-            FilterInstalled(); // one was updated or linked, or a new version came out
-        }
         App.Addons.ApplyAddons();
         ApplyRules();
         App.Updates.UpdateCount =
@@ -255,15 +251,15 @@ public sealed partial class LibraryViewModel
                             + (
                                 fixable > 0
                                     ? "\n\nFIX THEM NOW goes through them one at a time, the likeliest game first, "
-                                        + "and you can stop whenever you like. LATER leaves them under My Tables → "
-                                        + "Not linked, to fix with ⋯ → Fix table match…, or come back here."
+                                        + "and you can stop whenever you like. LATER leaves them in My Tables, "
+                                        + "where you can find them by name and use ⋯ → Fix table match…, or run AUTO-LINK again."
                                     : ""
                             )
                 );
             var choice = await Ui.ChoiceAsync(
                 "Auto-link tables",
                 message,
-                fixable > 0 ? ["FIX THEM NOW", "SHOW THEM", "LATER"] : ["OK"]
+                fixable > 0 ? ["FIX THEM NOW", "LATER"] : ["OK"]
             );
             if (fixable > 0 && choice == 0)
             {
@@ -272,10 +268,6 @@ public sealed partial class LibraryViewModel
                     .. left.Where(i => i.CanRename)
                         .OrderBy(i => i.Title, StringComparer.OrdinalIgnoreCase),
                 ];
-            }
-            else if (fixable > 0 && choice == 1)
-            {
-                ShowUnlinkedTables();
             }
         }
         finally
@@ -288,19 +280,6 @@ public sealed partial class LibraryViewModel
         {
             await FixUnlinkedNowAsync(toFix);
         }
-    }
-
-    /// <summary>My Tables, filtered to the tables with no catalog version (AUTO-LINK's SHOW THEM).</summary>
-    [RelayCommand]
-    void ShowUnlinkedTables()
-    {
-        _refillingChoices = true;
-        InstalledSearch = "";
-        InstalledEngine = InstalledEngines[0];
-        _refillingChoices = false;
-        ClearInstalledFilters();
-        InstalledFilter = UnlinkedFilter;
-        App.MainTab = 0;
     }
 
     // ---- Rules: The Pinball Primer's page for the machine and the catalog's instruction cards (My Tables → RULES) ----

@@ -53,41 +53,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
 
     public ObservableCollection<InstalledItem> Installed { get; } = [];
 
-    public string[] InstalledFilters { get; } =
-    [
-        "All",
-        "Favourites",
-        UpdatesFilter,
-        "Most played",
-        "Recently played",
-        NotTrackedFilter,
-        LinkedFilter,
-        UnlinkedFilter,
-    ];
-
-    /// <summary>The filter that shows only tables with a newer version (the updates banner's SHOW THEM).</summary>
-    const string UpdatesFilter = "Updates";
-
-    /// <summary>Tables linked to a catalog version, whether or not they're tracked for updates.</summary>
-    const string LinkedFilter = "Linked";
-
-    /// <summary>Tables update checks can't compare (no catalog version): AUTO-LINK's SHOW THEM, to fix by hand.</summary>
-    const string UnlinkedFilter = "Not linked";
-
-    /// <summary>Catalog-linked tables whose update tracking is turned off.</summary>
-    const string NotTrackedFilter = "Not tracked";
-
-    [RelayCommand]
-    void ShowTableUpdates()
-    {
-        // All of them, as the banner counts them: no search, engine or other filter narrowing the list.
-        _refillingChoices = true;
-        InstalledSearch = "";
-        InstalledEngine = InstalledEngines[0];
-        _refillingChoices = false;
-        ClearInstalledFilters();
-        InstalledFilter = UpdatesFilter;
-    }
+    public string[] InstalledFilters { get; } = ["All", "Favourites", "Recently played"];
 
     [ObservableProperty]
     public partial string InstalledFilter { get; set; } = "All";
@@ -107,8 +73,13 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
 
     partial void OnInstalledFilterChanged(string value)
     {
-        // Kept in settings, like the Collection filter, so My Tables opens on it next time.
-        if (value != null && Settings.LibraryFilter != value)
+        // Ignore category names saved by older versions; only the three supported views remain.
+        if (!InstalledFilters.Contains(value, StringComparer.OrdinalIgnoreCase))
+        {
+            InstalledFilter = "All";
+            return;
+        }
+        if (Settings.LibraryFilter != value)
         {
             Settings.LibraryFilter = value;
             Settings.Save();
@@ -700,18 +671,13 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             return;
         }
 
-        ShowInstalled(); // add-ons, rules and the type / theme filters now know the game
+        ShowInstalled(); // refresh cards after catalog linking
     }
 
-    public string[] InstalledEngines { get; } =
-    ["All engines", "VPX", "Future Pinball", "Pinball FX", "Pinball M"];
     public string[] InstalledSorts { get; } = ["A–Z", "Recently installed", "Largest first"];
 
     [ObservableProperty]
     public partial string InstalledSearch { get; set; } = "";
-
-    [ObservableProperty]
-    public partial string InstalledEngine { get; set; } = "All engines";
 
     [ObservableProperty]
     public partial string InstalledSort { get; set; } = "A–Z";
@@ -721,19 +687,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
     [RelayCommand]
     void ClearInstalledSearch() => InstalledSearch = "";
 
-    partial void OnInstalledEngineChanged(string value) => InstalledFilterChanged(value);
-
     partial void OnInstalledSortChanged(string value) => FilterInstalled();
-
-    bool MatchesInstalledEngine(InstalledItem i) =>
-        InstalledEngine switch
-        {
-            "VPX" => i.Table.Manifest.Engine == TableManifest.Vpx,
-            "Future Pinball" => i.Table.Manifest.Engine == TableManifest.FuturePinball,
-            "Pinball FX" => i.Table.Manifest.Engine == TableManifest.PinballFx,
-            "Pinball M" => i.Table.Manifest.Engine == TableManifest.PinballM,
-            _ => true,
-        };
 
     /// <summary>Fills the My Tables grid from the scan, and refreshes what each table has waiting (updates, add-ons, rules).</summary>
     internal void ShowInstalled()
@@ -784,59 +738,32 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
         }
     }
 
-    /// <summary>
-    /// Fills the My Tables grid using the chosen search, filters and order. Typing in the search box runs this on
-    /// every keystroke, so it leaves the update check alone, and the cards alone when the list hasn't changed.
-    /// </summary>
+    /// <summary>Fills My Tables using the selected view, search and sort order.</summary>
     void FilterInstalled()
     {
-        // Before the first scan there's nothing to filter, and counting an empty library would drop the saved
-        // Collection choice.
         if (!IsLoaded && !ShowingSaved)
         {
             return;
         }
 
-        UpdateInstalledChoices();
-        CountCollections();
-        HasInstalledFilters =
-            InstalledMakerFilter != TableFilters.AnyMaker
-            || InstalledEraFilter != TableFilters.AnyEra
-            || InstalledTypeFilter != TableFilters.AnyType
-            || InstalledThemeFilter != TableFilters.AnyTheme
-            || IsCollectionChosen;
         var search = TableSearch.Parse(InstalledSearch);
         var scores = new Dictionary<InstalledItem, double>();
         var pool = _allInstalled
-            .Where(MatchesInstalledEngine)
-            .Where(MatchesInstalledFilters)
-            .Where(MatchesInstalledCollection)
             .Where(i => search == null || (scores[i] = search.Score(SearchEntryOf(i))) > 0)
             .ToList();
-        IEnumerable<InstalledItem> q = InstalledFilter switch
+
+        IEnumerable<InstalledItem> ordered = InstalledFilter switch
         {
             "Favourites" when search != null => pool.Where(i => i.IsFavourite)
                 .OrderByDescending(i => scores[i]),
             "Favourites" => pool.Where(i => i.IsFavourite)
                 .OrderBy(i => LetterRails.SortKey(i.Title), StringComparer.OrdinalIgnoreCase),
-            UpdatesFilter => pool.Where(i => i.HasUpdate)
-                .OrderBy(i => LetterRails.SortKey(i.Title), StringComparer.OrdinalIgnoreCase),
-            NotTrackedFilter => pool.Where(i => i.IsUpdateTrackingOff)
-                .OrderBy(i => LetterRails.SortKey(i.Title), StringComparer.OrdinalIgnoreCase),
-            LinkedFilter => pool.Where(i => i.Table.Manifest.TableFileId != "")
-                .OrderBy(i => LetterRails.SortKey(i.Title), StringComparer.OrdinalIgnoreCase),
-            UnlinkedFilter => pool.Where(IsUnlinked)
-                .OrderBy(i => LetterRails.SortKey(i.Title), StringComparer.OrdinalIgnoreCase),
-            "Most played" => pool.Where(i => i.Plays > 0)
-                .OrderByDescending(i => i.Plays)
-                .ThenByDescending(i => i.LastPlayed),
             "Recently played" => pool.Where(i => i.LastPlayed != null)
                 .OrderByDescending(i => i.LastPlayed),
             _ => InstalledSort switch
             {
                 "Recently installed" => pool.OrderByDescending(i => i.Table.Manifest.InstalledAt),
                 "Largest first" => pool.OrderByDescending(i => i.SizeBytes),
-                // Searching: best matches first.
                 _ when search != null => pool.OrderByDescending(i => scores[i])
                     .ThenBy(i => i.Title, StringComparer.OrdinalIgnoreCase),
                 _ => pool.OrderBy(
@@ -845,20 +772,15 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
                 ),
             },
         };
-        var shown = q.ToList();
+
+        var shown = ordered.ToList();
         SyncInstalled(shown);
         UpdateInstalledLetters(
             search == null
-                && InstalledFilter switch
-                {
-                    "Favourites"
-                    or UpdatesFilter
-                    or NotTrackedFilter
-                    or LinkedFilter
-                    or UnlinkedFilter => true,
-                    "Most played" or "Recently played" => false,
-                    _ => InstalledSort == InstalledSorts[0],
-                }
+                && (
+                    InstalledFilter == "Favourites"
+                    || (InstalledFilter == "All" && InstalledSort == InstalledSorts[0])
+                )
         );
 
         InstalledTotal = _allInstalled.Count;
@@ -869,32 +791,12 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             : $"{_allInstalled.Count} tables";
         InstalledEmptyText =
             Installed.Count > 0 || _allInstalled.Count == 0 ? ""
-            : !_allInstalled.Any(MatchesInstalledCollection)
-                ? InstalledCollectionChoice switch
-                {
-                    { IsSmart: true } c =>
-                        $"Nothing in “{c.Name}” right now. It fills itself as your tables and plays change.",
-                    { } c =>
-                        $"Nothing in “{c.Name}” yet. Add tables from a card's ⋯ menu → Collections.",
-                    _ => "",
-                }
-            : search != null || HasInstalledFilters || InstalledEngine != InstalledEngines[0]
-                ? "No installed tables match the search and filters."
-            : InstalledFilter switch
-            {
-                "Favourites" =>
-                    "No favourites yet. Tap the ☆ on a table (or press the right grip on it in the VR lobby).",
-                UpdatesFilter when App.Catalog.AllGames.Count == 0 =>
-                    "Updates are checked once the catalog has loaded.",
-                UpdatesFilter => "No tracked table has a newer version.",
-                NotTrackedFilter => "Every catalog-linked table has update tracking turned on.",
-                LinkedFilter => "No table is linked to a catalog version yet.",
-                UnlinkedFilter =>
-                    "Every table is linked to its catalog version, so all of them are checked for updates.",
-                _ =>
-                    "Nothing played yet. Your plays from here and from the VR lobby show up in this list.",
-            };
-        OnPropertyChanged(nameof(CanSaveSmart)); // follows the search and every filter
+            : search != null ? "No installed tables match your search."
+            : InstalledFilter == "Favourites"
+                ? "No favourites yet. Tap the ☆ on a table (or press the right grip on it in the VR lobby)."
+            : InstalledFilter == "Recently played"
+                ? "Nothing played yet. Your plays from here and from the VR lobby show up in this list."
+            : "No installed tables to show.";
     }
 
     [RelayCommand]
@@ -911,11 +813,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             return;
         }
         item.ApplyStats(_stats);
-        CountCollections(); // Forgotten favourites, and saved ones that keep to favourites
-        if (InstalledFilter != "Most played" && InstalledFilter != "Recently played")
-        {
-            FilterInstalled();
-        }
+        FilterInstalled();
     }
 
     [RelayCommand]
