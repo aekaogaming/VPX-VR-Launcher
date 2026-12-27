@@ -80,13 +80,6 @@
     <DockPanel Margin="40,28">
       <DockPanel DockPanel.Dock="Top">
         <StackPanel x:Name="Options" DockPanel.Dock="Right" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="14" VerticalAlignment="Top">
-          <ListBox Classes="segmented" ItemsSource="{Binding App.Play.ModeChoices}" SelectedItem="{Binding App.Play.SelectedMode}">
-            <ListBox.ItemTemplate>
-              <DataTemplate x:DataType="vm:PlayModeChoice">
-                <TextBlock Text="{Binding Label}" />
-              </DataTemplate>
-            </ListBox.ItemTemplate>
-          </ListBox>
           <CheckBox Content="Start in couch mode" IsChecked="{Binding StartHere}" Focusable="False"
                     ToolTip.Tip="The app opens straight into this screen" />
           <Button Content="✕  EXIT" Command="{Binding CloseCommand}" Focusable="False" />
@@ -106,7 +99,7 @@
       </DockPanel>
 
       <TextBlock DockPanel.Dock="Bottom" Classes="muted" HorizontalAlignment="Center" Margin="0,18,0,0" TextWrapping="Wrap"
-                 Text="Flippers or ← → : table      Magna-save or ↑ ↓ : list      Start, A or Enter: play      Bumpers or Page Up/Down: letter      X or F: favourite      Y: play mode      B or Esc: back" />
+                 Text="Flippers or ← → : table      Magna-save or ↑ ↓ : list      Start, A or Enter: play      Bumpers or Page Up/Down: letter      X or F: favourite      B or Esc: back" />
 
       <StackPanel DockPanel.Dock="Bottom" Spacing="6">
         <TextBlock FontFamily="{StaticResource Display}" FontWeight="Black" FontSize="40"

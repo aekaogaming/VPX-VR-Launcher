@@ -37,19 +37,22 @@ public sealed partial class LibraryViewModel
         // Keep the selected value across the ItemsSource reset. Clearing the ListBox items can clear
         // its two-way SelectedItem binding, so restore and notify it after the choices are rebuilt.
         var selected = InstalledFilter;
-        InstalledFilters.Clear();
-        InstalledFilters.Add("All");
-        InstalledFilters.Add("Favourites");
-        InstalledFilters.Add("Recently played");
-        foreach (var collection in _collections.Collections)
-        {
-            InstalledFilters.Add(collection.Name);
-        }
-
-        var restored = InstalledFilters.Contains(selected, StringComparer.OrdinalIgnoreCase) ? selected : "All";
+        var restored = "All";
         _refillingChoices = true;
         try
         {
+            // Clearing ItemsSource can push a transient null SelectedItem through the TwoWay binding.
+            // Keep the guard active for the entire reset so that null cannot overwrite the saved filter.
+            InstalledFilters.Clear();
+            InstalledFilters.Add("All");
+            InstalledFilters.Add("Favourites");
+            InstalledFilters.Add("Recently played");
+            foreach (var collection in _collections.Collections)
+            {
+                InstalledFilters.Add(collection.Name);
+            }
+
+            restored = InstalledFilters.Contains(selected, StringComparer.OrdinalIgnoreCase) ? selected : "All";
             InstalledFilter = restored;
             OnPropertyChanged(nameof(InstalledFilter));
         }
