@@ -1,4 +1,5 @@
 using Avalonia.Controls;
+using Avalonia.Threading;
 using VrTableManager.ViewModels;
 using VrTableManager.Views.Shared;
 
@@ -22,6 +23,28 @@ public partial class MyTablesView : UserControl
             {
                 _rows = new CardRows(vm.Installed, vm.Installed);
                 InstalledGrid.ItemsSource = _rows.Rows;
+
+                // ListBox selection can be cleared while the filter choices are rebuilt.
+                // Reapply the view-model value after Avalonia has processed the ItemsSource reset.
+                void SyncInstalledFilter()
+                {
+                    Dispatcher.UIThread.Post(() =>
+                    {
+                        if (InstalledFilterList.Items.Contains(vm.InstalledFilter))
+                        {
+                            InstalledFilterList.SelectedItem = vm.InstalledFilter;
+                        }
+                    }, DispatcherPriority.Background);
+                }
+
+                vm.PropertyChanged += (_, e) =>
+                {
+                    if (e.PropertyName == nameof(LibraryViewModel.InstalledFilter))
+                    {
+                        SyncInstalledFilter();
+                    }
+                };
+                SyncInstalledFilter();
                 FitRows(vm);
                 InstalledScroll.SizeChanged += (_, _) => FitRows(vm);
                 vm.PropertyChanged += (_, e) =>
