@@ -71,6 +71,21 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
     [ObservableProperty]
     public partial bool IsInstalledNarrowed { get; set; }
 
+    internal override void LoadSettings(AppSettings s)
+    {
+        // Restore the last My Tables filter before collections are loaded. The collection list validates
+        // the saved name after it is read; suppress the normal change handler until then.
+        _refillingChoices = true;
+        try
+        {
+            InstalledFilter = string.IsNullOrWhiteSpace(s.LibraryFilter) ? "All" : s.LibraryFilter;
+        }
+        finally
+        {
+            _refillingChoices = false;
+        }
+    }
+
     partial void OnInstalledFilterChanged(string value)
     {
         // Settings are restored before collections.json is read; validate after the collection list is loaded.

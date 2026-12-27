@@ -13,7 +13,6 @@
     <StackPanel DockPanel.Dock="Top" Margin="28,14,28,6" Spacing="10">
       <!-- Row 1: browsing controls on the left; file actions on the right. -->
       <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="10">
-        <TextBlock Classes="h2" Text="My Tables" VerticalAlignment="Center" />
         <Button Grid.Column="1" Content="⛶  COUCH MODE" Command="{Binding App.Couch.OpenCommand}" VerticalAlignment="Center"
                 ToolTip.Tip="Full screen, to pick and play tables with a controller, a cabinet's buttons or the keyboard (F11)" />
         <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
