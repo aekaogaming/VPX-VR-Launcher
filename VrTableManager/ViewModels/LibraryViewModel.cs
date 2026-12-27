@@ -727,43 +727,33 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             .Where(i => search == null || (scores[i] = search.Score(SearchEntryOf(i))) > 0)
             .ToList();
 
-        IEnumerable<InstalledItem> ordered = InstalledFilter switch
+        IEnumerable<InstalledItem> filtered = InstalledFilter switch
         {
-            "Favourites" when search != null => pool.Where(i => i.IsFavourite)
-                .OrderByDescending(i => scores[i]),
-            "Favourites" => pool.Where(i => i.IsFavourite)
-                .OrderBy(i => LetterRails.SortKey(i.Title), StringComparer.OrdinalIgnoreCase),
-            "Recently played" => pool.Where(i => i.LastPlayed != null)
-                .OrderByDescending(i => i.LastPlayed),
+            "Favourites" => pool.Where(i => i.IsFavourite),
+            "Recently played" => pool.Where(i => i.LastPlayed != null),
             _ when _collections.Find(InstalledFilter) is { } collection => pool
-                .Where(i => collection.Contains(i.Table.TablePath))
-                .OrderBy(i => LetterRails.SortKey(i.Title), StringComparer.OrdinalIgnoreCase),
-            _ => InstalledSort switch
-            {
-                "Z–A" => pool.OrderByDescending(
-                    i => LetterRails.SortKey(i.Title),
-                    StringComparer.OrdinalIgnoreCase
-                ),
-                "Recently installed" => pool.OrderByDescending(i => i.Table.Manifest.InstalledAt),
-                _ when search != null => pool.OrderByDescending(i => scores[i])
-                    .ThenBy(i => i.Title, StringComparer.OrdinalIgnoreCase),
-                _ => pool.OrderBy(
-                    i => LetterRails.SortKey(i.Title),
-                    StringComparer.OrdinalIgnoreCase
-                ),
-            },
+                .Where(i => collection.Contains(i.Table.TablePath)),
+            _ => pool,
+        };
+
+        // The sort dropdown applies to the current view, not just All. This keeps Favourites
+        // and custom collections from silently reverting to alphabetical order.
+        IEnumerable<InstalledItem> ordered = InstalledSort switch
+        {
+            "Z–A" => filtered.OrderByDescending(
+                i => LetterRails.SortKey(i.Title),
+                StringComparer.OrdinalIgnoreCase
+            ),
+            "Recently installed" => filtered.OrderByDescending(i => i.Table.Manifest.InstalledAt),
+            _ => filtered.OrderBy(
+                i => LetterRails.SortKey(i.Title),
+                StringComparer.OrdinalIgnoreCase
+            ),
         };
 
         var shown = ordered.ToList();
         SyncInstalled(shown);
-        UpdateInstalledLetters(
-            search == null
-                && (
-                    InstalledFilter == "Favourites"
-                    || _collections.Find(InstalledFilter) != null
-                    || (InstalledFilter == "All" && InstalledSort is "A–Z" or "Z–A")
-                )
-        );
+        UpdateInstalledLetters(search == null && InstalledSort is "A–Z" or "Z–A");
 
         InstalledTotal = _allInstalled.Count;
         IsInstalledNarrowed = shown.Count != _allInstalled.Count;
