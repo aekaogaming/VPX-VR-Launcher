@@ -37,8 +37,9 @@
               <TextBlock Classes="eyebrow" Foreground="{StaticResource Muted}" Text="SORT" VerticalAlignment="Center" />
               <ComboBox ItemsSource="{Binding CatalogSorts}" SelectedItem="{Binding CatalogSort}" Margin="0" />
             </StackPanel>
-            <Button Classes="icon" Content="⟳" FontSize="22" ToolTip.Tip="Refresh catalog"
-                    Margin="0,0,12,8" Command="{Binding RefreshCatalogCommand}" VerticalAlignment="Center" />
+            <Button Classes="icon" Content="⟳" FontSize="22" Width="34" Height="34" Padding="0"
+                    ToolTip.Tip="Refresh catalog" Margin="0,0,12,8"
+                    Command="{Binding RefreshCatalogCommand}" VerticalAlignment="Center" />
           </WrapPanel>
           <Border Grid.Column="1" Classes="dmd" Height="40" Margin="16,0,4,8" ClipToBounds="True" VerticalAlignment="Center">
             <Grid>
