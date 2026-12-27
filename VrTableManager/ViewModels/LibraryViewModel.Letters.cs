@@ -15,8 +15,10 @@ public sealed partial class LibraryViewModel
     void UpdateInstalledLetters(bool alphabetical)
     {
         var isCollection = _collections.Find(InstalledFilter) != null;
+        // A custom collection is an intentional, alphabetically sorted view: show its rail even
+        // when it contains fewer than the usual 20-table threshold (including a single table).
         ShowInstalledLetters = alphabetical
-            && (Installed.Count >= LetterRails.From || (isCollection && Installed.Count > 1));
+            && (isCollection ? Installed.Count > 0 : Installed.Count >= LetterRails.From);
         LetterRails.Fill(InstalledLetters, Installed.Select(i => i.Title));
     }
 
