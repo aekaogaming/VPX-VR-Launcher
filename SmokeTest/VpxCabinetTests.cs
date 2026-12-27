@@ -1,8 +1,6 @@
 using System.IO.Compression;
-using VrLobby.Tests;
-using VrTableManager.Lobby;
-using VrTableManager.Models;
 using VrTableManager.Services;
+using VrTableManager.Models;
 
 namespace SmokeTest;
 
@@ -169,7 +167,7 @@ public class VpxCabinetTests : SmokeBase
             System.Numerics.Vector3 V(int i) =>
                 new(body.Positions[i * 3], body.Positions[i * 3 + 1], body.Positions[i * 3 + 2]);
             var s = VpxCabinet.VpuToMetres;
-            // VPX: (1,0,0)·2 + (10,0,0) → rotate 90° → (0,12) vs (0,10): +2 along VPX y = towards the player = lobby +z.
+            // VPX: (1,0,0)·2 + (10,0,0) → rotate 90° → (0,12) vs (0,10): +2 along VPX y = towards the player = VR +z.
             var e1 = V(1) - V(0);
             var e2 = V(2) - V(0);
             Check(
@@ -183,7 +181,7 @@ public class VpxCabinetTests : SmokeBase
             Check(body.Indices.SequenceEqual([0, 1, 2]), "triangle order kept as VPX has it");
             Check(
                 Math.Abs(body.Normals[1] - 1) < 1e-5,
-                "normals follow the axes (VPX up → lobby up)"
+                "normals follow the axes (VPX up → VR up)"
             );
             Check(
                 body.Material is { Name: "Chrome", IsMetal: true } m
@@ -222,7 +220,7 @@ public class VpxCabinetTests : SmokeBase
         Check(
             VpxCabinet.Load(Path.Combine(root, "desktop only.vpx")) == null
                 && VpxCabinet.Load(fakeVpx) == null,
-            "no VR cabinet (or a damaged file): null, so the lobby keeps its generic cabinet"
+            "no VR cabinet (or a damaged file): null, so VPX cabinet geometry isn't available"
         );
         Check(
             VpxCabinet.LooksLikeCabinetPart("TAFCabLeft")
@@ -335,134 +333,6 @@ public class VpxCabinetTests : SmokeBase
             "parts the script hides in VR are left out (not the Else branch's, or an option's): "
                 + string.Join(", ", vrHidden)
         );
-        var wallToys =
-            VpxCabinet.Toys(vrHideVpx, int.MaxValue)?.Parts.Select(p => p.Name).ToList() ?? [];
-        Check(
-            wallToys.Contains("Post") && !wallToys.Contains("Primitive111"),
-            "3D toys: a tapered side wall of two triangles isn't a toy: "
-                + string.Join(", ", wallToys)
-        );
     }
 
-    [Fact]
-    public void HiddenRailsAndBakedToys()
-    {
-        var root = Smoke.NewRoot();
-
-        float[] tri = [0, 0, 0, 0, 0, 1, 0, 0, 1, 0, 0, 0, 0, 1, 1, 0, 0, 1, 0, 0, 0, 1, 0, 1];
-        // A VR cabinet whose rails are hidden until an option shows them, and a baked mesh with a side wall in it.
-        var railVpx = Path.Combine(root, "hidden rails table.vpx");
-        using (var cfb = OpenMcdf.RootStorage.Create(railVpx))
-        {
-            var gs = cfb.CreateStorage("GameStg");
-            void Put(string name, byte[] bytes)
-            {
-                using var s = gs.CreateStream(name);
-                s.Write(bytes, 0, bytes.Length);
-            }
-            Put(
-                "GameData",
-                [
-                    .. Rec("LEFT", F32(0)),
-                    .. Rec("TOPX", F32(0)),
-                    .. Rec("RGHT", F32(952)),
-                    .. Rec("BOTM", F32(2162)),
-                ]
-            );
-            Put(
-                "GameItem0",
-                Prim(
-                    "PinCab_Cabinet",
-                    tri,
-                    [0, 1, 2],
-                    compress: false,
-                    pos: [100, 200, 0],
-                    size: [50, 50, 50]
-                )
-            );
-            byte[] rails = Prim(
-                "PinCab_Rails",
-                tri,
-                [0, 1, 2],
-                compress: false,
-                pos: [100, 200, -200],
-                size: [50, 50, 50]
-            );
-            // Hidden in the file, and outside the VR collection.
-            Put(
-                "GameItem1",
-                [.. rails[..^Rec("ENDB", []).Length], .. Rec("TVIS", I32(0)), .. Rec("ENDB", [])]
-            );
-            Put(
-                "Collection0",
-                [.. Rec("NAME", WStr("VRCab")), .. Rec("ITEM", WStr("PinCab_Cabinet"))]
-            );
-            // Two quads in one mesh: one flat on the left edge the length of the table, one in the middle.
-            float[] baked =
-            [
-                .. new float[] { 0, 100, 0, 1, 0, 0, 0, 0 },
-                .. new float[] { 0, 100, 300, 1, 0, 0, 0, 0 },
-                .. new float[] { 0, 2000, 300, 1, 0, 0, 0, 0 },
-                .. new float[] { 400, 100, 0, 1, 0, 0, 0, 0 },
-                .. new float[] { 400, 100, 300, 1, 0, 0, 0, 0 },
-                .. new float[] { 400, 2000, 300, 1, 0, 0, 0, 0 },
-                // 6-8: the tall back end of the left wall, too short to be told by its length.
-                .. new float[] { 0, 10, 250, 1, 0, 0, 0, 0 },
-                .. new float[] { 0, 10, 400, 1, 0, 0, 0, 0 },
-                .. new float[] { 0, 60, 400, 1, 0, 0, 0, 0 },
-                // 9-10: with vertex 6, a lower face joined to it.
-                .. new float[] { 0, 60, 100, 1, 0, 0, 0, 0 },
-                .. new float[] { 0, 100, 100, 1, 0, 0, 0, 0 },
-                // 11-13: a short, low face at the edge, on its own.
-                .. new float[] { 0, 200, 0, 1, 0, 0, 0, 0 },
-                .. new float[] { 0, 200, 100, 1, 0, 0, 0, 0 },
-                .. new float[] { 0, 250, 100, 1, 0, 0, 0, 0 },
-                // 14-16: a tall one half way down the table (a figure at the edge).
-                .. new float[] { 0, 1000, 100, 1, 0, 0, 0, 0 },
-                .. new float[] { 0, 1000, 400, 1, 0, 0, 0, 0 },
-                .. new float[] { 0, 1040, 400, 1, 0, 0, 0, 0 },
-            ];
-            Put(
-                "GameItem2",
-                Prim(
-                    "Parts_BM_Dark_Room",
-                    baked,
-                    [0, 1, 2, 3, 4, 5, 6, 7, 8, 6, 9, 10, 11, 12, 13, 14, 15, 16],
-                    compress: false,
-                    pos: [0, 0, 0],
-                    size: [1, 1, 1],
-                    image: "bake"
-                )
-            );
-        }
-        Check(
-            VpxCabinet.Load(railVpx)?.Parts.Any(p => p.Name == "PinCab_Rails") == true,
-            "a VR cabinet with no rails shown takes its hidden ones (an option shows them)"
-        );
-        var bakedToy = VpxCabinet
-            .Toys(railVpx, int.MaxValue)
-            ?.Parts.FirstOrDefault(p => p.Name == "Parts_BM_Dark_Room");
-        Check(
-            bakedToy?.Indices.SequenceEqual([3, 4, 5, 11, 12, 13, 14, 15, 16]) == true,
-            "3D toys: a side wall baked into a mesh, its tall back end and what's joined to that are cut out, the rest kept: "
-                + string.Join(",", bakedToy?.Indices ?? [])
-        );
-
-        var lit = new VpxToyModel
-        {
-            Parts =
-            [
-                new() { Name = "A_BM_Dark_Room", Image = "bake" },
-                new() { Name = "A_LM_GI", Image = "broken" },
-                new() { Name = "B_BM_Dark_Room", Image = "bake" },
-                new() { Name = "B_LM_GI", Image = "fine" },
-            ],
-        };
-        VpxCabinet.DropLightmaps(lit, image => image == "broken");
-        Check(
-            lit.Parts.Select(p => (p.Name, p.SelfLit))
-                .SequenceEqual([("A_BM_Dark_Room", 0.3f), ("B_BM_Dark_Room", 0f), ("B_LM_GI", 0f)]),
-            "3D toys: a lightmap whose picture didn't read is left out, and its bake brightened"
-        );
-    }
 }

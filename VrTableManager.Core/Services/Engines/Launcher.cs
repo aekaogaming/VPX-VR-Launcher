@@ -26,7 +26,7 @@ public static class Launcher
             UseShellExecute = false,
         };
         // First, so everything after reads the table as it will be played.
-        var pinemhi = PinemhiLaunch.Prepare(s, tablePath, table, vr, PlaySession.Log);
+        var pinemhi = PinemhiLaunch.Prepare(s, tablePath, table, vr, PlayLog.Log);
         if (!s.ApplyVpxSettings)
         {
             foreach (var a in VpxArgs(null, tablePath))
@@ -68,7 +68,7 @@ public static class Launcher
             notKept.AddRange(fit.NotKept);
             if (fit.Extra.Count > 0)
             {
-                PlaySession.Log(
+                PlayLog.Log(
                     $"{Path.GetFileName(tablePath)}: VR fit "
                         + string.Join(", ", fit.Extra.Select(e => $"{e.Key} = {e.Value}"))
                 );
@@ -108,7 +108,7 @@ public static class Launcher
             pinemhi?.Code
         );
         var proc = StartVpxProcess(psi, launch, false, pinemhi);
-        VpxIniLayers.SaveBackOnExit(proc, play, PlaySession.Log);
+        VpxIniLayers.SaveBackOnExit(proc, play, PlayLog.Log);
         return proc;
     }
 
@@ -172,7 +172,7 @@ public static class Launcher
         psi.ArgumentList.Add("-Ini");
         psi.ArgumentList.Add(play.Path);
         var proc = Process.Start(psi) ?? throw new InvalidOperationException("VPX didn't start.");
-        VpxIniLayers.SaveBackOnExit(proc, play, PlaySession.Log);
+        VpxIniLayers.SaveBackOnExit(proc, play, PlayLog.Log);
         return proc;
     }
 
@@ -184,7 +184,7 @@ public static class Launcher
     )
     {
         // Before VPX: its monitor reads the table's score as it was before the game.
-        var scores = pinemhi == null ? null : PinemhiSession.Begin(pinemhi, PlaySession.Log);
+        var scores = pinemhi == null ? null : PinemhiSession.Begin(pinemhi, PlayLog.Log);
         Process proc;
         try
         {
@@ -197,7 +197,7 @@ public static class Launcher
             throw;
         }
         scores?.Watch(proc);
-        VrRoomSwitch.RestoreOnExit(proc, roomSwitchLaunch, fixPupRoot, PlaySession.Log);
+        VrRoomSwitch.RestoreOnExit(proc, roomSwitchLaunch, fixPupRoot, PlayLog.Log);
         return proc;
     }
 
@@ -205,7 +205,7 @@ public static class Launcher
     {
         if (VrRoomSwitch.Restore(launch, fixPupRoot) is { } changed)
         {
-            PlaySession.Log($"{Path.GetFileName(launch.Vpx)}: {changed}");
+            PlayLog.Log($"{Path.GetFileName(launch.Vpx)}: {changed}");
         }
     }
 
@@ -230,7 +230,7 @@ public static class Launcher
         {
             if (roomSwitchLaunch.Changed is { } changed)
             {
-                PlaySession.Log($"{Path.GetFileName(tablePath)}: {changed}");
+                PlayLog.Log($"{Path.GetFileName(tablePath)}: {changed}");
             }
             // A VR room picked from VPX's table options (Stranger Things), left at Off: no VR cabinet at all.
             if (
@@ -242,17 +242,17 @@ public static class Launcher
                 try
                 {
                     if (
-                        RomAudio.Script(tablePath) is { } script
+                        VpxScript.Read(tablePath) is { } script
                         && VrRoomOption.ForVr(tablePath, script) is { } room
                     )
                     {
-                        PlaySession.Log($"{Path.GetFileName(tablePath)}: {room}");
+                        PlayLog.Log($"{Path.GetFileName(tablePath)}: {room}");
                     }
                 }
                 catch (Exception e)
                 {
                     // Only a convenience: a table whose script can't be read plays as it is.
-                    PlaySession.Log(
+                    PlayLog.Log(
                         $"{Path.GetFileName(tablePath)}: VR room option skipped: {e.Message}"
                     );
                 }

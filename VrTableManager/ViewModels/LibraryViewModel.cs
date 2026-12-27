@@ -8,7 +8,7 @@ using VrTableManager.Services;
 
 namespace VrTableManager.ViewModels;
 
-// My Tables: the installed tables, their cards and what the cards do that is not playing, ROMs, add-ons or lobby media.
+// My Tables: the installed tables, their cards, artwork, collections, ROMs and add-ons.
 public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel(app)
 {
     readonly List<InstalledTable> _refreshQueued = [];
@@ -184,13 +184,9 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
                     {
                         Table = i.Table,
                         Addons = i.Addons.ToDictionary(s => s.Kind, s => s.State),
-                        Artwork = new(i.UserCard, i.UserPlayfield, i.UserBackglass, i.UserWheel),
+                        Artwork = new(i.UserCard, i.UserBackglass),
                         Scale = i.TableScale,
                         VrHeight = i.TableVrHeight,
-                        AttractAudio = i.HasAttractAudio,
-                        LobbyVideoFile = i.HasLobbyVideo,
-                        LoadingVideoFile = i.HasLoadingVideo,
-                        WheelArtFile = i.HasWheelArt,
                         DmdFix = i.HasDmdFix,
                     },
                     i.ImgUrl,
@@ -295,9 +291,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
         var addonTime = Lap();
         var artwork = new CardArtwork(
             UserArtwork.Key(t, UserArtwork.Kind.Card),
-            UserArtwork.Key(t, UserArtwork.Kind.Playfield),
-            UserArtwork.Key(t, UserArtwork.Kind.Backglass),
-            UserArtwork.Key(t, UserArtwork.Kind.Wheel)
+            UserArtwork.Key(t, UserArtwork.Kind.Backglass)
         );
         var artworkTime = Lap();
         double? scale = null,
@@ -318,10 +312,6 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             artwork,
             scale,
             height,
-            t.IsVpx && MediaPackAudio.Existing(t.Folder) != null,
-            t.HasOwnFolder && LobbyVideo.Existing(t.Folder) != null,
-            t.IsVpx && LoadingVideo.Own(t) != null,
-            t.HasOwnFolder && WheelArt.Saved(t.Folder) != null,
             t.IsVpx && VrDmdFix.HasBackup(t.TablePath)
         );
         times?.Add(
@@ -330,7 +320,6 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             addonTime,
             artworkTime,
             settingsTime,
-            Lap(),
             clock.ElapsedMilliseconds
         );
         return files;
@@ -344,7 +333,6 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             _addons,
             _artwork,
             _settings,
-            _media,
             _slowest;
         string _slowestName = "";
 
@@ -354,7 +342,6 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             long addons,
             long artwork,
             long settings,
-            long media,
             long total
         )
         {
@@ -362,7 +349,6 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             _addons += addons;
             _artwork += artwork;
             _settings += settings;
-            _media += media;
             if (total > _slowest)
             {
                 (_slowest, _slowestName) = (total, name);
@@ -371,7 +357,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
 
         public override string ToString() =>
             $"finding them {Finding} ms, ROMs {_roms} ms, add-ons {_addons} ms, artwork {_artwork} ms, "
-            + $"table settings {_settings} ms, lobby media {_media} ms; slowest {_slowest} ms: {_slowestName}";
+            + $"table settings {_settings} ms; slowest {_slowest} ms: {_slowestName}";
     }
 
     /// <summary>
@@ -473,7 +459,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
     }
 
     /// <summary>
-    /// After the VR lobby or for couch mode: plays and favourites may have changed, the table folders haven't. A
+    /// After a table launch or from Couch Mode: plays and favourites may have changed, the table folders haven't. A
     /// table played meanwhile is read again (its high scores, and VPX may have saved settings next to it).
     /// </summary>
     internal void RefreshStats()
@@ -511,7 +497,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
     void ShowLibrary(List<CardFiles> found, bool countAllSizes = false)
     {
         _scanGeneration++;
-        // Re-read stats every time: the VR lobby and its launcher write them too.
+        // Re-read stats every time: table launches may have written them too.
         _stats = PlayStats.Load();
         // Tables found again keep their item (and so their card): a rescan runs after every table you play, install
         // or fix, and building 300 cards afresh each time is what made a big library slow.
@@ -580,11 +566,6 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
     {
         item.RefreshPinemhi(Settings);
         ApplySaved(item, files);
-        if (item.Table.IsVpx)
-        {
-            item.AttractAudioSources = App.Media.AttractAudioSourcesFor(item.Table);
-            item.WheelArtSources = App.Media.WheelArtSourcesFor(item.Table);
-        }
     }
 
     /// <summary>The part of a card that's only what was read: nothing here looks at the table folder.</summary>
@@ -593,23 +574,16 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
         item.Files = files;
         item.ApplyStats(_stats);
         item.IsBusy = App.Status.IsBusy(item.Table.TablePath); // keep a running fetch's button greyed after a rescan
-        (item.UserCard, item.UserPlayfield, item.UserBackglass, item.UserWheel) = (
+        (item.UserCard, item.UserBackglass) = (
             files.Artwork.Card,
-            files.Artwork.Playfield,
-            files.Artwork.Backglass,
-            files.Artwork.Wheel
+            files.Artwork.Backglass
         );
         item.Compact = IsCompactCards;
         App.Addons.RefreshAddonState(item, files.Addons);
         if (item.Table.IsVpx)
         {
-            item.LobbyGenericCabinet = Settings.IsGenericCabinetTable(item.Table.TablePath);
             item.TableScale = files.Scale;
             item.TableVrHeight = files.VrHeight;
-            item.HasAttractAudio = files.AttractAudio;
-            item.HasLobbyVideo = files.LobbyVideoFile;
-            item.HasLoadingVideo = files.LoadingVideoFile;
-            item.HasWheelArt = files.WheelArtFile;
             item.HasDmdFix = files.DmdFix;
             item.FixPromptsOff = !Settings.OfferTableFixes;
             item.DmdFixDeclined = Settings.DmdFixDeclined.Contains(
@@ -797,9 +771,9 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             Installed.Count > 0 || _allInstalled.Count == 0 ? ""
             : search != null ? "No installed tables match your search."
             : InstalledFilter == "Favourites"
-                ? "No favourites yet. Tap the ☆ on a table (or press the right grip on it in the VR lobby)."
+                ? "No favourites yet. Tap the ☆ on a table."
             : InstalledFilter == "Recently played"
-                ? "Nothing played yet. Your plays from here and from the VR lobby show up in this list."
+                ? "Nothing played yet. Your plays are counted here."
             : _collections.Find(InstalledFilter) is { } emptyCollection
                 ? $"No tables in “{emptyCollection.Name}” yet. Use ADD on a table to put it in this collection."
             : "No installed tables to show.";
@@ -920,7 +894,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
     }
 
     /// <summary>
-    /// ⋯ → Rename…: the name shown in My Tables and the VR lobby. It's kept in the table's vrtm.json; the catalog
+    /// ⋯ → Rename…: the name shown in My Tables. It's kept in the table's vrtm.json; the catalog
     /// link (GameId), collections, play history and pictures don't go by the name, so they all stay.
     /// </summary>
     [RelayCommand]
@@ -1253,7 +1227,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
     {
         var vpx = items.Where(i => i.Table.IsVpx).ToList();
         var scores = await Task.Run(() =>
-            vpx.Select(i => Lobby.LobbyText.HighScoreLines(HighScores.Read(i.Table))).ToList()
+            vpx.Select(i => HighScoreText.HighScoreLines(HighScores.Read(i.Table))).ToList()
         );
         for (var i = 0; i < vpx.Count; i++)
         {

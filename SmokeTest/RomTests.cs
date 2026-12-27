@@ -1,8 +1,6 @@
 using System.IO.Compression;
-using VrLobby.Tests;
-using VrTableManager.Lobby;
-using VrTableManager.Models;
 using VrTableManager.Services;
+using VrTableManager.Models;
 
 namespace SmokeTest;
 
@@ -124,7 +122,7 @@ public class RomTests : SmokeBase
 
             // VPX's own PinMAME, when installed on this PC: clone/parent facts straight from it.
             var realSettings = AppSettings.Load();
-            if (File.Exists(RomAudio.PinmameDll(realSettings)))
+            if (File.Exists(PinmameInfo.DllPath(realSettings)))
             {
                 var fam = PinmameInfo.Family(realSettings, Path.Combine(rq, "pinmame"), "afm_113b");
                 Check(

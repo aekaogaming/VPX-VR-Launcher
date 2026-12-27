@@ -332,7 +332,7 @@ public static partial class VrRoomSwitch
         var sidecar = ScriptPath(vpx);
         var notePath = NotePath(vpx);
         var note = ReadNote(notePath);
-        var builtIn = RomAudio.Script(vpx);
+        var builtIn = VpxScript.Read(vpx);
         var hash = Hash(builtIn);
 
         // A copy made from an older version of the table (it was updated since) would hide the new script. One the

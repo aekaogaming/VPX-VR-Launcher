@@ -230,13 +230,13 @@ public sealed partial class PlayViewModel
                 return;
             }
             item.HasDmdFix = true;
-            PlaySession.Log($"{Path.GetFileName(path)}: patched for VR play");
+            PlayLog.Log($"{Path.GetFileName(path)}: patched for VR play");
             App.Status.Text =
                 $"Patched {item.Title} for VR play; the original is kept and MORE can put it back.";
         }
         catch (Exception e)
         {
-            PlaySession.Log($"{Path.GetFileName(path)}: the VR patch didn't work: {e.Message}");
+            PlayLog.Log($"{Path.GetFileName(path)}: the VR patch didn't work: {e.Message}");
             App.Status.Text = "The VR patch didn't work; the table wasn't changed: " + e.Message;
             await Ui.ChoiceAsync(
                 "The VR patch didn't work",

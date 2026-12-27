@@ -300,7 +300,7 @@ public class VpxIniLayersTests
             s.DesktopBloomOff = true;
             var bloomOff = VpxIniLayers.Build(s, vr: false);
             // Cabinet play: a file of its own, started from the desktop one on a cabinet, without desktop's bloom switch.
-            s.LobbyCabinetMode = true;
+            s.LastPlayMode = PlayMode.Cabinet;
             IniFile.SetMany(VpxSetup.DesktopIniPath(s), "Player", [("SoundVolume", "37")]);
             VpxSetup.EnsureCabinetIni(s);
             IniFile.SetMany(VpxSetup.DesktopIniPath(s), "Player", [("SoundVolume", "12")]);
@@ -315,9 +315,9 @@ public class VpxIniLayersTests
                 )
             );
             File.Delete(VpxSetup.CabinetIniPath(s));
-            // The cabinet page: the view and the screens, saved in the cabinet file; the cabinet view starts on.
+            // The cabinet INI: the view and screen assignments stay in the VPX cabinet file.
             var cabinetFile = VpxSetup.CabinetIniPath(s);
-            s.LobbyCabinetMode = false; // a file that isn't a copy of the desktop one
+            s.LastPlayMode = PlayMode.Vr; // a file that isn't a copy of the desktop one
             var viewOnFirst = CabinetSetup.ReadCabinetView(s);
             CabinetSetup.SaveMeasure(s, "ScreenWidth", 120.5m);
             CabinetSetup.SaveMeasure(s, "ScreenPlayerZ", 500m);
@@ -364,7 +364,7 @@ public class VpxIniLayersTests
                 )
             );
             File.Delete(cabinetFile);
-            s.LobbyCabinetMode = true;
+            s.LastPlayMode = PlayMode.Cabinet;
             // "Let VPX choose" wins over a screen in the player's own VPinballX.ini; a copy of the desktop file keeps its view.
             var ownBeforeScreens = File.ReadAllText(own);
             IniFile.Set(own, "Backglass", "BackglassDisplay", "Player TV [0, 0]");
@@ -387,7 +387,7 @@ public class VpxIniLayersTests
             File.WriteAllText(own, ownBeforeScreens);
             File.Delete(cabinetFile);
             File.WriteAllText(VpxSetup.DesktopIniPath(s), "[Player]\nSoundVolume = 5\n");
-            s.LobbyCabinetMode = true;
+            s.LastPlayMode = PlayMode.Cabinet;
             VpxSetup.EnsureCabinetIni(s);
             var seededView = IniFile.Read(cabinetFile).GetValueOrDefault(("Player", "BGSet"));
             results.Add(
@@ -408,27 +408,6 @@ public class VpxIniLayersTests
                     "displays: each monitor is named the way VPX saves it"
                 )
             );
-            var asked = PlaySession.Parse([
-                .. PlaySession.BuildArgs("t.vpx", PlayMode.Cabinet, null, null, []),
-            ]);
-            results.Add(
-                (
-                    asked.Mode == PlayMode.Cabinet
-                        && s.CurrentPlayMode == PlayMode.Cabinet
-                        && new AppSettings().CurrentPlayMode == PlayMode.Vr
-                        && new AppSettings { LastPlayMode = PlayMode.Cabinet }.CurrentPlayMode
-                            == PlayMode.Cabinet
-                        && new AppSettings
-                        {
-                            LastPlayMode = PlayMode.Vr,
-                            LobbyCabinetMode = true,
-                        }.CurrentPlayMode == PlayMode.Vr
-                        && new AppSettings { LastPlayMode = PlayMode.Desktop }.CurrentPlayMode
-                            == PlayMode.Desktop,
-                    "the play mode is passed to --play, and the old cabinet box only picks the first mode"
-                )
-            );
-            s.LobbyCabinetMode = false;
             var bloomForced = IniFile
                 .Read(bloomOff.Path)
                 .GetValueOrDefault(("Player", "ForceBloomOff"));

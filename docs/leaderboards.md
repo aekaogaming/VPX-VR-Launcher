@@ -1,6 +1,6 @@
 # Online leaderboards (PINemHi)
 
-[PINemHi](https://www.pinemhi.com/) is a free community high-score service for Visual Pinball. With it turned on, VR Table Manager sends your new scores there when you quit a table, shows the leaderboards in the VR lobby and on My Tables, and can put a floating leaderboard beside the table in VR.
+[PINemHi](https://www.pinemhi.com/) is a free community high-score service for Visual Pinball. With it turned on, VR Table Manager sends your new scores there when you quit a table, shows the leaderboards on My Tables, and can put a floating leaderboard beside the table in VR.
 
 It's off until you turn it on. PINemHi is a separate program, not part of VR Table Manager, and you choose whether to install it.
 
@@ -26,7 +26,7 @@ For a table whose script calls `romsub`, the app copies `romsub.exe` from the PI
 
 ## What happens when you play
 
-The same happens from My Tables, the VR lobby and [`--play`](command-line.md), in VR or on the desktop:
+The same happens when you play from My Tables or Couch Mode, in VR, desktop or cabinet mode:
 
 - The app points PINemHi at the table's scores and starts its monitor before VPX.
 - When you quit, the monitor sends your score to pinemhi.com if it changed, and downloads the leaderboards.
@@ -52,7 +52,6 @@ These settings apply to PINemHi's popup. During a game played from this app the 
 
 ## Seeing the leaderboards
 
-- **VR lobby:** the scores over the picked cabinet take turns: your scores on this PC, then PINemHi's boards. Click the **left stick** (Ctrl+L on a keyboard) for the next one.
 - **My Tables:** **SCORES** on a table, or **⋯ → High scores…**. This is there for every VPX table, with or without PINemHi.
 
 PINemHi's boards are as it last downloaded them, which is when you last played the table. A table you haven't played with PINemHi on shows the scores on this PC, and the cup standings if PINemHi has downloaded those.
@@ -74,7 +73,7 @@ Some tables don't get the panel, though their scores are still sent: ones that d
 
 ## Turning it off
 
-Untick **Use PINemHi**. Nothing is sent, the lobby shows only your local scores, and a table with a panel has it removed the next time you launch it. To remove PINemHi itself, delete its folder (your account name and code are in its `pinemhi.ini`).
+Untick **Use PINemHi**. Nothing is sent, My Tables shows only your local scores, and a table with a panel has it removed the next time you launch it. To remove PINemHi itself, delete its folder (your account name and code are in its `pinemhi.ini`).
 
 ## World top 10
 

@@ -16,15 +16,19 @@ public sealed record PinmameGame(string Name, string? CloneOf, string Descriptio
 public static class PinmameInfo
 {
     const int StatusOk = 0;
+    static readonly object QueryLock = new();
+
+    public static string DllPath(AppSettings s) =>
+        Path.Combine(s.VpxDir, "plugins", "pinmame", "pinmame64.dll");
 
     /// <summary>The game, looking in <paramref name="pinmameDir"/> (a table's pinmame folder) for its ROMs.</summary>
     public static PinmameGame? Get(AppSettings s, string pinmameDir, string game) =>
-        Query(RomAudio.PinmameDll(s), pinmameDir, [game]).GetValueOrDefault(game);
+        Query(PinmameInfo.DllPath(s), pinmameDir, [game]).GetValueOrDefault(game);
 
     /// <summary>The game and its parents, nearest first (e.g. afm_113b, afm_113).</summary>
     public static List<PinmameGame> Family(AppSettings s, string pinmameDir, string game)
     {
-        var dll = RomAudio.PinmameDll(s);
+        var dll = PinmameInfo.DllPath(s);
         var chain = new List<PinmameGame>();
         for (var name = game; name != null && chain.Count < 4 && !chain.Any(g => g.Name == name); )
         {
@@ -52,13 +56,8 @@ public static class PinmameInfo
             return result;
         }
 
-        lock (RomAudio.OneAtATime)
+        lock (QueryLock)
         {
-            if (RomAudio.Stuck)
-            {
-                return result; // a recording's PinMAME never stopped: as if there were none to ask
-            }
-
             try
             {
                 var lib = NativeCopy.Load(dll);

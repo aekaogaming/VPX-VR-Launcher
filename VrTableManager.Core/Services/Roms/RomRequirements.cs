@@ -40,7 +40,7 @@ public static class RomRequirements
 
         var m = t.Manifest;
         // Only counts as checked when PinMAME could be asked; otherwise try again once VPX is installed.
-        if (File.Exists(RomAudio.PinmameDll(s)))
+        if (File.Exists(PinmameInfo.DllPath(s)))
         {
             m.RomCheck = Version;
         }
@@ -65,7 +65,7 @@ public static class RomRequirements
         }
 
         var pinmameDir = Path.Combine(t.Folder, "pinmame");
-        var dll = RomAudio.PinmameDll(s);
+        var dll = PinmameInfo.DllPath(s);
         var known = PinmameInfo.Query(dll, pinmameDir, [name, .. info.AliasTargets]);
         if (known.Count == 0)
         {

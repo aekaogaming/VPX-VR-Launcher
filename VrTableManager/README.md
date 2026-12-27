@@ -12,8 +12,7 @@ How the desktop app works under the hood. For using it, start with the [README](
 - **DMD colours and AltSound** – ROM-specific colorizations and sound packs install in the folders VPX's plugins expect. Their catalog ids and versions are recorded in `vrtm.json` for updates.
 - **Backglass and rules** – `.directb2s` files are copied beside the table. Rules and instruction cards are opened from The Pinball Primer and the catalog.
 - **Plugins** – VR and desktop launches configure VPX's PinMAME, Serum, VNI, AltSound, AlphaDMD, PinUP Player, FlexDMD and B2S plugins through the manager's settings layers.
-- **Lobby** – the 3D lobby uses the same VPX table scanner and launch path as the manager, and shares favourites and play history.
-- **Play** – VPX runs with `-Ini` and `-Play`; the manager applies the selected VR, desktop or cabinet settings, waits for VPX to close, and returns to the manager or lobby.
-- **Setup** – VPX installation, controls and VR graphics are grouped together. Shared headset, lobby, cabinet and app settings are in their respective setup sections.
+- **Play** – VPX runs with `-Ini` and `-Play`; the manager applies the selected VR, desktop or cabinet settings, waits for VPX to close, and returns to the manager.
+- **Setup** – VPX installation, controls and VR graphics are grouped together. Headset, fit, graphics and app settings are in their respective setup sections.
 
 The manager supports VPX tables only. Legacy non-VPX table manifests are ignored by the scanner; their old settings keys are not used by the current build.

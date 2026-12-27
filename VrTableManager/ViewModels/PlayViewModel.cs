@@ -92,7 +92,7 @@ public sealed partial class PlayViewModel(MainViewModel app) : ChildViewModel(ap
         new(PlayMode.Cabinet, "Cabinet", "Play on your pinball cabinet's screens (Ctrl+3)"),
     ];
 
-    /// <summary>The mode each card's Play button launches in, and the lobby button follows.</summary>
+    /// <summary>The mode each card's Play button launches in.</summary>
     [ObservableProperty]
     public partial PlayMode Mode { get; set; }
 
@@ -141,7 +141,6 @@ public sealed partial class PlayViewModel(MainViewModel app) : ChildViewModel(ap
         OnPropertyChanged(nameof(ShowPlayDesktop));
         OnPropertyChanged(nameof(ShowPlayCabinet));
         App.Library.PlayModeChanged();
-        App.Lobby?.PlayModeChanged(); // not built yet while this one loads
     }
 
     // ---- Playing ----

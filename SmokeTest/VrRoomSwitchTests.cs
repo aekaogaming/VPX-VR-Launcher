@@ -10,7 +10,7 @@ public class VrRoomSwitchTests
     static byte[] Rec(string tag, byte[] data) =>
         [.. BitConverter.GetBytes(data.Length + 4), .. Encoding.ASCII.GetBytes(tag), .. data];
 
-    // CODE's length field doesn't cover its data: a second length follows (as RomAudio.Script reads it).
+    // CODE's length field doesn't cover its data: a second length follows (as the VPX script reader reads it).
     static string Table(string root, string name, string script)
     {
         var dir = Path.Combine(root, "vr room", name);

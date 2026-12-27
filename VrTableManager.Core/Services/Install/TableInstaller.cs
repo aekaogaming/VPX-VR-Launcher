@@ -2,7 +2,7 @@ using System.Text.Json;
 using SharpCompress.Archives;
 using SharpCompress.Common;
 using SharpCompress.Readers;
-using VrTableManager.Lobby;
+using VrTableManager.Services;
 using VrTableManager.Models;
 
 namespace VrTableManager.Services;
@@ -32,7 +32,7 @@ public sealed record InstalledTable(TableManifest Manifest, string TablePath, st
 
     /// <summary>
     /// The table shares its folder with other tables (a loose .vpx straight in the tables folder), so nothing kept
-    /// per folder (lobby video, add-ons) can be this table's alone.
+    /// per folder (add-ons) can be this table's alone.
     /// </summary>
     public bool SharedFolder { get; init; }
 
@@ -46,7 +46,7 @@ public sealed record InstalledTable(TableManifest Manifest, string TablePath, st
     public string? InstallNote { get; set; }
 
     /// <summary>
-    /// A VPX table in a folder of its own: media kept per table folder (lobby video, loading video, wheel art) can be
+    /// A VPX table in a folder of its own: add-ons kept per table folder can be
     /// its own.
     /// </summary>
     public bool HasOwnFolder => IsVpx && !SharedFolder;
@@ -1345,7 +1345,6 @@ public static class TableInstaller
         if (table.IsIncomplete && SamePath(table.TablePath, table.Folder))
         {
             // Cut off before the table file arrived; the marker shows this app created the folder.
-            LobbyFiles.RemoveTableCaches(table);
             Directory.Delete(table.Folder, recursive: true);
             return;
         }
@@ -1357,7 +1356,6 @@ public static class TableInstaller
             throw new InvalidOperationException("Unexpected table layout; not removing.");
         }
 
-        LobbyFiles.RemoveTableCaches(table);
 
         if (RemovesFolder(table))
         {

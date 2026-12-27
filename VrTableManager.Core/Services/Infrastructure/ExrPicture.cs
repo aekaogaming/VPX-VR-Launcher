@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace VrTableManager.Services;
 
 /// <summary>
-/// Reads OpenEXR pictures (VPW's lightmaps and some of their bakes) with the FreeImage that comes with VPX. Godot's
+/// Reads OpenEXR pictures (VPW's lightmaps and some of their bakes) with the FreeImage that comes with VPX. the renderer's
 /// reader can't open the compression most tables use. Prototype.
 /// </summary>
 public static class ExrPicture

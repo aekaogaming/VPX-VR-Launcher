@@ -1,8 +1,7 @@
 using Avalonia.Controls;
 using CommunityToolkit.Mvvm.Input;
-using VrTableManager.Lobby;
-using VrTableManager.Models;
 using VrTableManager.Services;
+using VrTableManager.Models;
 
 namespace VrTableManager.ViewModels;
 
@@ -14,11 +13,11 @@ public sealed record CollectionChoice(InstalledItem Item, string? Name, bool IsI
     public MenuItemToggleType ToggleType => IsNew ? MenuItemToggleType.None : MenuItemToggleType.CheckBox;
 }
 
-/// <summary>Table collections are shared with the VR lobby; My Tables cards can add or remove tables from them.</summary>
+/// <summary>Table collections are managed from My Tables cards.</summary>
 public sealed partial class LibraryViewModel
 {
     const string AnyCollection = "Any collection";
-    static readonly string[] ReservedNames = [.. LobbyNav.Filters, AnyCollection];
+    static readonly string[] ReservedNames = [.. TableNavigation.Filters, AnyCollection];
 
     TableCollections _collections = new();
     readonly SemaphoreSlim _collectionWrite = new(1, 1);
@@ -112,7 +111,7 @@ public sealed partial class LibraryViewModel
         if (!choice.IsNew)
         {
             // Read the current membership inside Mutate, rather than relying on a possibly stale menu snapshot.
-            // Mutate re-reads under its cross-process lock, so rapid changes and the VR lobby stay consistent.
+            // Mutate re-reads under its cross-process lock, so rapid changes stay consistent.
             await ChangeCollectionsAsync(
                 c => c.Set(choice.Name!, path, !c.Contains(choice.Name!, path)),
                 choice.Item
@@ -128,7 +127,7 @@ public sealed partial class LibraryViewModel
 
         if (await AskCollectionNameAsync(
             "New collection", "",
-            $"Name the new collection. {choice.Item.Title} goes in it, and the VR lobby shows it as a filter (B / Tab)."
+            $"Name the new collection. {choice.Item.Title} goes in it, and it appears as a filter in My Tables."
         ) is not { } name)
         {
             return;

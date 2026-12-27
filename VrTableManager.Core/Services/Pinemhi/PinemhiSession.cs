@@ -308,12 +308,12 @@ public sealed class PinemhiSession
                 var restart = Pinemhi.RestartNeeded();
                 StopMonitors(dir);
                 Pinemhi.RestoreSettings();
-                PlaySession.Log(
+                PlayLog.Log(
                     "PINemHi: put its settings back after a session that didn't finish"
                 );
                 if (restart)
                 {
-                    StartAgain(dir, PlaySession.Log);
+                    StartAgain(dir, PlayLog.Log);
                 }
             }
             finally
@@ -323,7 +323,7 @@ public sealed class PinemhiSession
         }
         catch (Exception e)
         {
-            PlaySession.Log("PINemHi: couldn't tidy up: " + e.Message);
+            PlayLog.Log("PINemHi: couldn't tidy up: " + e.Message);
         }
     }
 

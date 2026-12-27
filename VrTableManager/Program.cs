@@ -1,4 +1,4 @@
-﻿using Avalonia;
+using Avalonia;
 using VrTableManager.Services;
 
 namespace VrTableManager;
@@ -8,28 +8,8 @@ static class Program
     [STAThread]
     public static int Main(string[] args)
     {
-        // Launched by the VR lobby: play one table headless, then start the lobby again.
-        if (PlaySession.IsPlayCommand(args))
-        {
-            return PlaySession.RunAsync(args).GetAwaiter().GetResult();
-        }
-
-        // One ROM's attract music, recorded for GENERATE ATTRACT MUSIC (several of these run at once) or the VR lobby.
-        if (RomAudioBatch.IsCommand(args))
-        {
-            RomAudio.ToMp3 = CompressedAudio.WavToMp3;
-            return RomAudioBatch.RunCommand(args);
-        }
-
-        // A lobby shortcut: start the lobby, with no manager window.
-        if (LobbyCommand.Is(args))
-        {
-            RecordExePath(); // the lobby launches tables through this exe
-            return LobbyCommand.Run(args);
-        }
-
         // One manager window at a time: each clears the downloads folder as it starts (left over from the last
-        // close), which would take a running one's downloads. (--play above runs beside it as before.)
+        // close), which would take a running one's downloads.
         Mutex? single;
         bool first;
         try
@@ -51,7 +31,6 @@ static class Program
         }
 
         StartupLog.Begin();
-        RecordExePath();
         try
         {
             return BuildAvaloniaApp().StartWithClassicDesktopLifetime(args);
@@ -89,7 +68,7 @@ static class Program
             MessageBoxW(
                 IntPtr.Zero,
                 $"VR Table Manager couldn't start:\n\n{inner.GetType().Name}: {inner.Message}\n\n"
-                    + "If you've just unzipped an update or patch over it, close VR Table Manager and the VR lobby "
+                    + "If you've just unzipped an update or patch over it, close VR Table Manager "
                     + "(check Task Manager) and unzip it again: a file that was in use may not have been replaced.\n\n"
                     + $"The details are saved in {log}.",
                 "VR Table Manager",
@@ -113,7 +92,7 @@ static class Program
             {
                 using (p)
                 {
-                    // --play processes have no window.
+                    // Background helper processes have no window.
                     if (p.Id != self && p.MainWindowHandle != IntPtr.Zero)
                     {
                         ShowWindow(p.MainWindowHandle, 9); // SW_RESTORE
@@ -122,10 +101,10 @@ static class Program
                     }
                 }
             }
-            // No window to show: it's hidden while a table or the VR lobby runs (or it's another user's).
+            // No window to show: it's hidden while a table runs (or it's another user's).
             MessageBoxW(
                 IntPtr.Zero,
-                "VR Table Manager is already open. It comes back when the table or the VR lobby closes.",
+                "VR Table Manager is already open. It comes back when the table closes.",
                 "VR Table Manager",
                 0x40 // MB_ICONINFORMATION
             );
@@ -146,23 +125,6 @@ static class Program
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     static extern bool SetForegroundWindow(IntPtr hWnd);
-
-    /// <summary>Lets the VR lobby find this exe (it launches tables through it).</summary>
-    static void RecordExePath()
-    {
-        try
-        {
-            var s = AppSettings.Load();
-            if (Environment.ProcessPath is { } exe && s.ManagerExe != exe)
-            {
-                s.ManagerExe = exe;
-                s.Save();
-            }
-        }
-        catch
-        { /* not fatal: the lobby also looks next to itself */
-        }
-    }
 
     public static AppBuilder BuildAvaloniaApp() =>
         AppBuilder

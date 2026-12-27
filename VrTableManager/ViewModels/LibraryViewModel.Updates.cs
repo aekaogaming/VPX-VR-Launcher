@@ -31,8 +31,6 @@ public sealed partial class LibraryViewModel
             item.Update = updates.GetValueOrDefault(item.Table.TablePath);
             item.RomSource = App.Roms.FindRomSource(item.Table);
             item.HasSternSource = App.Roms.IsSternTable(item.Table);
-            item.AttractAudioSources = App.Media.AttractAudioSourcesFor(item.Table);
-            item.WheelArtSources = App.Media.WheelArtSourcesFor(item.Table);
             item.RemixChoices = App.Catalog.RemixChoicesFor(item);
         }
         TableUpdateCount = updates.Count;
@@ -87,11 +85,7 @@ public sealed partial class LibraryViewModel
         };
         App.Addons.ApplyAddons();
         ApplyRules();
-        App.Updates.UpdateCount =
-            TableUpdateCount
-            + App.Addons.AddonUpdateCount
-            + (App.Updates.HasVpxUpdate ? 1 : 0)
-            + (App.Updates.HasAppUpdate ? 1 : 0);
+
     }
 
     // ---- AUTO-LINK: tables that didn't come from the catalog (Import tables, copied in by hand) ----
@@ -204,7 +198,7 @@ public sealed partial class LibraryViewModel
 
             linking = false;
             AutoLinkProgress = "Reading the tables back…";
-            // Read them back from disk: a rescan while this ran (a download finishing, the lobby closing) may have
+            // Read them back from disk: a rescan while this ran (a download finishing or a table closing) may have
             // replaced the tables with copies read before they were saved, which would still show as unlinked.
             if (changed.Count > 0)
             {

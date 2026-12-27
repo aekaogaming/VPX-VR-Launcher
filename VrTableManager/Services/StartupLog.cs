@@ -18,7 +18,7 @@ static class StartupLog
 
     static string LogPath => Path.Combine(AppSettings.DataDir, "startup.log");
 
-    /// <summary>Starts the clock and a new log. Without it (tests, --play) <see cref="Mark"/> does nothing.</summary>
+    /// <summary>Starts the clock and a new log. Without it (tests) <see cref="Mark"/> does nothing.</summary>
     public static void Begin()
     {
         _clock = Stopwatch.StartNew();

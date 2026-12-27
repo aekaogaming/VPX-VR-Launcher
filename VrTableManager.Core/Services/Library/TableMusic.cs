@@ -37,7 +37,7 @@ public static partial class TableMusic
                 return;
             }
 
-            var script = RomAudio.Script(vpx);
+            var script = VpxScript.Read(vpx);
             var named = PathStart()
                 .Matches(script)
                 .Select(m => m.Groups["dir"].Value)

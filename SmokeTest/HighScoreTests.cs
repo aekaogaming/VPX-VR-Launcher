@@ -127,8 +127,8 @@ public class HighScoreTests
             "high scores: repeat numbers labels and steps addresses; \"ÿÿÿ\" default initials mean unused"
         );
 
-        // The lobby's two DMD lines: the champion with its label, then the rest by rank; initials-only entries skipped.
-        var lines = VrTableManager.Lobby.LobbyText.HighScoreLines([
+        // The two-line score summary: the champion with its label, then the rest by rank; initials-only entries skipped.
+        var lines = VrTableManager.Services.HighScoreText.HighScoreLines([
             new("Grand Champion", "ABC", 1234567890),
             new("Ruler of the Universe", "XYZ", 0),
             new("First Place", "DEF", 900_000_000),
@@ -139,17 +139,17 @@ public class HighScoreTests
                 "GRAND CHAMPION  ABC  1,234,567,890",
                 "1 DEF 900,000,000  ·  2 800,000,000",
             ]),
-            "high scores: lobby DMD lines"
+            "high scores: score summary lines"
         );
         yield return (
-            VrTableManager.Lobby.LobbyText.HighScoreLines([
+            VrTableManager.Services.HighScoreText.HighScoreLines([
                 new("High Score #1", "RJW", 6_000_000),
                 new("High Score #2", "DAV", 5_000_000),
             ])[1] == "2 DAV 5,000,000",
             "high scores: without a champion, ranks continue from 2"
         );
         yield return (
-            VrTableManager.Lobby.LobbyText.HighScoreLines([]).Count == 0,
+            VrTableManager.Services.HighScoreText.HighScoreLines([]).Count == 0,
             "high scores: nothing to show, no lines"
         );
 

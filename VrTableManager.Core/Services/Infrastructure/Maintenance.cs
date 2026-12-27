@@ -75,8 +75,6 @@ public static class AppFolders
 {
     public static string Downloads => Path.Combine(AppSettings.DataDir, "downloads");
     public static string ArtworkCache => AppSettings.ArtworkCacheDir;
-    public static string CabinetCache => Lobby.LobbyFiles.Cabinets;
-    public static string Godot => AppSettings.GodotDir;
     public static string Backups =>
         Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
@@ -149,30 +147,10 @@ public static class AppFolders
             ),
             E(
                 "Artwork cache",
-                "Table pictures shown in this app and the lobby. Downloaded again when needed.",
+                "Table pictures shown in this app. Downloaded again when needed.",
                 true,
                 ArtworkCache
             ),
-            E(
-                "Lobby cabinet cache",
-                "Cabinets and pictures the VR lobby read from your tables. Rebuilt when needed, or by PREPARE TABLES.",
-                true,
-                CabinetCache,
-                Lobby.LobbyFiles.Pictures
-            ),
-            E(
-                "Lobby 3D toys",
-                "Each table's 3D toys, read from its file for the VR lobby's 3D toys option. Read again when a table is next picked, or by PREPARE TABLES. Setup → VR lobby sets how much space they may take.",
-                true,
-                Lobby.ToyFiles.Dir
-            ),
-            E(
-                "Lobby attract sound",
-                "Each ROM table's attract music, recorded from its ROM for the VR lobby. Setup → VR lobby → GENERATE ATTRACT MUSIC records it again, several at a time (about half a minute a table).",
-                true,
-                Lobby.LobbyFiles.AttractAudio
-            ),
-            E("Godot (lobby engine)", "The engine the VR lobby runs on.", false, Godot),
         ];
     }
 
@@ -459,7 +437,6 @@ public static class Backup
         "settings.json",
         "play-stats.json",
         "collections.json",
-        "lobby-state.json",
     ];
 
     public sealed record Result(int Files, List<string> Skipped);
@@ -601,7 +578,7 @@ public static class Backup
             }
 
             Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
-            // Swapped in whole: the VR lobby may be reading the shared files (stats, collections) right now.
+            // Swapped in whole so the table-launch process never reads a half-restored file.
             var tmp = dest + ".vrtm-restore";
             try
             {

@@ -1,8 +1,6 @@
 using System.IO.Compression;
-using VrLobby.Tests;
-using VrTableManager.Lobby;
-using VrTableManager.Models;
 using VrTableManager.Services;
+using VrTableManager.Models;
 
 namespace SmokeTest;
 
@@ -95,10 +93,6 @@ public class DownloadResumeTests : SmokeBase
                     && early.IncompleteInstall?.TableFileId == "tE"
                     && late is { IsIncomplete: true },
                 "half-installed tables are listed as incomplete, with what to reinstall"
-            );
-            Check(
-                !LobbyLibrary.Load(hs).Any(t => t.Id.Contains("Cut ")),
-                "the VR lobby leaves half-installed tables out"
             );
             TableInstaller.Remove(early!);
             Check(

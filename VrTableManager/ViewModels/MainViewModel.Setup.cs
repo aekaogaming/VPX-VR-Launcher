@@ -15,7 +15,6 @@ public sealed partial class MainViewModel
         "headset",
         "fit",
         "downloads",
-        "updates",
         "maintenance",
     ];
 

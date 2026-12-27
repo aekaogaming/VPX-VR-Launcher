@@ -22,8 +22,8 @@ public sealed record VpxMaterial(
 }
 
 /// <summary>
-/// One cabinet part as a ready-to-draw triangle mesh in lobby space: metres, x right, y up, +z towards
-/// the player, triangles wound so their front faces (Godot's) are the side the normals point to.
+/// One cabinet part as a ready-to-draw triangle mesh in VR coordinate space: metres, x right, y up, +z towards
+/// the player, triangles wound so their front faces (the renderer's) are the side the normals point to.
 /// </summary>
 public sealed class VpxCabinetPart
 {
@@ -40,12 +40,12 @@ public sealed class VpxCabinetPart
     public int VertexCount => Positions.Length / 3;
 }
 
-/// <summary>A table's own 3D cabinet, in lobby space (floor at y = 0, centred on x = 0, front at z = <see cref="FrontZ"/>).</summary>
+/// <summary>A table's own 3D cabinet, in VR coordinate space (floor at y = 0, centred on x = 0, front at z = <see cref="FrontZ"/>).</summary>
 public sealed class VpxCabinetModel
 {
     public List<VpxCabinetPart> Parts { get; init; } = [];
 
-    /// <summary>Playfield corners in lobby space: back-left, back-right, front-right, front-left.</summary>
+    /// <summary>Playfield corners in VR coordinate space: back-left, back-right, front-right, front-left.</summary>
     public Vector3[] PlayfieldCorners { get; init; } = [];
 
     /// <summary>How far the cabinet was tipped forward to stand level on its legs (radians; see VpxCabinet.LevelingTilt).</summary>
@@ -69,7 +69,7 @@ public sealed class VpxCabinetModel
     /// <summary>
     /// The table's own parts standing along its playfield's sides and back (visible, textured, not cabinet parts): the
     /// inner walls and back board a desktop table draws there (Elvira's "left_rail", "Right_rail", "background"). Same
-    /// space as <see cref="Parts"/>; not part of the cabinet (its bounds and levelling ignore them). The lobby looks
+    /// space as <see cref="Parts"/>; not part of the cabinet (its bounds and levelling ignore them). The VR geometry code looks
     /// at them for a table's wall art (RealCabinet.OwnWallsOn).
     /// </summary>
     public List<VpxCabinetPart> EdgeParts { get; init; } = [];
@@ -80,24 +80,6 @@ public sealed class VpxCabinetModel
             .Select(p => p.Image)
             .OfType<string>()
             .Distinct(StringComparer.OrdinalIgnoreCase);
-}
-
-/// <summary>
-/// A playfield's heights seen from above (see <see cref="VpxCabinet.HeightMap"/>): <see cref="Heights"/> row by row from the
-/// back, 0 = playfield surface, 1 = <see cref="TopMetres"/> above it.
-/// </summary>
-public sealed record PlayfieldHeightMap(
-    int Width,
-    int Height,
-    float[] Heights,
-    float[] Undersides,
-    int Primitives,
-    Vector2 SizeMetres,
-    float TopMetres
-)
-{
-    /// <summary>Share of the playfield with something standing on it (0..1); near 0 for tables built from walls and ramps.</summary>
-    public float Coverage => Heights.Count(h => h > 0.02f) / (float)Heights.Length;
 }
 
 /// <summary>A primitive as read from the table, before any filtering (also used for diagnostics).</summary>

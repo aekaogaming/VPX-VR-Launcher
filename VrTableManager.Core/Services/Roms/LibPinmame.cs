@@ -3,7 +3,7 @@ using System.Runtime.InteropServices;
 namespace VrTableManager.Services;
 
 /// <summary>
-/// What <see cref="PinmameInfo"/> and <see cref="RomAudio"/> share of libpinmame (VPX's pinmame64.dll):
+/// Shared access to VPX's PinMAME DLL of libpinmame (VPX's pinmame64.dll):
 /// the config struct, the call that takes it, and looking up an exported function.
 /// </summary>
 internal static class LibPinmame

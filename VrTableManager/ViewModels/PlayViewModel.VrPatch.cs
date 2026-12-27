@@ -88,8 +88,8 @@ public sealed partial class PlayViewModel
         );
     }
 
-    /// <summary>A table or the VR lobby is starting or running.</summary>
-    bool TableInUse => _starting || TableRunning || App.Lobby.IsLobbyRunning;
+    /// <summary>A table is starting or running.</summary>
+    bool TableInUse => _starting || TableRunning;
 
     /// <summary>Setup's button: every table, including ones you said not to ask about (unticked).</summary>
     [RelayCommand]
@@ -102,7 +102,7 @@ public sealed partial class PlayViewModel
 
         if (TableInUse)
         {
-            VrPatchStatus = "Close the table or the VR lobby first.";
+            VrPatchStatus = "Close the table first.";
             return;
         }
 
@@ -242,7 +242,7 @@ public sealed partial class PlayViewModel
             catch (Exception e)
             {
                 // One unreadable table or pack doesn't stop the rest.
-                PlaySession.Log($"{table.TablePath}: couldn't check for the VR patch: {e.Message}");
+                PlayLog.Log($"{table.TablePath}: couldn't check for the VR patch: {e.Message}");
                 failed.Add(table.Manifest.GameName);
             }
         }
@@ -275,7 +275,7 @@ public sealed partial class PlayViewModel
             if (TableInUse || !App.Status.TryBeginBusy(table.TablePath))
             {
                 failed.Add(
-                    $"{name}: {(TableInUse ? "a table or the VR lobby is running" : "it has another job running")}"
+                    $"{name}: {(TableInUse ? "a table is running" : "it has another job running")}"
                 );
                 // Listed again once it's free.
                 QueueVrPatchCheck(table.TablePath);

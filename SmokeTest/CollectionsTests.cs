@@ -1,8 +1,7 @@
-using VrTableManager.Lobby;
 using VrTableManager.Services;
 
 /// <summary>
-/// Your collections of tables (TableCollections, collections.json shared with the VR lobby), and moving a table's
+/// Your collections of tables (TableCollections, collections.json), and moving a table's
 /// favourite and plays to its new file name when an update renames it (PlayStats.MoveTable).
 /// </summary>
 public class CollectionsTests
@@ -63,17 +62,17 @@ public class CollectionsTests
 
         Check(
             c.Create("party") == null
-                && c.Create("Favourites", LobbyNav.Filters) == null
+                && c.Create("Favourites", TableNavigation.Filters) == null
                 && c.Create("") == null,
-            "collections: no duplicates, no blank names, none named like a lobby filter"
+            "collections: no duplicates, no blank names, none named like a built-in table filter"
         );
         Check(
             c.Rename("Party", "Party Night")
                 && !c.Rename("Practice", "party night")
-                && !c.Rename("Practice", "Decade", LobbyNav.Filters)
+                && !c.Rename("Practice", "Decade", TableNavigation.Filters)
                 && c.Rename("Practice", "practice")
                 && c.Find("practice")!.Name == "practice",
-            "collections: rename, but not onto another's name or a lobby filter; changing only capitals is fine"
+            "collections: rename, but not onto another's name or a built-in table filter; changing only capitals is fine"
         );
         // Those renames were on a copy in memory: save them.
         TableCollections.Mutate(
@@ -184,25 +183,6 @@ public class CollectionsTests
             !File.Exists(Path.Combine(quiet, "play-stats.json"))
                 && !File.Exists(Path.Combine(quiet, "collections.json")),
             "update with nothing to move writes no stats or collections files"
-        );
-
-        // A hand-edited collection named like a lobby filter never takes the filter over.
-        var lobbyDir = Path.Combine(root, "collections-lobby");
-        Directory.CreateDirectory(lobbyDir);
-        File.WriteAllText(Path.Combine(lobbyDir, "lobby-state.json"), """{"Filter":"decade"}""");
-        File.WriteAllText(
-            Path.Combine(lobbyDir, "collections.json"),
-            """{"Collections":[{"Name":"decade","Tables":["x.vpx"]},{"Name":"Mine","Tables":[]}]}"""
-        );
-        var ls = LobbyState.Load(Path.Combine(lobbyDir, "lobby-state.json"));
-        Check(
-            ls.Filter == "Decade"
-                && !ls.IsCollection("decade")
-                && LobbyNav
-                    .FiltersFor(ls)
-                    .Count(f => f.Equals("decade", StringComparison.OrdinalIgnoreCase)) == 1
-                && ls.IsCollection("mine"),
-            "lobby: a built-in filter wins over a collection with the same name, whatever the capitals"
         );
 
         return results;

@@ -7,14 +7,14 @@ So when you play a table from VR Table Manager, its settings come in layers:
 | Layer | File | Used for | Who changes it |
 |---|---|---|---|
 | 1. Your settings | `VPinballX.ini`, the one VPX itself loads | VR **and** desktop play | You, in VPX or by hand. The app only writes to it in one case, covered under "VR graphics switched off" below. |
-| 2. VR settings | `VrTableManager-VR.ini`, next to `VPinballX.exe` | **Play in VR** and the VR lobby | The app, VPX's in-game menu during VR play, and you |
+| 2. VR settings | `VrTableManager-VR.ini`, next to `VPinballX.exe` | **Play in VR**  | The app, VPX's in-game menu during VR play, and you |
 | 2. Desktop settings | `VrTableManager-Desktop.ini`, next to `VPinballX.exe` | Desktop play | The app, VPX's in-game menu during desktop play, and you |
-| 2. Cabinet settings | `VrTableManager-Cabinet.ini`, next to `VPinballX.exe` | Cabinet play and the cabinet lobby's tables | The app, VPX's in-game menu during cabinet play, and you |
+| 2. Cabinet settings | `VrTableManager-Cabinet.ini`, next to `VPinballX.exe` | Cabinet play  | The app, VPX's in-game menu during cabinet play, and you |
 | 3. Table settings | `<table>.ini`, next to the table's `.vpx` | That one table | VPX, and the per-table render scale in the app |
 
 A higher layer wins. Anything a layer doesn't set comes from the one below.
 
-The cabinet file starts with VPX's cabinet view turned on (`BGSet = 1`) and no screens, so a cabinet that's set up in VPX keeps working. **Setup → Pinball cabinet** writes the screens and the cabinet view into this file: which screen each of the playfield, backglass, DMD and topper uses, and the size of the playfield screen and where you stand (in centimetres). If you used the cabinet lobby before cabinet play existed, the file starts as a copy of the desktop one, because that's what the lobby played with. **Turn off bloom** for desktop play doesn't apply to cabinet play. Keys saved for **Desktop play only** don't reach cabinet play; use **Cabinet play only** for those.
+The cabinet file starts with VPX's cabinet view turned on (`BGSet = 1`) and no screen assignments, so a cabinet already configured in VPX keeps working. **EDIT CABINET SETTINGS** opens this file for manual changes; the manager does not assign cabinet monitors. **Turn off bloom** for desktop play doesn't apply to cabinet play. Keys saved for **Desktop play only** don't reach cabinet play; use **Cabinet play only** for those.
 
 ## What this means in practice
 
@@ -156,7 +156,7 @@ The VR controllers' buttons (the Quest's, for example) can't be set here, since 
 | Desktop and VR play | Your `VPinballX.ini` | Desktop and VR play, and VPX without the app. If the VR or desktop file has a different mapping for that action, it's changed there too, so your new one is used. |
 | VR play only | `VrTableManager-VR.ini` | VR play. Your `VPinballX.ini` isn't changed. |
 | Desktop play only | `VrTableManager-Desktop.ini` | Desktop play. Your `VPinballX.ini` isn't changed. |
-| Cabinet play only | `VrTableManager-Cabinet.ini` | Cabinet play and the lobby on the cabinet. Your `VPinballX.ini` isn't changed. |
+| Cabinet play only | `VrTableManager-Cabinet.ini` | Cabinet play. Your `VPinballX.ini` isn't changed. |
 
 SET only replaces the action's keyboard keys. Its bindings on VR controllers, gamepads and cabinet boards stay, and so do key combinations. The staged flipper and the in-game menu's navigation keys follow the flipper or magna-save key they share, unless you gave them a different one. If another action already uses the key, the page tells you. VPX allows it, but it's usually a mistake.
 

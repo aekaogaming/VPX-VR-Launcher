@@ -104,12 +104,11 @@ public class RenameTests
             (
                 renamedOld.MatchName == "Attack from Mars"
                     && plainOld.MatchName == "Attack from Mars"
-                    && WheelArt.Game.Of(renamedOld).Name == "Attack from Mars"
                     && !stored.Contains("MatchName")
                     && search != null
                     && search.Score(TableSearch.Index(renamedOld, null)) > 0
                     && TableSearch.Parse("saucers")!.Score(TableSearch.Index(renamedOld, null)) > 0,
-                "rename: downloads, wheel packs and search still go by the game's own name (and search by yours)"
+                "rename: downloads and search still go by the game's own name (and search by yours)"
             )
         );
 

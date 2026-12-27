@@ -81,21 +81,6 @@ public sealed partial class InstalledItem : ObservableObject
         OnPropertyChanged(nameof(IsUpdateTrackingOff));
     }
 
-    /// <summary>A VPX table in its own folder: a lobby video is kept per folder, and loose .vpx files share one.</summary>
-    public bool CanHaveLobbyVideo => Table.HasOwnFolder;
-
-    /// <summary>MORE → Get all VR lobby media: the playfield video, loading video, attract audio and wheel in one go.</summary>
-    public bool CanGetLobbyMedia => Table.HasOwnFolder;
-
-    /// <summary>The VR lobby shows this table on the generic cabinet rather than the one built into its file.</summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(GenericCabinetMenuHeader))]
-    public partial bool LobbyGenericCabinet { get; set; }
-
-    public string GenericCabinetMenuHeader =>
-        LobbyGenericCabinet
-            ? "Use the table's VR cabinet in the VR lobby"
-            : "Use the generic cabinet in the VR lobby";
-
     // ---- Disk use and per-table render scale ----
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(DiskInfo))]
@@ -181,8 +166,8 @@ public sealed partial class InstalledItem : ObservableObject
 
     /// <summary>
     /// The card picture: yours (<see cref="UserArtwork"/>) when you chose one, else the catalog's picture of the
-    /// game, else the one saved with the table (usually its version's), else any version's. The game's is looked up
-    /// rather than saved: the VR lobby puts the saved picture on a playfield. A VPU remix skips the game's, so it
+    /// game, else the one saved with the table (usually its version's), else any version's. The game's picture is looked up
+    /// rather than saved: a VPU remix skips the game's catalog picture, so it
     /// doesn't look like the original.
     /// </summary>
     public string? ImgUrl =>
@@ -214,15 +199,10 @@ public sealed partial class InstalledItem : ObservableObject
     public partial string? UserCard { get; set; }
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(HasUserArtwork))]
-    public partial string? UserPlayfield { get; set; }
-
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasUserArtwork))]
     public partial string? UserBackglass { get; set; }
 
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasUserArtwork))]
-    public partial string? UserWheel { get; set; }
     public bool HasUserArtwork =>
-        UserCard != null || UserPlayfield != null || UserBackglass != null || UserWheel != null;
+        UserCard != null || UserBackglass != null;
 
     /// <summary>⋯ → Fix table match…: the manifest now names another catalog game, so its name, picture and the rest change.</summary>
     public void Relinked()
@@ -234,9 +214,7 @@ public sealed partial class InstalledItem : ObservableObject
     public void RefreshUserArtwork()
     {
         UserCard = UserArtwork.Key(Table, UserArtwork.Kind.Card);
-        UserPlayfield = UserArtwork.Key(Table, UserArtwork.Kind.Playfield);
         UserBackglass = UserArtwork.Key(Table, UserArtwork.Kind.Backglass);
-        UserWheel = UserArtwork.Key(Table, UserArtwork.Kind.Wheel);
     }
 
     public string EngineBadge => "VPX";
@@ -346,72 +324,7 @@ public sealed partial class InstalledItem : ObservableObject
 
     public bool NeedsRom => Table.MissingRoms.Count > 0;
 
-    /// <summary>Where the catalog has attract audio for this table (set by the view model); empty when it has none.</summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanGetAttractAudio))]
-    public partial IReadOnlyList<MediaPackAudio.Source> AttractAudioSources { get; set; } = [];
-
-    public bool CanGetAttractAudio => Table.IsVpx && AttractAudioSources.Count > 0;
-
-    partial void OnAttractAudioSourcesChanged(IReadOnlyList<MediaPackAudio.Source> value) =>
-        HasMediaPack = value.Any(s => !s.IsDirect);
-
-    /// <summary>A music\attract.* is in the table folder (the VR lobby plays it when the cabinet is selected).</summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(AttractAudioMenuHeader))]
-    public partial bool HasAttractAudio { get; set; }
-
-    public string AttractAudioMenuHeader =>
-        HasAttractAudio
-            ? "Replace attract audio (from media pack)"
-            : "Get attract audio for the VR lobby";
-
-    /// <summary>The catalog has a media pack for this table (its playfield video is the lobby video's first choice).</summary>
-    [
-        ObservableProperty,
-        NotifyPropertyChangedFor(nameof(LobbyVideoMenuHeader), nameof(CanGetLoadingVideo))
-    ]
-    public partial bool HasMediaPack { get; set; }
-
-    /// <summary>A loading video can be kept in this table's own folder (VPX tables in a folder of their own).</summary>
-    public bool CanHaveLoadingVideo => Table.HasOwnFolder;
-
-    /// <summary>medias\loading-video is in the table folder (the VR lobby plays it while the table starts).</summary>
-    [
-        ObservableProperty,
-        NotifyPropertyChangedFor(nameof(LoadingVideoMenuHeader), nameof(OwnLoadingVideoMenuHeader))
-    ]
-    public partial bool HasLoadingVideo { get; set; }
-
-    public bool CanGetLoadingVideo => CanHaveLoadingVideo && HasMediaPack;
-
-    public string LoadingVideoMenuHeader =>
-        HasLoadingVideo
-            ? "Replace loading video (media pack)"
-            : "Get a loading video for the VR lobby (media pack)";
-
-    public string OwnLoadingVideoMenuHeader =>
-        HasLoadingVideo ? "Use my own loading video instead…" : "Use my own loading video…";
-
-    /// <summary>Where the catalog has wheel art for this table: its wheel art downloads, then its media packs (set by the view model).</summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanGetWheelArt))]
-    public partial IReadOnlyList<(
-        MediaPackAudio.Source Source,
-        bool WheelPack
-    )> WheelArtSources { get; set; } = [];
-
-    public bool CanGetWheelArt => Table.HasOwnFolder && WheelArtSources.Count > 0;
-
-    /// <summary>A medias\(Wheel) picture is in the table folder (the VR lobby shows it over the cabinet).</summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(WheelArtMenuHeader))]
-    public partial bool HasWheelArt { get; set; }
-
-    public string WheelArtMenuHeader =>
-        HasWheelArt ? "Replace wheel art (from the catalog)" : "Get wheel art for the VR lobby";
-
-    /// <summary>medias\lobby-video is in the table folder (the VR lobby plays it on the table's cabinet while it's in view).</summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(LobbyVideoMenuHeader))]
-    public partial bool HasLobbyVideo { get; set; }
-
-    /// <summary>Cards smaller than Large: only Play and MORE show, everything else is in MORE's menu (set by the view model).</summary>
+    /// <summary>Cards smaller than Large: only Play and MORE show, everything else is in MORE's menu.</summary>
     [ObservableProperty]
     public partial bool Compact { get; set; }
 
@@ -448,10 +361,6 @@ public sealed partial class InstalledItem : ObservableObject
                 )
             : "";
 
-    public string LobbyVideoMenuHeader =>
-        (HasLobbyVideo ? "Replace lobby video" : "Get a playfield video for the VR lobby")
-        + (HasMediaPack ? " (media pack)" : " (record in VPX)");
-
     // ---- Add-ons: PuP pack, DMD colours, AltSound (each in its own folder of the table folder) ----
 
     public AddonSlot Pup { get; }
@@ -476,7 +385,7 @@ public sealed partial class InstalledItem : ObservableObject
     public partial bool IsBusy { get; set; }
     public bool CanPlay => !IsIncomplete;
 
-    // ---- Favourites and play history (shared with the VR lobby through PlayStats) ----
+    // ---- Favourites and play history (shared through PlayStats) ----
 
     [ObservableProperty]
     public partial bool IsFavourite { get; set; }

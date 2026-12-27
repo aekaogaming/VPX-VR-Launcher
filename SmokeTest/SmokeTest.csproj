@@ -23,8 +23,4 @@
   </ItemGroup>
 
 
-  <ItemGroup>
-    <!-- The VR lobby's 100-table test fixture (plain .NET, no Godot). -->
-    <Compile Include="..\VrLobby\tests\LobbyFixture.cs" Link="LobbyFixture.cs" />
-  </ItemGroup>
 </Project>

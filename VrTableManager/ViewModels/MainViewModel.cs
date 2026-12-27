@@ -25,19 +25,17 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public DownloadsViewModel Downloads { get; }
     public RomsViewModel Roms { get; }
     public AddonsViewModel Addons { get; }
-    public LobbyMediaViewModel Media { get; }
+    public ArtworkViewModel Artwork { get; }
     public PlayViewModel Play { get; }
-    public LobbyViewModel Lobby { get; }
-    public CabinetSetupViewModel Cabinet { get; }
     public CouchViewModel Couch { get; }
 
-    // ---- Setup sections (Downloads, Play and Lobby above have theirs too) ----
+    // ---- Setup sections (Downloads and Play above have theirs too) ----
     public VpxViewModel Vpx { get; }
     public ControlsViewModel Controls { get; }
     public HeadsetViewModel Headset { get; }
     public FitViewModel Fit { get; }
     public GraphicsViewModel Graphics { get; }
-    public UpdatesViewModel Updates { get; }
+    public AppUpdateViewModel AppUpdates { get; }
     public MaintenanceViewModel Maintenance { get; }
     public LeaderboardsViewModel Leaderboards { get; }
 
@@ -45,6 +43,8 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
 
     public MainViewModel(IUiHost ui)
     {
+        PlayStats.MigrateLegacyLobbyState();
+        LegacyLobbyCleanup.Run();
         Ui = ui;
         // Built before any reads its settings: setting one can reach the others (a new VPX folder rescans My Tables).
         _children =
@@ -54,17 +54,15 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             Library = new(this),
             Roms = new(this),
             Addons = new(this),
-            Media = new(this),
+            Artwork = new(this),
             Play = new(this),
-            Lobby = new(this),
-            Cabinet = new(this),
             Couch = new(this),
             Vpx = new(this),
             Controls = new(this),
             Headset = new(this),
             Fit = new(this),
             Graphics = new(this),
-            Updates = new(this),
+            AppUpdates = new(this),
             Maintenance = new(this),
             Leaderboards = new(this),
         ];
@@ -72,7 +70,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         LoadChildSettings(Settings);
 
         SetupSection = Settings.SetupSection;
-        Lobby.RefreshDefaultLoadingVideo();
         Graphics.LoadGraphics();
         RefreshSetupStatus();
         // My Tables is scanned once the window is up (LibraryViewModel.LoadInstalledAsync).
@@ -129,7 +126,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Library.SaveTableList(); // with the catalog's pictures
         Couch.Refresh(); // makers, years, backglasses and smart collections come from it too
         Library.StartLinking(); // AUTO-LINK waits for it
-        _ = Updates.CheckUpdatesAsync(); // VPX, app, tables and add-ons, in the background
+        _ = Vpx.CheckVpxUpdateAsync(); // VPX updates stay with VPX in Setup
         _ = Library.LoadRuleSheetsAsync();
         _ = Library.RefreshHighScoreMapsAsync();
         if (!Catalog.IsAwaitingNewCatalog)
@@ -188,7 +185,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     internal void ReloadSettings()
     {
         var s = AppSettings.Load();
-        s.ManagerExe = Settings.ManagerExe; // this install's path, not the backed-up one
         Settings.Unreadable = s.Unreadable; // a restored file that reads fine can be saved again
         // Set first: each setting below saves Settings, and would otherwise write the old choice over the restored one.
         Settings.ControlsTarget = s.ControlsTarget;
@@ -196,8 +192,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         Settings.TablesDir = s.TablesDir; // Setup's table folder list only shows these, it doesn't copy them back
         Settings.OtherTablesDirs = s.OtherTablesDirs;
         Settings.LastPlayMode = s.LastPlayMode;
-        Settings.LobbyPlayfieldScreen = s.LobbyPlayfieldScreen; // their lists are refilled without saving
-        Settings.LobbyBackboxScreen = s.LobbyBackboxScreen;
         Settings.ScreenTurn = s.ScreenTurn;
         Settings.CouchScreenTurn = s.CouchScreenTurn;
         LoadChildSettings(s);
@@ -215,12 +209,12 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     {
         try
         {
-            await Updates.StartupAppUpdateAsync();
+            await AppUpdates.StartupAppUpdateAsync();
         }
         catch
         { /* never block the resume offer */
         }
-        if (!Updates.IsUpdatingApp)
+        if (!AppUpdates.IsUpdatingApp)
         {
             await OfferResumeAsync();
         }

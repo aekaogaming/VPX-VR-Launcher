@@ -79,7 +79,7 @@
         </StackPanel>
       </StackPanel>
 
-      <!-- A–Z rail: a letter jumps to its first table, as in the VR lobby (only while the list is A–Z). -->
+      <!-- A–Z rail: a letter jumps to its first table, when the list is in A–Z order. -->
       <ItemsControl DockPanel.Dock="Right" Classes="letterRail" Margin="0,8,6,8"
                     x:Name="CatalogLetterRail" ItemsSource="{Binding CatalogLetters}" IsVisible="{Binding ShowCatalogLetters}" />
       <ScrollViewer x:Name="CatalogScroll">
@@ -95,32 +95,36 @@
                    AutoScrollToSelectedItem="False">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:GameItem">
-                <Border Classes="tile" Width="214">
-                  <StackPanel>
-                    <!-- The picture is clipped to the card's inner rounded corners, so it never covers the (highlighted) border. -->
-                    <Border Classes="tileArt" Height="276">
-                    <Grid>
-                      <Border Background="{StaticResource Stripes}" />
-                      <TextBlock Classes="mono" Text="NO ARTWORK" HorizontalAlignment="Center" VerticalAlignment="Center"
-                                 IsVisible="{Binding !HasImage}" />
-                      <Image v:ImageLoader.Url="{Binding ImgUrl}" Stretch="UniformToFill" />
-                      <Border Background="{StaticResource CardFade}" />
-                      <StackPanel Orientation="Horizontal" Spacing="5" Margin="10" VerticalAlignment="Top">
+                <Border Classes="tile" Width="500" Margin="0,0,8,16">
+                  <Grid RowDefinitions="Auto,Auto">
+                    <!-- Match My Tables: title across the top, then a wide artwork-and-details row. -->
+                    <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="14,10,14,6">
+                      <TextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap"
+                                 VerticalAlignment="Center" ToolTip.Tip="{Binding Title}" Foreground="White" />
+                      <WrapPanel Grid.Column="1" VerticalAlignment="Center" Margin="8,0,0,0">
                         <Border Classes="chip lit" IsVisible="{Binding IsVr}"><TextBlock Text="VR" /></Border>
-                      </StackPanel>
-                      <Border Classes="chip green" Margin="10" HorizontalAlignment="Right" VerticalAlignment="Top"
-                              IsVisible="{Binding IsInstalled}">
-                        <TextBlock Text="INSTALLED" />
-                      </Border>
+                        <Border Classes="chip green" Margin="5,0,0,0" IsVisible="{Binding IsInstalled}">
+                          <TextBlock Text="INSTALLED" />
+                        </Border>
+                      </WrapPanel>
                     </Grid>
-                    </Border>
-                    <StackPanel Margin="14,12,14,14" Spacing="3">
-                      <TextBlock Classes="title" Text="{Binding Title}" TextWrapping="Wrap" MaxLines="2" TextTrimming="CharacterEllipsis" />
-                      <TextBlock Classes="muted" Text="{Binding MakerYear}" />
-                      <TextBlock Classes="mono" Margin="0,6,0,0" TextTrimming="CharacterEllipsis"
-                                 Text="{Binding AuthorsShort, StringFormat='✎  {0}'}" />
-                    </StackPanel>
-                  </StackPanel>
+                    <Grid Grid.Row="1" ColumnDefinitions="190,*" Margin="14,0,14,14">
+                      <Border Grid.Column="0" Classes="tileArt" Width="190" Height="170" VerticalAlignment="Top">
+                        <Grid>
+                          <Border Background="{StaticResource Stripes}" />
+                          <TextBlock Classes="mono" Text="NO ARTWORK" HorizontalAlignment="Center" VerticalAlignment="Center"
+                                     IsVisible="{Binding !HasImage}" />
+                          <Image v:ImageLoader.Url="{Binding ImgUrl}" Stretch="UniformToFill" />
+                          <Border Background="{StaticResource CardFade}" />
+                        </Grid>
+                      </Border>
+                      <StackPanel Grid.Column="1" Margin="14,0,0,0" Spacing="6" VerticalAlignment="Top">
+                        <TextBlock Classes="muted" Text="{Binding MakerYear}" TextWrapping="Wrap" />
+                        <TextBlock Classes="mono" TextTrimming="CharacterEllipsis"
+                                   Text="{Binding AuthorsShort, StringFormat='✎  {0}'}" />
+                      </StackPanel>
+                    </Grid>
+                  </Grid>
                 </Border>
               </DataTemplate>
             </ListBox.ItemTemplate>

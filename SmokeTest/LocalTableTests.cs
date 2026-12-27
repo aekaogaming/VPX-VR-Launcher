@@ -1,8 +1,6 @@
 using System.IO.Compression;
-using VrLobby.Tests;
-using VrTableManager.Lobby;
-using VrTableManager.Models;
 using VrTableManager.Services;
+using VrTableManager.Models;
 
 namespace SmokeTest;
 
@@ -101,49 +99,6 @@ public class LocalTableTests : SmokeBase
     }
 
     [Fact]
-    public void ToysAndBoardsA()
-    {
-        RequireTables("ToysAndBoardsA");
-
-        // The lobby's optional 3D toys (VpxCabinet.Toys): the baked toys, not the playfield, the lightmaps, the back board the
-        // cabinet already has, a flipper's raised pose or a slingshot's other frames; and over the budget, nothing but the count.
-        WithTable(
-            "Fish Tales (Williams 1992) VPW",
-            "Fish Tales's toys: the boat, reel and ramps, one pose each, in playfield space",
-            vpx =>
-                VpxCabinet.Toys(vpx, int.MaxValue) is { OverBudget: false } toys
-                && toys.Parts.Select(p => p.Name).ToHashSet() is var names
-                && names.IsSupersetOf([
-                    "BM_Parts",
-                    "BM_Reel",
-                    "BM_MetalRamps",
-                    "BM_FlipperLDown",
-                    "BM_LeftSling1",
-                ])
-                && !names.Overlaps([
-                    "BM_Playfield",
-                    "BM_FlipperLUp",
-                    "BM_LeftSling2",
-                    "BM_RampCoversAlt",
-                    "BM_Parts_BackBoard",
-                ])
-                && !names.Any(n => n.StartsWith("LM_", StringComparison.OrdinalIgnoreCase))
-                // Centred on the playfield and standing on it: x within half its width, nothing much below it.
-                && toys.Parts.All(p =>
-                    Enumerable
-                        .Range(0, p.VertexCount)
-                        .All(i =>
-                            Math.Abs(p.Positions[i * 3]) < toys.PlayfieldSize.X * 0.6f
-                            && p.Positions[i * 3 + 1] > -0.16f
-                        )
-                )
-                && VpxCabinet.Toys(vpx, 1000) is { OverBudget: true, Parts.Count: 0 } over
-                && over.Vertices == toys.Vertices
-        );
-        SkipIfNoTables("ToysAndBoardsA");
-    }
-
-    [Fact]
     public void ToysAndBoardsB()
     {
         RequireTables("ToysAndBoardsB");
@@ -231,7 +186,7 @@ public class LocalTableTests : SmokeBase
     {
         RequireTables("WallPartsFaceOut");
 
-        // Each part built from a VPX wall, on its own: nearly every triangle's front faces where its normals point (Godot's
+        // Each part built from a VPX wall, on its own: nearly every triangle's front faces where its normals point (the renderer's
         // front face is clockwise seen from in front, so (c−a)×(b−a) points out of it). A box wall is only 8 triangles,
         // too few to show in a count over a whole cabinet.
         foreach (
@@ -356,8 +311,8 @@ public class LocalTableTests : SmokeBase
                     "a real VR cabinet is tipped to stand on its front and back legs, playfield sloping down to the player"
                 );
             }
-            // Godot's front face is clockwise as seen from in front, so (c−a)×(b−a) points out of it. On a real cabinet
-            // nearly every triangle's front should face where its own normals point, or the lobby lights it inside out.
+            // the mesh renderer's front face is clockwise as seen from in front, so (c−a)×(b−a) points out of it. On a real cabinet
+            // nearly every triangle's front should face where its own normals point, or the 3D renderer lights it inside out.
             int agree = 0,
                 total = 0;
             foreach (var part in model?.Parts ?? [])
@@ -403,32 +358,4 @@ public class LocalTableTests : SmokeBase
         }
     }
 
-    [Fact]
-    public void RealAttackFromMarsPlayfield()
-    {
-        RequireTables("RealAttackFromMarsPlayfield");
-
-        var realAfm = Installed("Attack from Mars");
-        if (realAfm != null)
-        {
-            var pf = VpxImages.ExtractPlayfield(realAfm);
-            var pick = VpxImages.PickPlayfield(
-                VpxImages.ListImages(realAfm),
-                VpxImages.PlayfieldImageName(realAfm)
-            );
-            Console.WriteLine(
-                $"this PC's Attack from Mars: playfield '{pick?.Name}' {pick?.Width}x{pick?.Height}, {pf?.Length / 1024} KB"
-            );
-            Check(
-                pf != null && pick!.Height >= 2048 && pf[0] == 0x89,
-                "a real table gives its full-resolution playfield (≥ 2048 px tall)"
-            );
-        }
-        else
-        {
-            Assert.Skip(
-                "real Attack from Mars playfield check (set VRTM_TEST_TABLES_DIR to run local table checks)"
-            );
-        }
-    }
 }

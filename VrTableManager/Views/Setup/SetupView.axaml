@@ -28,7 +28,7 @@
               <TextBlock Classes="navNum" Text="01" />
               <StackPanel Grid.Column="1">
                 <TextBlock Classes="navTitle" Text="Visual Pinball X" />
-                <TextBlock Classes="navSub" Text="Install, builds, folders" />
+                <TextBlock Classes="navSub" Text="Install, builds, updates, folders" />
               </StackPanel>
             </Grid>
           </RadioButton>
@@ -89,23 +89,9 @@
             </Grid>
           </RadioButton>
           <RadioButton Classes="setupNav" GroupName="setupNav"
-                       IsChecked="{Binding SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=updates}">
-            <Grid ColumnDefinitions="30,*,Auto">
-              <TextBlock Classes="navNum" Text="07" />
-              <StackPanel Grid.Column="1">
-                <TextBlock Classes="navTitle" Text="Updates" />
-                <TextBlock Classes="navSub" Text="App, VPX, tables and add-ons" />
-              </StackPanel>
-              <Border Grid.Column="2" Classes="chip hot" Padding="7,1" VerticalAlignment="Center"
-                      IsVisible="{Binding Updates.UpdateCount, Converter={x:Static v:Converters.NonZero}}">
-                <TextBlock Text="{Binding Updates.UpdateCount}" />
-              </Border>
-            </Grid>
-          </RadioButton>
-          <RadioButton Classes="setupNav" GroupName="setupNav"
                        IsChecked="{Binding SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=maintenance}">
             <Grid ColumnDefinitions="30,*">
-              <TextBlock Classes="navNum" Text="08" />
+              <TextBlock Classes="navNum" Text="07" />
               <StackPanel Grid.Column="1">
                 <TextBlock Classes="navTitle" Text="Maintenance" />
                 <TextBlock Classes="navSub" Text="Logs, storage, backup" />
@@ -130,12 +116,9 @@
       <setup:HeadsetSection DataContext="{Binding Headset}" IsVisible="{Binding $parent.((vm:MainViewModel)DataContext).SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=headset}" />
       <!-- 05 Fit & position -->
       <setup:FitSection DataContext="{Binding Fit}" IsVisible="{Binding $parent.((vm:MainViewModel)DataContext).SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=fit}" />
-      <!-- 06 VR lobby -->
       <!-- 06 Downloads -->
       <setup:DownloadsSection DataContext="{Binding Downloads}" IsVisible="{Binding $parent.((vm:MainViewModel)DataContext).SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=downloads}" />
-      <!-- 07 Updates -->
-      <setup:UpdatesSection DataContext="{Binding Updates}" IsVisible="{Binding $parent.((vm:MainViewModel)DataContext).SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=updates}" />
-      <!-- 08 Maintenance -->
+      <!-- 07 Maintenance -->
       <setup:MaintenanceSection DataContext="{Binding Maintenance}" IsVisible="{Binding $parent.((vm:MainViewModel)DataContext).SetupSection, Converter={x:Static v:Converters.SectionIs}, ConverterParameter=maintenance}" />
     </Panel>
   </Grid>

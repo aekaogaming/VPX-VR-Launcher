@@ -31,13 +31,9 @@ public class TableListCacheTests
                     k => k,
                     k => new AddonState(new InstalledAddon { Folder = "pack" }, ["pack"])
                 ),
-            new CardArtwork("card", "playfield", "backglass", "wheel"),
+            new CardArtwork("card", "backglass"),
             0.8,
             -3,
-            true,
-            true,
-            true,
-            true,
             true
         );
 
@@ -59,8 +55,7 @@ public class TableListCacheTests
                     && f.Table.TablePath == table.TablePath
                     && f.Table.Folder == folder
                     && f.Artwork == files.Artwork
-                    && f is { Scale: 0.8, VrHeight: -3, AttractAudio: true, DmdFix: true }
-                    && f is { LobbyVideoFile: true, LoadingVideoFile: true, WheelArtFile: true }
+                    && f is { Scale: 0.8, VrHeight: -3, DmdFix: true }
                     && f.Addons.Count == files.Addons.Count
                     && f.Addons.Values.All(a => a.IsInstalled && a.Tracked?.Folder == "pack"),
                 "Table list: a saved card reads back with everything on it"

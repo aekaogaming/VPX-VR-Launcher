@@ -93,7 +93,7 @@ public sealed partial class CatalogViewModel(MainViewModel app) : ChildViewModel
     /// </summary>
     public GameItem? FirstCatalogAt(string letter)
     {
-        var index = _filtered.FindIndex(g => Lobby.LobbyNav.LetterOf(g.Name) == letter);
+        var index = _filtered.FindIndex(g => TableNavigation.LetterOf(g.Name) == letter);
         if (index < 0)
         {
             return null;

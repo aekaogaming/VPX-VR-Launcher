@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
-using VrTableManager.Lobby;
+using VrTableManager.Services;
 
 namespace VrTableManager.ViewModels;
 
@@ -26,5 +26,5 @@ public sealed partial class LibraryViewModel
     /// The card a letter jumps to: the letter's first table.
     /// </summary>
     public InstalledItem? FirstInstalledAt(string letter) =>
-        Installed.FirstOrDefault(i => LobbyNav.LetterOf(i.Title) == letter);
+        Installed.FirstOrDefault(i => TableNavigation.LetterOf(i.Title) == letter);
 }

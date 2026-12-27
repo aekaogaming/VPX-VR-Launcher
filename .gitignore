@@ -23,11 +23,6 @@
 *.coveragexml
 coverage/
 
-# Godot editor and export output
-.godot/
-.mono/
-export/
-
 # NuGet and package caches
 .nuget/
 packages/

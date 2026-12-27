@@ -145,7 +145,7 @@ public partial class MainWindow : Window, IUiHost
         {
             // Downloads running? Ask first; if closing anyway, they're offered again next launch.
             var running = _vm.Downloads.RunningJobCount;
-            if (!_closeConfirmed && running > 0 && !_vm.Updates.ClosingForUpdate)
+            if (!_closeConfirmed && running > 0 && !_vm.AppUpdates.ClosingForUpdate)
             {
                 e.Cancel = true;
                 var pick = await ChoiceAsync(
@@ -182,8 +182,7 @@ public partial class MainWindow : Window, IUiHost
     }
 
     /// <summary>
-    /// Turns everything in the window, as Setup → Pinball cabinet says for the table manager or for couch mode,
-    /// whichever is showing.
+    /// Turns the manager or Couch Mode contents according to their display rotation settings.
     /// </summary>
     void TurnContents()
     {
@@ -773,16 +772,7 @@ public partial class MainWindow : Window, IUiHost
         return result;
     }
 
-    IReadOnlyList<VrTableManager.Lobby.CabinetScreen> IUiHost.Screens() =>
-        [
-            .. Screens.All.Select(s => new VrTableManager.Lobby.CabinetScreen(
-                s.Bounds.X,
-                s.Bounds.Y,
-                s.Bounds.Width,
-                s.Bounds.Height,
-                s.IsPrimary
-            )),
-        ];
+
 
     public void ShowScreenLabels(IReadOnlyList<VrTableManager.Services.Display> displays)
     {

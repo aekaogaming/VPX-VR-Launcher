@@ -4,7 +4,7 @@ namespace VrTableManager.Services;
 
 /// <summary>
 /// The app's work folders in Temp (vrtm-…) are deleted when the work is done, but that delete can't always
-/// happen: a table install's unpacked download stays when a file in it is still open, and the lobby's ROM
+/// happen: a table install's unpacked download stays when a file in it is still open, and a ROM
 /// recordings (vrtm-romaudio-…) stay while PinMAME still holds the ROM zips. They were never cleared after
 /// that, hundreds of MB at a time. So at start-up, those older than a day are deleted.
 /// <para>
@@ -92,7 +92,7 @@ public static partial class TempLeftovers
     )]
     private static partial Regex WorkFolder();
 
-    // A playfield video's frames source (vrtm-1a2b3c4d.mp4); never vrtm-ini-….ini.
+    // An old playfield-video frames source (vrtm-1a2b3c4d.mp4); never vrtm-ini-….ini.
     [GeneratedRegex(@"^vrtm-[0-9a-f]{8}\.mp4$", RegexOptions.IgnoreCase)]
     private static partial Regex WorkFile();
 }

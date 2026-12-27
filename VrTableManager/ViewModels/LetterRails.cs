@@ -1,6 +1,6 @@
 using System.Collections.ObjectModel;
 using CommunityToolkit.Mvvm.ComponentModel;
-using VrTableManager.Lobby;
+using VrTableManager.Services;
 
 namespace VrTableManager.ViewModels;
 
@@ -19,8 +19,8 @@ public sealed partial class LetterChoice(string letter) : ObservableObject
 }
 
 /// <summary>
-/// The A–Z rails beside My Tables and Get Tables, like the VR lobby's letter rail: a letter jumps to the first table
-/// filed under it (<see cref="LobbyNav.LetterOf"/>: "The Addams Family" under A, digits under #). They show only
+/// The A–Z rails beside My Tables and Get Tables, for quick letter-based navigation: a letter jumps to the first table
+/// filed under it (<see cref="TableNavigation.LetterOf"/>: "The Addams Family" under A, digits under #). They show only
 /// while a list is in A–Z order, where each letter is one run of cards. Each list's rail is on its view model
 /// (<see cref="LibraryViewModel.InstalledLetters"/>, <see cref="CatalogViewModel.CatalogLetters"/>).
 /// </summary>
@@ -29,20 +29,20 @@ static class LetterRails
     /// <summary>Fewer tables than this fit on a screen or two: no rail.</summary>
     public const int From = 20;
 
-    /// <summary>A–Z order by the lobby's rule, so every letter is one run (and "The Getaway" sits under G).</summary>
-    public static string SortKey(string title) => LobbyNav.SortKey(title);
+    /// <summary>A–Z order by the shared table-list rule, so every letter is one run (and "The Getaway" sits under G).</summary>
+    public static string SortKey(string title) => TableNavigation.SortKey(title);
 
     public static void Fill(ObservableCollection<LetterChoice> target, IEnumerable<string> titles)
     {
         if (target.Count == 0)
         {
-            foreach (var c in LobbyNav.Letters)
+            foreach (var c in TableNavigation.Letters)
             {
                 target.Add(new LetterChoice(c.ToString()));
             }
         }
 
-        var have = titles.Select(LobbyNav.LetterOf).ToHashSet();
+        var have = titles.Select(TableNavigation.LetterOf).ToHashSet();
         foreach (var l in target)
         {
             l.HasTables = have.Contains(l.Letter);

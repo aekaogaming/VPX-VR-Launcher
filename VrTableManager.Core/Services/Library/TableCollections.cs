@@ -16,9 +16,9 @@ public sealed class TableCollection
 
 /// <summary>
 /// Your collections of tables, shared by VR Table Manager (My Tables → Collection, and each card's ⋯ menu) and the
-/// VR lobby (each collection is a filter after the built-in ones). Kept in collections.json in the app's data
+/// My Tables (each collection is a filter after the built-in ones). Kept in collections.json in the app's data
 /// folder, keyed by full table path like <see cref="PlayStats"/>, and written the same way: re-read under a lock
-/// and replaced atomically, since the manager and the lobby can both have it open.
+/// and replaced atomically, so concurrent manager changes stay consistent.
 /// </summary>
 public sealed class TableCollections
 {
@@ -326,7 +326,7 @@ public sealed class TableCollections
         return moved;
     }
 
-    /// <summary>Names the lobby already uses for its own filters ("Favourites", "Decade" …) can't be collection names.</summary>
+    /// <summary>Names already used for built-in table filters ("Favourites", "Decade" …) can't be collection names.</summary>
     static bool IsReserved(string name, IEnumerable<string>? reserved) =>
         reserved?.Contains(name, StringComparer.OrdinalIgnoreCase) == true;
 }

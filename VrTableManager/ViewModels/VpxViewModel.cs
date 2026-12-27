@@ -353,7 +353,7 @@ public sealed partial class VpxViewModel(MainViewModel app) : ChildViewModel(app
                         when e.HResult
                             is unchecked((int)0x80070020)
                                 or unchecked((int)0x80070021) =>
-                        " A VPX file is in use: close VPX (and the VR lobby) and try again.",
+                        " A VPX file is in use: close VPX  and try again.",
                     HttpRequestException or TimeoutException =>
                         " If it keeps failing, download the Windows BGFX zip yourself from github.com/vpinball/vpinball/releases, unzip it into a folder and choose that folder above.",
                     _ => "",
@@ -366,7 +366,7 @@ public sealed partial class VpxViewModel(MainViewModel app) : ChildViewModel(app
             IsInstallingVpx = false;
             MarkInstalledVpxBuild();
             App.RefreshSetupStatus();
-            await App.Updates.CheckUpdatesAsync();
+            await CheckVpxUpdateAsync();
         }
     }
 
@@ -399,7 +399,7 @@ public sealed partial class VpxViewModel(MainViewModel app) : ChildViewModel(app
     [ObservableProperty]
     public partial string TableFoldersStatus { get; set; } = "";
 
-    /// <summary>Adds a table folder. Its tables show up in My Tables and the VR lobby; new installs still go where they did.</summary>
+    /// <summary>Adds a table folder. Its tables show up in My Tables; new installs still go where they did.</summary>
     [RelayCommand]
     async Task AddTableFolderAsync()
     {
@@ -763,7 +763,7 @@ public sealed partial class VpxViewModel(MainViewModel app) : ChildViewModel(app
                 $"Copied tables aren't linked to the catalog, so they aren't checked for updates. AUTO-LINK links each "
                     + "one it's sure of to its catalog version, from the author and version in its file name and "
                     + "Table Info, and lists the rest for you to link with ⋯ → Fix table match…. You can run it later "
-                    + "from Setup → Updates.",
+                    + "from Setup → Visual Pinball X.",
                 ["AUTO-LINK", "NOT NOW"]
             ) == 0
         )

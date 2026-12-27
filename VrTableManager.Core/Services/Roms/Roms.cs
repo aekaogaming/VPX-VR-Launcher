@@ -645,7 +645,7 @@ public static partial class MachineScript
         var sidecar = VrRoomSwitch.ScriptPath(vpxPath);
         var script = File.Exists(sidecar)
             ? File.ReadAllText(sidecar, Encoding.Latin1)
-            : RomAudio.Script(vpxPath);
+            : VpxScript.Read(vpxPath);
         foreach (Match m in LoadVpmRegex().Matches(script))
         {
             var lineStart = script.LastIndexOfAny(['\r', '\n'], m.Index) + 1;

@@ -11,9 +11,9 @@ public sealed class TableStats
 }
 
 /// <summary>
-/// Favourites and play history, shared by VR Table Manager and the VR lobby (play-stats.json in
+/// Favourites and play history for VR Table Manager (play-stats.json in
 /// the app's data folder). Keys are full table paths. Several processes write it (the manager, the
-/// lobby, and the "--play" launcher that counts plays), so every change re-reads the file under a
+/// table launches), so every change re-reads the file under a
 /// lock and writes it back atomically.
 /// </summary>
 public sealed class PlayStats
@@ -54,6 +54,75 @@ public sealed class PlayStats
 
     public static PlayStats Load(string? path = null) =>
         TryLoad(path ?? DefaultPath, out var s, out _) ? s : new PlayStats(); // unreadable: shown as empty
+
+    /// <summary>
+    /// Moves favourites and recent-play paths out of the old VR Lobby state file into the manager's shared stats.
+    /// The rest of that file was Lobby-only and is discarded once the migration succeeds.
+    /// </summary>
+    public static void MigrateLegacyLobbyState(string? legacyPath = null)
+    {
+        legacyPath ??= Path.Combine(AppSettings.DataDir, "lobby-state.json");
+        if (!File.Exists(legacyPath))
+        {
+            return;
+        }
+
+        try
+        {
+            var json = ReadShared(legacyPath);
+            if (string.IsNullOrWhiteSpace(json))
+            {
+                return;
+            }
+
+            using var doc = JsonDocument.Parse(json);
+            if (doc.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                return;
+            }
+
+            static List<string> ReadPaths(JsonElement root, string name) =>
+                root.TryGetProperty(name, out var value) && value.ValueKind == JsonValueKind.Array
+                    ? value.EnumerateArray()
+                        .Where(v => v.ValueKind == JsonValueKind.String)
+                        .Select(v => v.GetString())
+                        .Where(v => !string.IsNullOrWhiteSpace(v))
+                        .Select(v => v!)
+                        .ToList()
+                    : [];
+
+            var favourites = ReadPaths(doc.RootElement, "Favourites");
+            var recent = ReadPaths(doc.RootElement, "Recent");
+            if (favourites.Count > 0 || recent.Count > 0)
+            {
+                Mutate(
+                    stats =>
+                    {
+                        foreach (var path in favourites)
+                        {
+                            stats.SetFavourite(path, true);
+                        }
+
+                        for (var i = 0; i < recent.Count; i++)
+                        {
+                            if (stats.LastPlayedOf(recent[i]) == null)
+                            {
+                                stats.Touch(recent[i], DateTime.Now.AddMinutes(-i - 1));
+                            }
+                        }
+                    },
+                    PathBeside(legacyPath)
+                );
+            }
+
+            File.Delete(legacyPath);
+        }
+        catch (Exception e)
+            when (e is IOException or UnauthorizedAccessException or JsonException or ArgumentException)
+        {
+            // Leave the old file in place and retry next start; never lose the user's favourites or recents.
+        }
+    }
 
     /// <summary>
     /// The stats in the file (empty when there's none). False when the file is there but can't be read or parsed;
@@ -128,7 +197,7 @@ public sealed class PlayStats
     }
 
     /// <summary>
-    /// A file the manager and the VR lobby share, or null when there's none. Opened so the other program can still
+    /// A shared play-stats file, or null when there's none. Opened so the other program can still
     /// swap in a new copy (File.Move over it), and tried again for a moment while it's doing so.
     /// </summary>
     internal static string? ReadShared(string path)
@@ -229,7 +298,7 @@ public sealed class PlayStats
         }
     }
 
-    /// <summary>Marks a table as just picked without counting a play (the lobby, before handing over).</summary>
+    /// <summary>Marks a table as recently selected without counting a play.</summary>
     public void Touch(string tablePath, DateTime when) => GetOrAdd(tablePath).LastPlayed = when;
 
     /// <summary>

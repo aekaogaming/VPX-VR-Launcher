@@ -30,7 +30,7 @@ re-create the RAR compression algorithm.
 ## Fonts
 
 Archivo, Big Shoulders Display, Doto and JetBrains Mono are under the SIL Open Font License 1.1. Their license texts
-ship beside the fonts in `VrTableManager/Assets/Fonts/` and `VrLobby/fonts/`. Inter (through Avalonia.Fonts.Inter) is
+ship beside the fonts in `VrTableManager/Assets/Fonts/`. Inter (through Avalonia.Fonts.Inter) is
 also under the SIL Open Font License 1.1.
 
 ## Data downloaded at run time
@@ -47,10 +47,8 @@ also under the SIL Open Font License 1.1.
 
 ## Programs the app downloads or starts
 
-Visual Pinball X (GPL-3.0), PinMAME and its plugins, and the Godot engine (MIT) are downloaded from their
-official releases or found on your PC, and run as separate programs. They aren't included in this repository or the
-release, and their licenses apply. DirectOutput (DOF, MIT) is used the same way: when the VR lobby's cabinet
-feedback is on, the lobby's DofBridge helper loads the copy installed on your PC.
+Visual Pinball X (GPL-3.0), PinMAME and its plugins are downloaded from their official releases or found on your PC,
+then run as separate programs. They aren't included in this repository or the release, and their licenses apply.
 
 PINemHi (https://www.pinemhi.com/) is only downloaded if you click **INSTALL PINEMHI**. It runs as a separate program
 and isn't included in this repository or the release. Its terms apply.

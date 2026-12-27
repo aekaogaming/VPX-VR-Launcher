@@ -304,10 +304,11 @@
                 <Separator />
                 
                 <MenuItem Header="My artwork"
-                          ToolTip.Tip="Your own card picture, kept in the table's artwork folder. You can also put a picture there by hand.">
-                  <MenuItem Header="Card picture in My Tables…" Command="{Binding Owner.Media.ChooseCardArtCommand}" CommandParameter="{Binding}" />
-                  <MenuItem Header="Open the artwork folder" Command="{Binding Owner.Media.OpenArtworkFolderCommand}" CommandParameter="{Binding}" />
-                  <MenuItem Header="Remove my pictures" IsVisible="{Binding HasUserArtwork}" Command="{Binding Owner.Media.RemoveUserArtworkCommand}" CommandParameter="{Binding}" />
+                          ToolTip.Tip="Your own card picture and Couch Mode backglass picture, kept in the table's artwork folder.">
+                  <MenuItem Header="Card picture in My Tables…" Command="{Binding Owner.Artwork.ChooseCardArtCommand}" CommandParameter="{Binding}" />
+                  <MenuItem Header="Backglass picture for Couch Mode…" Command="{Binding Owner.Artwork.ChooseBackglassArtCommand}" CommandParameter="{Binding}" />
+                  <MenuItem Header="Open the artwork folder" Command="{Binding Owner.Artwork.OpenArtworkFolderCommand}" CommandParameter="{Binding}" />
+                  <MenuItem Header="Remove my pictures" IsVisible="{Binding HasUserArtwork}" Command="{Binding Owner.Artwork.RemoveUserArtworkCommand}" CommandParameter="{Binding}" />
                 </MenuItem>
                 <MenuItem Header="High scores…" IsVisible="{Binding IsVpx}" Command="{Binding Owner.Leaderboards.ShowCommand}" CommandParameter="{Binding}" />
                 <MenuItem Header="Table settings" IsVisible="{Binding IsVpx}">

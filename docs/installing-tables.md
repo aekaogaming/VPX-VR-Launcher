@@ -41,7 +41,7 @@ You can follow every install under **Setup → Downloads**. If you close the app
 
 - **One table file:** **＋ ADD A TABLE FILE…** on My Tables takes a zip or `.vpx`. The app guesses which catalog table it is from the file name and asks you to confirm, so it still gets its ROM, add-ons and updates. A table that isn't in the catalog is installed under its file name.
 - **A whole existing VPX setup:** **Setup → Visual Pinball X → COPY TABLES FROM ANOTHER VPX INSTALL…** copies its tables, with their ROMs, NVRAM, AltSound, colour DMDs, PuP packs (also from a PinUP Player inside a VPX folder, or the one registered with Windows) and the music their scripts play from a shared Music folder, into the per-table layout above. PuP packs are found in the shared `PUPVideos` folder by the name the script opens, or by the table's ROM when the pack follows the DMD. When all tables are in one folder, a backglass named differently from its table is matched by name ("Attack from Mars (Bally 1995).directb2s" for "AttackFromMars VPW 2.0.vpx") and copied in under the table's name. Copying again from the same install adds what the tables copied earlier are still missing, without replacing anything. Anything expected but not found is listed when the copy ends. The other install isn't touched.
-- **Tables somewhere else:** **ADD TABLE FOLDER…** on the same page adds another folder, such as one on a second drive. My Tables and the VR lobby show the tables in all your folders. New installs go into the one marked **INSTALLS HERE**.
+- **Tables somewhere else:** **ADD TABLE FOLDER…** on the same page adds another folder, such as one on a second drive. My Tables shows the tables in all your folders. New installs go into the one marked **INSTALLS HERE**.
 
 ### Coming from VPX 10.8
 
@@ -101,7 +101,7 @@ Tables without a ROM (original tables, most EMs) skip all this.
 
 A table has to be linked to a catalog entry to get updates, add-ons and the right ROM. Tables installed from **Get Tables** are linked already. Tables you copied from another VPX install or added by hand might not be, and show as **UNLINKED**.
 
-- **AUTO-LINK** under **Setup → Updates** links the tables it's sure about, going by the author and version in the file name and Table Info.
+- **AUTO-LINK** in the My Tables toolbar links the tables it's sure about, going by the author and version in the file name and Table Info.
 - **Fix table match…** in the **⋯** menu links one table by hand.
 - The **Linked** and **Not linked** filters on My Tables show which is which.
 
@@ -131,7 +131,7 @@ PinUP Player videos for the backglass, DMD and topper. In VR, VPX shows them on 
   - **From VR PATCH ALL TABLES on My Tables** (in VR mode), or **Setup → Visual Pinball X → CHECK ALL TABLES FOR THE VR PATCH**, for every table you have. Tables you said not to patch are listed unticked.
   - **When you play such a table in VR.**
 
-  In the lists, tick the tables to patch. A table where the patch fills the whole front of the backbox starts unticked. Turning off **Offer the VR patch for tables whose backglass or DMD won't show in VR** stops the offers. With it off, **⋯ → Add-ons** also offers **Apply the VR patch** on every VPX table. The original table file is kept, and **Undo the VR patch** puts it back. Nothing is asked when you launch from the VR lobby. Once you've used or declined it, you'll find it under the card's **PUP** and **BACKGLASS** buttons and in **⋯ → Add-ons**.
+  In the lists, tick the tables to patch. A table where the patch fills the whole front of the backbox starts unticked. Turning off **Offer the VR patch for tables whose backglass or DMD won't show in VR** stops the offers. With it off, **⋯ → Add-ons** also offers **Apply the VR patch** on every VPX table. The original table file is kept, and **Undo the VR patch** puts it back. The patch prompt is shown when you launch a table from My Tables. Once you've used or declined it, you'll find it under the card's **PUP** and **BACKGLASS** buttons and in **⋯ → Add-ons**.
 
 ### Colour DMD
 
@@ -174,11 +174,11 @@ The add-ons above need VPX's plugins switched on: PinMAME, Serum, VNI, AltSound,
 
 ## Updates
 
-The app checks for new versions every time it starts, or when you click **CHECK NOW** under **Setup → Updates**.
+The app checks for table and add-on updates when it loads the catalog. VPX updates are checked in **Setup → Visual Pinball X**. The manager checks for its own update at startup.
 
-- **Tables:** when the catalog has a newer version of a table you installed, it shows an update. **SHOW THEM** on My Tables, or the **Updates** filter, lists them. Updating installs the new version into the same folder and removes the old `.vpx`, but keeps the ROM, NVRAM (your high scores), PuP pack, colour DMD, AltSound, backglass and the table's settings. Its favourite star and play history carry over too.
-- **Add-ons:** a newer PuP pack, colorization, AltSound or backglass shows up the same way. **UPDATE ADD-ONS** replaces the installed one.
-- **Visual Pinball X** are updated from their GitHub releases. Only VPX 10.9 and later is offered. To pick a particular build, use **CHOOSE A BUILD…** under **Setup → Visual Pinball X**, which also has a switch for nightly builds.
+- **Tables:** when the catalog has a newer version of a table you installed, it shows an update. The My Tables update banner lists them; **UPDATE ALL TABLES** installs the new versions into the same folders and removes the old `.vpx`, but keeps the ROM, NVRAM (your high scores), PuP pack, colour DMD, AltSound, backglass and the table's settings. Its favourite star and play history carry over too.
+- **Add-ons:** a newer PuP pack, colorization, AltSound or backglass shows up the same way. The add-ons update banner lists them; **UPDATE ALL ADD-ONS** replaces the installed versions. You can also update an individual add-on from its table card.
+- **Visual Pinball X:** updates are checked and installed from its GitHub releases. Only VPX 10.9 and later is offered. To pick a particular build, use **CHOOSE A BUILD…** under **Setup → Visual Pinball X**, which also has a switch for nightly builds.
 - **VR Table Manager** asks to update when a new release is out. It closes, updates and opens again, and your tables and settings stay as they are.
 
 **Update all** does VPX first, then every table with an update, one at a time.

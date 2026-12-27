@@ -4,7 +4,7 @@ using Avalonia;
 using Avalonia.Controls;
 using Avalonia.Interactivity;
 using Avalonia.Threading;
-using VrTableManager.Lobby;
+using VrTableManager.Services;
 using VrTableManager.ViewModels;
 
 namespace VrTableManager.Views.Shared;
@@ -195,7 +195,7 @@ public sealed class LetterRail
                 { } title
             )
             {
-                letters.Add(LobbyNav.LetterOf(title));
+                letters.Add(TableNavigation.LetterOf(title));
             }
         }
         _light(letters);
@@ -228,7 +228,7 @@ public sealed class LetterRail
             {
                 if (TitleOf(i) is { } title)
                 {
-                    letters.Add(LobbyNav.LetterOf(title));
+                    letters.Add(TableNavigation.LetterOf(title));
                 }
             }
         }

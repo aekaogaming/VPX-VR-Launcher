@@ -122,7 +122,7 @@ public static class CabinetSetup
         // A cabinet file that isn't there yet starts with the cabinet view on (VpxSetup.EnsureCabinetIni).
         File.Exists(VpxSetup.CabinetIniPath(s))
             ? Get(s, "Player", "BGSet") == "1"
-            : !(s.LobbyCabinetMode && File.Exists(VpxSetup.DesktopIniPath(s)));
+            : !(s.CurrentPlayMode == PlayMode.Cabinet && File.Exists(VpxSetup.DesktopIniPath(s)));
 
     public static void SaveCabinetView(AppSettings s, bool on)
     {

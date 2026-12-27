@@ -1,6 +1,5 @@
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
-using VrTableManager.Lobby;
 using VrTableManager.Services;
 
 namespace VrTableManager.ViewModels;
@@ -115,7 +114,7 @@ public sealed partial class CouchViewModel(MainViewModel app) : ChildViewModel(a
         // Still loading at startup: the lists fill when the scan is in.
         if (App.Library.IsLoaded)
         {
-            App.Library.RefreshStats(); // the lobby or a table may have changed them
+            App.Library.RefreshStats(); // a table may have changed them
         }
         Show(Current?.Name);
         IsOpen = true;
@@ -211,7 +210,7 @@ public sealed partial class CouchViewModel(MainViewModel app) : ChildViewModel(a
             return;
         }
 
-        var letters = Items.Select(i => LobbyNav.LetterOf(i.Title)).ToList();
+        var letters = Items.Select(i => TableNavigation.LetterOf(i.Title)).ToList();
         var starts = Enumerable
             .Range(0, letters.Count)
             .Where(i => i == 0 || letters[i] != letters[i - 1])

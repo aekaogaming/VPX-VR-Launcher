@@ -71,7 +71,7 @@ public static class PinemhiTable
             return "the table draws the DMD itself (FlexDMD or UltraDMD)";
         }
 
-        var code = ScriptText.WithoutComments(RomAudio.Script(vpx));
+        var code = ScriptText.WithoutComments(VpxScript.Read(vpx));
         if (
             code.Contains("DMDPixels", StringComparison.OrdinalIgnoreCase)
             || code.Contains("DMDColoredPixels", StringComparison.OrdinalIgnoreCase)

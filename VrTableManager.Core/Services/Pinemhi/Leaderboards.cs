@@ -1,9 +1,9 @@
 using System.Globalization;
-using VrTableManager.Lobby;
+using VrTableManager.Services;
 
 namespace VrTableManager.Services;
 
-/// <summary>One board of a table's scores, to show in the lobby or the manager.</summary>
+/// <summary>One board of a table's scores, to shown in the manager.</summary>
 /// <param name="Updated">When PINemHi last downloaded it; null for the table's own scores.</param>
 public sealed record LeaderboardPage(string Title, IReadOnlyList<string> Lines, DateTime? Updated)
 {
@@ -37,7 +37,7 @@ public static class Leaderboards
     {
         List<LeaderboardPage> pages = [];
         var scores = table.IsVpx ? HighScores.Read(table) : [];
-        if (LobbyText.HighScoreLines(scores) is { Count: > 0 } local)
+        if (HighScoreText.HighScoreLines(scores) is { Count: > 0 } local)
         {
             pages.Add(new(LocalTitle, local, null) { Rows = ScoreRows.Local(scores) });
         }

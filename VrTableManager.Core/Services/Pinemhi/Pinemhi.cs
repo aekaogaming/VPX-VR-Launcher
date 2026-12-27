@@ -152,7 +152,7 @@ public static partial class Pinemhi
             // Our own copy of PINemHi's code is left out: it's not the table's call to romsub.exe.
             var name = RomlessNameIn(
                 PinemhiRomless.Without(
-                    source == vpx ? RomAudio.Script(vpx) : File.ReadAllText(sidecar)
+                    source == vpx ? VpxScript.Read(vpx) : File.ReadAllText(sidecar)
                 )
             );
             lock (Romless)

@@ -50,7 +50,7 @@ public static partial class VpxCabinet
     static readonly Regex NotGeometry = new(@"(?:^|_)lm_|^bolt\d*$", RegexOptions.IgnoreCase);
 
     /// <summary>
-    /// The playfield glass ("PinCab_Glass"): the lobby shows the playfield itself, and a glass part often has no
+    /// The playfield glass ("PinCab_Glass"): the mesh renderer shows the playfield itself, and a glass part often has no
     /// material, which draws as an opaque grey sheet over the playfield (Big Trouble in Little China).
     /// </summary>
     static bool IsPlayfieldGlass(string name) =>
@@ -75,7 +75,7 @@ public static partial class VpxCabinet
 
     /// <summary>
     /// A table-sized part with no picture, in a material that is unknown or takes its opacity from a picture (Dark Princess's "Primitive52"):
-    /// VPX shows it clear, and the lobby drew it as an opaque white panel beside the cabinet's own sides.
+    /// VPX shows it clear, and the mesh renderer drew it as an opaque white panel beside the cabinet's own sides.
     /// </summary>
     static bool IsPicturelessClear(Prim p, TableData t) =>
         string.IsNullOrWhiteSpace(p.Image)
@@ -88,7 +88,7 @@ public static partial class VpxCabinet
 
     /// <summary>
     /// An untextured part drawn in a material called "glass": the playfield glass under another name (The Walking
-    /// Dead's "Primitive001"). The lobby shows the playfield itself, and this drew as an opaque white sheet over it.
+    /// Dead's "Primitive001"). The VR viewer shows the playfield itself, and this drew as an opaque white sheet over it.
     /// </summary>
     static bool IsGlassMaterial(Prim p, TableData t) =>
         string.IsNullOrWhiteSpace(p.Image)
@@ -146,7 +146,7 @@ public static partial class VpxCabinet
         /// <summary>The table's VPX walls with visible sides, as meshes (see <see cref="ReadWall"/>); only <see cref="PlayfieldWalls"/> looks at them.</summary>
         public List<Prim> Walls = [];
 
-        /// <summary>The table's visible VPX ramps (see <see cref="ReadRamp"/>); only <see cref="HeightMap"/> looks at them.</summary>
+        /// <summary>The table's visible VPX ramps, retained by the VPX geometry reader.</summary>
         public List<Ramp> Ramps = [];
         public List<WallTop> Tops = [];
         public Dictionary<string, (int Space, string? Parent)> Groups = new(
@@ -241,8 +241,8 @@ public static partial class VpxCabinet
     }
 
     /// <summary>
-    /// The table's cabinet in lobby space, or null when the table has no VR cabinet (a desktop-only table),
-    /// so the lobby can fall back to its generic cabinet. Never throws.
+    /// The table's cabinet in VR viewer space, or null when the table has no VR cabinet (a desktop-only table),
+    /// so the mesh renderer can fall back to its generic cabinet. Never throws.
     /// </summary>
     public static VpxCabinetModel? Load(string vpxPath, float frontZ = 0.7f)
     {
@@ -313,7 +313,7 @@ public static partial class VpxCabinet
                         normalMatrix
                     );
                     nn = nn.LengthSquared() > 1e-12f ? Vector3.Normalize(nn) : Vector3.UnitZ;
-                    // VPX (x right, y towards the player, z up) → lobby (x right, y up, z towards the player).
+                    // VPX (x right, y towards the player, z up) → VR viewer (x right, y up, z towards the player).
                     pos[i * 3] = v.X * VpuToMetres;
                     pos[i * 3 + 1] = v.Z * VpuToMetres;
                     pos[i * 3 + 2] = v.Y * VpuToMetres;
@@ -323,10 +323,10 @@ public static partial class VpxCabinet
                     uv[i * 2] = p.Verts[o + 6];
                     uv[i * 2 + 1] = p.Verts[o + 7];
                 }
-                // VPX's index order, as it is: after the axis swap it already gives Godot's front faces on the
+                // VPX's index order, as it is: after the axis swap it already gives the mesh renderer's front faces on the
                 // outside (checked against the parts' own normals in SmokeTest). Flipping it, as this used to,
                 // turned every cabinet inside out: the outer art was lit as if it faced inward (dark, hardly
-                // touched by the lobby's lights) and the inner walls shaded oddly.
+                // touched by the mesh renderer's lighting) and the inner walls shaded oddly.
                 var idx = (int[])p.Indices!.Clone();
                 parts.Add((p, pos, nrm, uv, idx));
             }
@@ -499,7 +499,7 @@ public static partial class VpxCabinet
     /// primitives and walls that weren't considered as cabinet parts, standing at least 2 cm up, either beside the
     /// playfield (within its outer eighth either side) along at least 40% of its length, or across its back (within
     /// its back eighth) over at least half its width. Not lightmaps, nor meshes over 30,000 vertices. Only roughly: the
-    /// lobby keeps just their faces that stand up facing inwards.
+    /// VR viewer keeps just their faces that stand up facing inwards.
     /// </summary>
     static List<Prim> EdgePrims(TableData t, List<Prim> picked)
     {
@@ -721,7 +721,7 @@ public static partial class VpxCabinet
     /// <summary>
     /// Near-identical copies of one part, however they were picked: the same mesh size, picture and material within
     /// a few units of each other (AC/DC's "TAFCabFront" and "TAFCabFront1", about 2 units apart). VPX draws both and
-    /// one hides the other; drawn in the lobby they flicker through each other. The first is kept.
+    /// one hides the other; drawn in the mesh renderer they flicker through each other. The first is kept.
     /// </summary>
     static List<Prim> DropNearCopies(List<Prim> picked, TableData t)
     {
@@ -757,13 +757,13 @@ public static partial class VpxCabinet
     /// - an untextured board that a textured one covers: within about 2 cm of depth, and no wider, lower or taller
     ///   (one that reaches past the art, like JAWS's black "Wall007" below "Wall15", fills a gap and stays);
     /// - a board shut wholly inside another one (inside its depth, and no wider or taller), which VPX hides and the
-    ///   lobby would show flickering through it.
+    ///   VR viewer would show flickering through it.
     /// - a VR cabinet's board over the table's own art board in the same place (see below).
     /// </summary>
     /// <summary>
     /// A textured back board whose art starts a little above the playfield (up to about 3 cm: JAWS's "Wall15" at
     /// 2.7 cm), drawn stretched down to it. In VPX the toys at the back of the playfield stand in front of that strip;
-    /// the lobby's playfield is a flat picture that can't hide anything, so the strip showed as an inch-high band
+    /// the mesh renderer's playfield is a flat picture that can't hide anything, so the strip showed as an inch-high band
     /// (a black board behind, or a gap). Stretched, the art is about a sixth taller and meets the playfield.
     /// </summary>
     static bool StretchesDown(Prim p, TableData t)
@@ -785,7 +785,7 @@ public static partial class VpxCabinet
         }
         var drop = new HashSet<Prim>();
         // A VR cabinet's own board over the table's art board, their faces in the same place (within 1 cm): VPX shows
-        // the art on desktop and the kit board in VR, and the lobby drew both, flickering through each other. The art
+        // the art on desktop and the kit board in VR, and the mesh renderer drew both, flickering through each other. The art
         // stays (Elvira's dark "Pincab_Backwall", 0.2 mm in front of its "background" bats and windows).
         var vrCab = t
             .Collections.Where(c => VrCabinetCollection.IsMatch(c.Key))
@@ -884,7 +884,7 @@ public static partial class VpxCabinet
     /// own outline (10 cm round it) and isn't on the playfield. Cabinet builders name parts every way ("TAFBoxSupport",
     /// "Primitive71vr"), so a list of names keeps missing some, and the cabinet shows gaps. Names still leave things
     /// out (room parts, glass, lightmaps, unlit copies). A part counts as playfield, and stays out, when most of it
-    /// lies over the playfield inside the rails, from 15 cm below the surface up: the lobby shows the playfield as
+    /// lies over the playfield inside the rails, from 15 cm below the surface up: the mesh renderer shows the playfield as
     /// video, and VPW's baked playfield meshes reach past the rails. Only parts shown in the file or listed in the
     /// table's VR cabinet collection count, so a table that hides its whole cabinet and shows it from the script gains
     /// nothing here. Very detailed parts (over 10,000 vertices, JAWS's rail screws) are left out, and of copies in the
@@ -1130,7 +1130,7 @@ public static partial class VpxCabinet
     }
 
     // Found near the cabinet but not part of it: flat shadow decals ("BallShadow11", "IceManRampShadow") and the
-    // flasher domes at the back of the playfield ("Flasherbase5", "Flasherlit17"), which the playfield video shows.
+    // flasher domes at the back of the playfield ("Flasherbase5", "Flasherlit17"), which the table rendering shows.
     static readonly Regex NotCabinetByPlace = new(@"shadow|flasher", RegexOptions.IgnoreCase);
 
     // "BladeLeftDTOff", "ApronRailOff", "sidewoodtrimOff": an unlit copy, named by a trailing Off.
@@ -1170,7 +1170,7 @@ public static partial class VpxCabinet
     /// The table's own walls around the playfield (the wooden or printed side boards and the back): in VPX they're
     /// part of the table, not the VR cabinet, and they go by any name ("backwall", "OutBox", "sidewallsgioff",
     /// "Primitive58"…), so they're found by shape: a simple visible part that runs along most of the playfield,
-    /// reaching both its sides, about as high as a cabinet's rails. Without them the lobby showed open gaps around
+    /// reaching both its sides, about as high as a cabinet's rails. Without them the mesh renderer showed open gaps around
     /// the playfield, into the inside of the cabinet's shell. Merged baked meshes (VPW's BM_Parts) are far too
     /// detailed to count; of look-alike copies (GI on / off), the first is kept.
     /// </summary>
@@ -1311,7 +1311,7 @@ public static partial class VpxCabinet
         var found = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
         try
         {
-            var script = WithoutComments(RomAudio.Script(vpxPath));
+            var script = WithoutComments(VpxScript.Read(vpxPath));
             // A part the script can hide is optional dressing, its picture one option's look (24's DMD decal,
             // hidden by default): those keep the file's image.
             var hideable = ScriptHides
@@ -1384,7 +1384,7 @@ public static partial class VpxCabinet
         }
         try
         {
-            var script = WithoutComments(RomAudio.Script(vpxPath));
+            var script = WithoutComments(VpxScript.Read(vpxPath));
             var hides = ScriptHides
                 .Matches(script)
                 .Select(m => m.Groups[1].Value)
@@ -1427,7 +1427,7 @@ public static partial class VpxCabinet
     }
 
     /// <summary>
-    /// Takes out the parts the script hides in VR ("If RenderingMode = 2 Then BM_Rails.visible = 0"). The lobby shows
+    /// Takes out the parts the script hides in VR ("If RenderingMode = 2 Then BM_Rails.visible = 0"). The VR viewer shows
     /// the VR cabinet, so these would be drawn over it: Creature from the Black Lagoon's desktop rails and lockdown bar
     /// showed through its VR ones.
     /// </summary>
@@ -1435,7 +1435,7 @@ public static partial class VpxCabinet
     {
         try
         {
-            var hidden = HiddenInVr(WithoutComments(RomAudio.Script(vpxPath)));
+            var hidden = HiddenInVr(WithoutComments(VpxScript.Read(vpxPath)));
             t.Prims.RemoveAll(p => hidden.Contains(p.Name));
             t.Walls.RemoveAll(p => hidden.Contains(p.Name));
         }
@@ -1992,7 +1992,7 @@ public static partial class VpxCabinet
 
         // One quad per side (bottom, top, next top, next bottom, as VPX lays them out), facing out of the outline.
         // Which side is out follows from which way the outline runs (the sign of its area), which holds for concave
-        // outlines too; walls running the other way get their triangles turned round to match, so Godot's front
+        // outlines too; walls running the other way get their triangles turned round to match, so the renderer's front
         // faces are the outside, as for primitives.
         var area = 0f;
         for (var i = 0; i < n; i++)

@@ -27,9 +27,9 @@ public sealed partial class MaintenanceViewModel(MainViewModel app) : ChildViewM
     [RelayCommand]
     void OpenPlayLog()
     {
-        if (File.Exists(PlaySession.LogPath))
+        if (File.Exists(PlayLog.LogPath))
         {
-            Ui.OpenExternal(PlaySession.LogPath);
+            Ui.OpenExternal(PlayLog.LogPath);
         }
         else
         {

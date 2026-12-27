@@ -799,15 +799,15 @@ public static class VpxSetup
     }
 
     /// <summary>
-    /// The cabinet lobby used to play tables with the desktop file. For someone who used it
-    /// (<see cref="AppSettings.LobbyCabinetMode"/>), the cabinet file starts as a copy of that one, so nothing
+    /// Older versions used the desktop file as the cabinet play default. For someone who used it
+    /// (<see cref="AppSettings.CurrentPlayMode"/>), the cabinet file starts as a copy of that one, so nothing
     /// changes for them.
     /// </summary>
     public static void SeedCabinetIni(AppSettings s)
     {
         var cabinet = CabinetIniPath(s);
         var desktop = DesktopIniPath(s);
-        if (s.LobbyCabinetMode && !File.Exists(cabinet) && File.Exists(desktop))
+        if (s.CurrentPlayMode == PlayMode.Cabinet && !File.Exists(cabinet) && File.Exists(desktop))
         {
             File.Copy(desktop, cabinet);
         }

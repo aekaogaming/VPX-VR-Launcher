@@ -1,5 +1,5 @@
 using SDL;
-using VrTableManager.Lobby;
+using VrTableManager.Services;
 
 namespace VrTableManager.Services;
 

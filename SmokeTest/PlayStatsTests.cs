@@ -1,7 +1,3 @@
-using System.IO.Compression;
-using VrLobby.Tests;
-using VrTableManager.Lobby;
-using VrTableManager.Models;
 using VrTableManager.Services;
 
 namespace SmokeTest;
@@ -13,7 +9,7 @@ public class PlayStatsTests : SmokeBase
     {
         var root = Smoke.NewRoot();
 
-        // ---- Favourites and play stats (shared by the manager and the lobby) ----
+        // ---- Favourites and play stats ----
         {
             var sp = Path.Combine(root, "stats", "play-stats.json");
             var tA = Path.Combine(root, "A.vpx");
@@ -38,7 +34,7 @@ public class PlayStatsTests : SmokeBase
             );
             Check(st.IsFavourite(tC.ToUpperInvariant()), "table paths compare case-insensitively");
 
-            // Several processes counting at once (manager + lobby launcher) mustn't lose plays.
+            // Several processes counting at once mustn't lose plays.
             await Task.WhenAll(
                 Enumerable
                     .Range(0, 20)
@@ -53,30 +49,26 @@ public class PlayStatsTests : SmokeBase
             PlayStats.Mutate(s => s.AddTime(tB, TimeSpan.FromMinutes(90)), sp);
             Check(Math.Abs(PlayStats.Load(sp).MinutesOf(tB) - 90) < 0.01, "time played adds up");
 
-            // An old lobby-state.json with favourites/recent moves them into the shared stats.
+            // Favourites and recents from the old separate frontend are carried into My Tables once.
             var legacyDir = Path.Combine(root, "legacy");
             Directory.CreateDirectory(legacyDir);
             var legacy = Path.Combine(legacyDir, "lobby-state.json");
             File.WriteAllText(
                 legacy,
-                $$"""{"Favourites":[{{JsonEsc(tA)}}],"Recent":[{{JsonEsc(tB)}},{{JsonEsc(tA)}}],"Filter":"Favourites","View":"wall","HeightOffset":0.05}"""
+                $$"""{"Favourites":[{{JsonEsc(tA)}}],"Recent":[{{JsonEsc(tB)}},{{JsonEsc(tA)}}],"Filter":"Favourites","View":"wall"}"""
             );
-            var migrated = LobbyState.Load(legacy);
+            PlayStats.MigrateLegacyLobbyState(legacy);
+            var migrated = PlayStats.Load(PlayStats.PathBeside(legacy));
             Check(
                 migrated.IsFavourite(tA)
-                    && migrated.Recent.SequenceEqual([tB, tA])
-                    && migrated.View == "wall",
-                "old lobby favourites and recents carried over"
+                    && migrated.Recent().SequenceEqual([tB, tA])
+                    && !File.Exists(legacy),
+                "old favourites and recent plays are migrated into My Tables; obsolete frontend state is removed"
             );
+
             Check(
-                !File.ReadAllText(legacy).Contains("\"Favourites\":")
-                    && !File.ReadAllText(legacy).Contains("\"Recent\":")
-                    && PlayStats.Load(Path.Combine(legacyDir, "play-stats.json")).IsFavourite(tA),
-                "lobby-state.json no longer keeps its own favourites"
-            );
-            Check(
-                LobbyNav.Filters.Contains("Most played") && !LobbyNav.Filters.Contains("VPX"),
-                "lobby has Most played without a redundant engine filter"
+                TableNavigation.Filters.Contains("Most played") && !TableNavigation.Filters.Contains("VPX"),
+                "built-in table filters include Most played but not a redundant engine filter"
             );
         }
     }

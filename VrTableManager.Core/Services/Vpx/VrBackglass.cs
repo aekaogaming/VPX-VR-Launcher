@@ -647,7 +647,7 @@ public static partial class VrBackglass
         {
             return null;
         }
-        var code = ScriptText.WithoutComments(RomAudio.Script(vpx));
+        var code = ScriptText.WithoutComments(VpxScript.Read(vpx));
         // A table with a panel too uses the flashers only when the script swaps them for it (Tales from the Crypt).
         bool Sets(string item, string value) =>
             Regex.IsMatch(
@@ -919,7 +919,7 @@ public static partial class VrBackglass
                 && Int(mesh) != 0
                 && PanelCorners(screen.Fields, out _) != null
                 && ScriptKeepsWorking(
-                    RomAudio.Script(vpx),
+                    VpxScript.Read(vpx),
                     screen.Name,
                     Collections(game, screen.Name)
                 )

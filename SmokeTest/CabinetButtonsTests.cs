@@ -1,6 +1,6 @@
-using VrTableManager.Lobby;
+using VrTableManager.Services;
 
-/// <summary>Cabinet buttons in the VR lobby, read from the player's VPX controls (CabinetButtons).</summary>
+/// <summary>Cabinet buttons in the manager, read from the player's VPX controls (CabinetButtons).</summary>
 public class CabinetButtonsTests
 {
     [Fact]
@@ -89,12 +89,12 @@ public class CabinetButtonsTests
         yield return (
             n.ForJoyButton(12) == CabinetAction.PrevLetter
                 && !n.JoyButtons.Values.Contains(CabinetAction.NextLetter),
-            "cabinet buttons: a d-pad direction is Godot's d-pad button; an axis isn't a button"
+            "cabinet buttons: a d-pad direction is the controller's d-pad button; an axis isn't a button"
         );
         yield return (
             n.ForKey(30) == CabinetAction.None
                 && n.ForKey(CabinetButtons.Sdl.Enter) == CabinetAction.Play,
-            "cabinet buttons: a key combination isn't a lobby button"
+            "cabinet buttons: a key combination isn't a manager navigation button"
         );
 
         // Older VPX: DirectInput keys and joystick buttons from 1.

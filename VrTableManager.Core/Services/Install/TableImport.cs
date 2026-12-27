@@ -732,7 +732,7 @@ public static class TableImport
         {
             try
             {
-                var (n, usesAudio) = SharedMusic.Copy(RomAudio.Script(vpx), musicDirs, folder);
+                var (n, usesAudio) = SharedMusic.Copy(VpxScript.Read(vpx), musicDirs, folder);
                 if (n == 0 && usesAudio && !Directory.Exists(Path.Combine(folder, "music")))
                 {
                     notes.Add(

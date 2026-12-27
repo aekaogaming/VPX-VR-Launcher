@@ -11,15 +11,11 @@ public sealed record CardFiles(
     CardArtwork Artwork,
     double? Scale,
     double? VrHeight,
-    bool AttractAudio,
-    bool LobbyVideoFile,
-    bool LoadingVideoFile,
-    bool WheelArtFile,
     bool DmdFix
 );
 
 /// <summary>The art keys of your own pictures for a table (null = none).</summary>
-public sealed record CardArtwork(string? Card, string? Playfield, string? Backglass, string? Wheel);
+public sealed record CardArtwork(string? Card, string? Backglass);
 
 /// <summary>One card as it was last shown.</summary>
 /// <param name="Picture">The card's picture, shown until the catalog has loaded.</param>
@@ -37,7 +33,7 @@ public sealed record SavedCard(
 public static class TableListCache
 {
     /// <summary>Bump when a card needs something the saved file doesn't have: older files are then ignored.</summary>
-    const int Version = 2;
+    const int Version = 3;
 
     static string FilePath => Path.Combine(AppSettings.DataDir, "table-list.json");
 
@@ -55,10 +51,6 @@ public static class TableListCache
         CardArtwork Artwork,
         double? Scale,
         double? VrHeight,
-        bool AttractAudio,
-        bool LobbyVideoFile,
-        bool LoadingVideoFile,
-        bool WheelArtFile,
         bool DmdFix,
         string? Picture,
         string TopScore,
@@ -91,10 +83,6 @@ public static class TableListCache
                                 f.Artwork,
                                 f.Scale,
                                 f.VrHeight,
-                                f.AttractAudio,
-                                f.LobbyVideoFile,
-                                f.LoadingVideoFile,
-                                f.WheelArtFile,
                                 f.DmdFix,
                                 c.Picture,
                                 c.TopScore,
@@ -151,10 +139,6 @@ public static class TableListCache
                         c.Artwork,
                         c.Scale,
                         c.VrHeight,
-                        c.AttractAudio,
-                        c.LobbyVideoFile,
-                        c.LoadingVideoFile,
-                        c.WheelArtFile,
                         c.DmdFix
                     );
                     return new SavedCard(files, c.Picture, c.TopScore, c.MoreScores);
