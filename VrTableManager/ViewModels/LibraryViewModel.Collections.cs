@@ -34,6 +34,8 @@ public sealed partial class LibraryViewModel
 
     void RefreshCollectionFilters()
     {
+        // Keep the selected value across the ItemsSource reset. Clearing the ListBox items can clear
+        // its two-way SelectedItem binding, so restore and notify it after the choices are rebuilt.
         var selected = InstalledFilter;
         InstalledFilters.Clear();
         InstalledFilters.Add("All");
@@ -44,10 +46,25 @@ public sealed partial class LibraryViewModel
             InstalledFilters.Add(collection.Name);
         }
 
-        if (!InstalledFilters.Contains(selected, StringComparer.OrdinalIgnoreCase))
+        var restored = InstalledFilters.Contains(selected, StringComparer.OrdinalIgnoreCase) ? selected : "All";
+        _refillingChoices = true;
+        try
         {
-            InstalledFilter = "All";
+            InstalledFilter = restored;
+            OnPropertyChanged(nameof(InstalledFilter));
         }
+        finally
+        {
+            _refillingChoices = false;
+        }
+
+        // A removed/renamed collection falls back to All and must update the persisted setting too.
+        if (Settings.LibraryFilter != restored)
+        {
+            Settings.LibraryFilter = restored;
+            Settings.Save();
+        }
+        InstalledFilterChanged(restored);
     }
 
     void ShowCollections(InstalledItem? only = null)
