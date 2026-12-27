@@ -97,10 +97,10 @@
           <ComboBox ItemsSource="{Binding InstalledSorts}" SelectedItem="{Binding InstalledSort}" MinWidth="170"
                     ToolTip.Tip="Sort All tables A–Z, Z–A or by installation date; Favourites and custom collections stay alphabetical" />
         </StackPanel>
-        <TextBlock Classes="mono shownCount" FontSize="13" Classes.narrowed="{Binding IsInstalledNarrowed}" VerticalAlignment="Center" Margin="0,0,16,8"
+        <TextBlock Classes="mono shownCount" FontSize="15" Classes.narrowed="{Binding IsInstalledNarrowed}" VerticalAlignment="Center" Margin="0,0,16,8"
                    Text="{Binding InstalledShownText}"
                    ToolTip.Tip="How many tables the search shows, of all you have installed" />
-        <TextBlock Classes="mono" FontSize="13" VerticalAlignment="Center" Margin="0,0,0,8"
+        <TextBlock Classes="mono" FontSize="15" VerticalAlignment="Center" Margin="0,0,0,8"
                    Text="{Binding InstalledSizeText, StringFormat='{}{0} on disk'}"
                    ToolTip.Tip="Disk space used by installed tables" />
       </WrapPanel>
