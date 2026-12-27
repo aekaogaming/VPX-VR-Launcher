@@ -40,10 +40,17 @@ public sealed partial class LibraryViewModel
     internal override void LoadSettings(AppSettings s)
     {
         CardSize = s.CardSize;
-        // No refilter here: the tables haven't been read yet, and the list is filtered when they are.
+        // Restore the last My Tables filter before collections are loaded. The collection list validates
+        // the saved name after it is read; suppress the normal change handler until then.
         _refillingChoices = true;
-        InstalledFilter = string.IsNullOrWhiteSpace(s.LibraryFilter) ? "All" : s.LibraryFilter;
-        _refillingChoices = false;
+        try
+        {
+            InstalledFilter = string.IsNullOrWhiteSpace(s.LibraryFilter) ? "All" : s.LibraryFilter;
+        }
+        finally
+        {
+            _refillingChoices = false;
+        }
     }
 
     /// <summary>Below Large, a card's buttons are just Play and MORE; the rest move into MORE's menu (narrow cards got tall otherwise).</summary>
