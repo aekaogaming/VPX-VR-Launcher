@@ -74,8 +74,10 @@ public sealed partial class LibraryViewModel
     public bool ShowCardArt => true;
 
     /// <summary>Large cards keep their badges on the picture; on narrower ones () they would overlap, so they get a row of their own.</summary>
-    public bool BadgesOnArt => CardSize == "Large";
-    public bool BadgesInText => CardSize != "Large";
+    // Keep engine and add-on status badges in the details column at every card size.
+    // Overlaying them on the artwork in Large mode makes the icons jump position when size changes.
+    public bool BadgesOnArt => false;
+    public bool BadgesInText => true;
 
     /// <summary>Small cards leave out the longer lines (disk use, add-on versions, why a ROM can't be downloaded); the badges still say what's installed.</summary>
     public bool ShowCardDetails => CardSize != "Small";
