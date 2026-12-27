@@ -38,6 +38,7 @@
               <ComboBox ItemsSource="{Binding CatalogSorts}" SelectedItem="{Binding CatalogSort}" Margin="0" />
             </StackPanel>
             <Button Classes="icon" Content="⟳" FontSize="22" Width="34" Height="34" Padding="0"
+                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                     ToolTip.Tip="Refresh catalog" Margin="0,0,12,8"
                     Command="{Binding RefreshCatalogCommand}" VerticalAlignment="Center" />
           </WrapPanel>
