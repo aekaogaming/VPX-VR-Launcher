@@ -12,7 +12,7 @@ public static partial class PinemhiSetup
     /// <summary>Where a player picks their name and gets the code that goes with it.</summary>
     public const string JoinUrl = "https://www.pinemhi.com/join_form1.php";
 
-    public static string DefaultDir => Path.Combine(AppSettings.LocalDataDir, "PINemHi");
+    public static string DefaultDir => Path.Combine(AppSettings.DataDir, "PINemHi");
 
     [GeneratedRegex(
         """href\s*=\s*["'](?<file>PINemHi[^"'/\\:]*?v(?<version>\d+(?:\.\d+)+)\.zip(?:\?[^"']*)?)["']""",

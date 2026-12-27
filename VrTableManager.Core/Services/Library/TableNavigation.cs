@@ -19,7 +19,9 @@ public static class TableNavigation
     {
         var t = title.Trim();
         if (t.StartsWith("The ", StringComparison.OrdinalIgnoreCase) && t.Length > 4)
+        {
             t = t[4..];
+        }
         return LetterOf(t) == "#" ? "\u0001" + t : t;
     }
 
@@ -27,7 +29,9 @@ public static class TableNavigation
     {
         var t = title.Trim();
         if (t.StartsWith("The ", StringComparison.OrdinalIgnoreCase) && t.Length > 4)
+        {
             t = t[4..];
+        }
         var c = t.Length > 0 ? char.ToUpperInvariant(t[0]) : '#';
         return c is >= 'A' and <= 'Z' ? c.ToString() : "#";
     }
