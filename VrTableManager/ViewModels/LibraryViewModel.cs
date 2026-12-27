@@ -757,6 +757,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             search == null
                 && (
                     InstalledFilter == "Favourites"
+                    || _collections.Find(InstalledFilter) != null
                     || (InstalledFilter == "All" && InstalledSort == InstalledSorts[0])
                 )
         );
