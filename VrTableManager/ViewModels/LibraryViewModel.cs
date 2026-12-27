@@ -649,7 +649,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
         ShowInstalled(); // refresh cards after catalog linking
     }
 
-    public string[] InstalledSorts { get; } = ["A–Z", "Recently installed", "Largest first"];
+    public string[] InstalledSorts { get; } = ["A–Z", "Z–A", "Recently installed"];
 
     [ObservableProperty]
     public partial string InstalledSearch { get; set; } = "";
@@ -740,8 +740,11 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
                 .OrderBy(i => LetterRails.SortKey(i.Title), StringComparer.OrdinalIgnoreCase),
             _ => InstalledSort switch
             {
+                "Z–A" => pool.OrderByDescending(
+                    i => LetterRails.SortKey(i.Title),
+                    StringComparer.OrdinalIgnoreCase
+                ),
                 "Recently installed" => pool.OrderByDescending(i => i.Table.Manifest.InstalledAt),
-                "Largest first" => pool.OrderByDescending(i => i.SizeBytes),
                 _ when search != null => pool.OrderByDescending(i => scores[i])
                     .ThenBy(i => i.Title, StringComparer.OrdinalIgnoreCase),
                 _ => pool.OrderBy(
@@ -758,7 +761,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
                 && (
                     InstalledFilter == "Favourites"
                     || _collections.Find(InstalledFilter) != null
-                    || (InstalledFilter == "All" && InstalledSort == InstalledSorts[0])
+                    || (InstalledFilter == "All" && InstalledSort is "A–Z" or "Z–A")
                 )
         );
 
@@ -1153,10 +1156,6 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             item.SizeBytes = Sizes.GetValueOrDefault(item.Table.TablePath);
         }
         InstalledSizeText = DiskUsage.Format(_allInstalled.Sum(i => i.SizeBytes));
-        if (InstalledSort == "Largest first")
-        {
-            FilterInstalled();
-        }
     }
 
     /// <summary>
