@@ -39,16 +39,18 @@ public class UserArtworkTests
         var backglassPath = UserArtwork.PathOf(backglassKey!);
         var backglassFound = UserArtwork.Find(table, UserArtwork.Kind.Backglass);
 
-        UserArtwork.Remove(table, UserArtwork.Kind.Card);
-        UserArtwork.Remove(table, UserArtwork.Kind.Backglass);
-
+        // Verify both selected images were copied correctly before testing removal.
         Assert.Equal(backglassPath, backglassFound);
         Assert.Equal(File.ReadAllBytes(backglassPicture), File.ReadAllBytes(backglassPath));
-        Assert.Null(UserArtwork.Find(table, UserArtwork.Kind.Backglass));
         Assert.Equal(path, found);
         Assert.Equal(File.ReadAllBytes(picture), File.ReadAllBytes(path));
         Assert.NotNull(key);
         Assert.Equal(path, UserArtwork.PathOf(key!));
+
+        UserArtwork.Remove(table, UserArtwork.Kind.Card);
+        UserArtwork.Remove(table, UserArtwork.Kind.Backglass);
+
+        Assert.Null(UserArtwork.Find(table, UserArtwork.Kind.Backglass));
         Assert.Null(UserArtwork.Find(table, UserArtwork.Kind.Card));
     }
 }
