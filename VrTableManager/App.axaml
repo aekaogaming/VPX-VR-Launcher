@@ -342,6 +342,11 @@
       <Setter Property="FontSize" Value="14" />
       <Setter Property="LetterSpacing" Value="0" />
     </Style>
+    <!-- The selected star uses the same raised surface as its favourite table tile. -->
+    <Style Selector="Button.icon.favourite">
+      <Setter Property="Background" Value="#242428" />
+      <Setter Property="CornerRadius" Value="6" />
+    </Style>
     <Style Selector="Button.small">
       <Setter Property="Padding" Value="11,5" />
       <Setter Property="FontSize" Value="13" />

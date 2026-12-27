@@ -95,7 +95,7 @@
                    AutoScrollToSelectedItem="False">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:GameItem">
-                <Border Classes="tile" Width="500" Margin="0,0,8,16">
+                <Border Classes="tile" Width="360" Margin="0,0,8,16">
                   <Grid RowDefinitions="Auto,Auto">
                     <!-- Match My Tables: title across the top, then a wide artwork-and-details row. -->
                     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="14,10,14,6">
@@ -109,7 +109,7 @@
                       </WrapPanel>
                     </Grid>
                     <Grid Grid.Row="1" ColumnDefinitions="190,*" Margin="14,0,14,14">
-                      <Border Grid.Column="0" Classes="tileArt" Width="190" Height="170" VerticalAlignment="Top">
+                      <Border Grid.Column="0" Classes="tileArt" Width="190" Height="150" VerticalAlignment="Top">
                         <Grid>
                           <Border Background="{StaticResource Stripes}" />
                           <TextBlock Classes="mono" Text="NO ARTWORK" HorizontalAlignment="Center" VerticalAlignment="Center"

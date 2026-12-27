@@ -41,7 +41,7 @@
   <Border Classes="tile" Classes.favourite="{Binding IsFavourite}" HorizontalAlignment="Stretch" Margin="0,0,8,16" Cursor="Arrow">
     <Grid RowDefinitions="Auto,Auto,Auto">
       <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="14,10,14,6">
-        <Button Classes="icon" Padding="6,2" BorderThickness="0" FontSize="20" VerticalAlignment="Center"
+        <Button Classes="icon" Classes.favourite="{Binding IsFavourite}" Padding="6,2" BorderThickness="0" FontSize="20" VerticalAlignment="Center"
                 Content="{Binding IsFavourite, Converter={x:Static v:Converters.Star}}"
                 Foreground="{Binding IsFavourite, Converter={x:Static v:Converters.StarBrush}}"
                 ToolTip.Tip="Favourite"

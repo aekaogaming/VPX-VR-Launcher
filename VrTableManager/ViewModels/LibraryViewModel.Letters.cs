@@ -14,7 +14,9 @@ public sealed partial class LibraryViewModel
 
     void UpdateInstalledLetters(bool alphabetical)
     {
-        ShowInstalledLetters = alphabetical && Installed.Count >= LetterRails.From;
+        var isCollection = _collections.Find(InstalledFilter) != null;
+        ShowInstalledLetters = alphabetical
+            && (Installed.Count >= LetterRails.From || (isCollection && Installed.Count > 1));
         LetterRails.Fill(InstalledLetters, Installed.Select(i => i.Title));
     }
 
