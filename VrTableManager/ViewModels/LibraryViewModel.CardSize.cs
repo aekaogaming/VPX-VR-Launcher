@@ -3,10 +3,10 @@ using VrTableManager.Services;
 
 namespace VrTableManager.ViewModels;
 
-// My Tables → SIZE: large cards (the original), medium, small, or text only (no pictures), remembered in settings.
+// My Tables → SIZE: large cards (the original), medium or small, remembered in settings.
 public sealed partial class LibraryViewModel
 {
-    public string[] CardSizes { get; } = ["Large", "Medium", "Small", "Text"];
+    public string[] CardSizes { get; } = ["Large", "Medium", "Small"];
 
     [
         ObservableProperty,
@@ -49,7 +49,7 @@ public sealed partial class LibraryViewModel
     /// <summary>Below Large, a card's buttons are just Play and MORE; the rest move into MORE's menu (narrow cards got tall otherwise).</summary>
     public bool IsCompactCards => CardSize != "Large";
 
-    /// <summary>Card width in px. Text-only cards keep the large width: without the picture, the name is what you read.</summary>
+    /// <summary>Card width in px. Card width in px.</summary>
     public double CardWidth =>
         CardSize switch
         {
@@ -64,9 +64,9 @@ public sealed partial class LibraryViewModel
             "Small" => 150,
             _ => 220,
         };
-    public bool ShowCardArt => CardSize != "Text";
+    public bool ShowCardArt => true;
 
-    /// <summary>Large cards keep their badges on the picture; on narrower ones (and text-only) they would overlap, so they get a row of their own.</summary>
+    /// <summary>Large cards keep their badges on the picture; on narrower ones () they would overlap, so they get a row of their own.</summary>
     public bool BadgesOnArt => CardSize == "Large";
     public bool BadgesInText => CardSize != "Large";
 

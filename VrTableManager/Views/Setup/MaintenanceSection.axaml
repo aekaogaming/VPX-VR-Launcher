@@ -34,6 +34,24 @@
 
         <Border Classes="panel">
           <StackPanel Spacing="10">
+            <TextBlock Classes="h2" Text="Link imported tables" />
+            <TextBlock Classes="body" Text="Finds catalog matches for VPX tables that were copied in or imported without a catalog link. Only confident matches are applied. Any remaining tables can be matched individually from their table menu." TextWrapping="Wrap" />
+            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="12">
+              <TextBlock Classes="mono" Text="{Binding App.Library.AutoLinkProgress}"
+                         IsVisible="{Binding App.Library.IsAutoLinking}" VerticalAlignment="Center" />
+              <Button Grid.Column="1" Classes="small primary" Content="AUTO-LINK TABLES"
+                      Command="{Binding App.Library.AutoLinkTablesCommand}"
+                      IsVisible="{Binding App.Library.AutoLinkableCount, Converter={x:Static v:Converters.NonZero}}"
+                      IsEnabled="{Binding !App.Library.IsAutoLinking}"
+                      ToolTip.Tip="Links imported VPX tables to a catalog version when the match is certain." />
+            </Grid>
+            <TextBlock Classes="muted" Text="No unlinked VPX tables currently need this."
+                       IsVisible="{Binding App.Library.AutoLinkableCount, Converter={x:Static v:Converters.IsZero}}" />
+          </StackPanel>
+        </Border>
+
+        <Border Classes="panel">
+          <StackPanel Spacing="10">
             <TextBlock Classes="h2" Text="Data folders" />
             <WrapPanel Margin="0,4,0,0">
               <Button Classes="small" Content="APP DATA" Margin="0,0,8,8" Command="{Binding OpenDataFolderCommand}"

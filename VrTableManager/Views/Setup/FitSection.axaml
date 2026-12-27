@@ -68,13 +68,13 @@
 
               <TextBlock Grid.Row="5" Text="Left / right" VerticalAlignment="Center" FontWeight="SemiBold" />
               <Grid Grid.Row="5" Grid.Column="1" Width="210" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4">
-                <Button Classes="small" Content="←" Command="{Binding FitHorizontalLeftCommand}" ToolTip.Tip="Move the table left" />
+                <Button Classes="small" Content="←" Command="{Binding FitHorizontalLeftCommand}" ToolTip.Tip="Shift the table horizontally to the left; this does not turn it." />
                 <TextBox Grid.Column="1" Text="{Binding FitHorizontalText}" HorizontalContentAlignment="Center" MinWidth="0" />
-                <Button Grid.Column="2" Classes="small" Content="→" Command="{Binding FitHorizontalRightCommand}" ToolTip.Tip="Move the table right" />
+                <Button Grid.Column="2" Classes="small" Content="→" Command="{Binding FitHorizontalRightCommand}" ToolTip.Tip="Shift the table horizontally to the right; this does not turn it." />
                 <Button Grid.Column="3" Classes="small" Content="×" Command="{Binding FitHorizontalCenterCommand}" ToolTip.Tip="Centre the table" />
               </Grid>
               <TextBlock Grid.Row="5" Grid.Column="2" Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap"
-                         Text="Fine-tunes the calculated horizontal position. Negative moves left, positive moves right. Start at 0 and adjust a little at a time; − and + move 1 cm (1&quot;)." />
+                         Text="Shifts the table sideways without changing its rotation. Negative moves left, positive moves right. Start at 0 and adjust a little at a time; − and + move 1 cm (1&quot;)." />
             </Grid>
             <CheckBox IsChecked="{Binding FitUseInches}" Content="Feet and inches" />
             <CheckBox IsChecked="{Binding FitResetPosition}" IsEnabled="{Binding FitIsOn}" Content="Also put the table straight ahead, where the headset centres you"
