@@ -12,15 +12,15 @@
   <DockPanel>
     <StackPanel DockPanel.Dock="Top" Margin="28,14,28,6" Spacing="10">
       <!-- Row 1: browsing controls on the left; file actions on the right. -->
-      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="10">
-        <Button Grid.Column="1" Content="⛶  COUCH MODE" Command="{Binding App.Couch.OpenCommand}" VerticalAlignment="Center"
+      <Grid ColumnDefinitions="Auto,Auto,Auto,Auto,Auto,*,Auto" ColumnSpacing="10">
+        <Button Grid.Column="0" Content="⛶  COUCH MODE" Command="{Binding App.Couch.OpenCommand}" VerticalAlignment="Center"
                 ToolTip.Tip="Full screen, to pick and play tables with a controller, a cabinet's buttons or the keyboard (F11)" />
-        <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
+        <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
           <TextBlock Classes="eyebrow" Foreground="{StaticResource Muted}" Text="SIZE" VerticalAlignment="Center" />
           <ListBox Classes="segmented" ItemsSource="{Binding CardSizes}" SelectedItem="{Binding CardSize}"
                    ToolTip.Tip="Card size: Large shows fewer, wider cards; Small fits more across" />
         </StackPanel>
-        <TextBox Grid.Column="3" Text="{Binding InstalledSearch}"
+        <TextBox Grid.Column="2" Text="{Binding InstalledSearch}"
                  Classes.active="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                  PlaceholderText="Search your tables" Width="220" VerticalContentAlignment="Center"
                  ToolTip.Tip="Name, maker, author, theme, year or ROM. Typos are fine, words can be in any order, and initials work: afm, tz, mm"
@@ -34,17 +34,17 @@
                     Command="{Binding ClearInstalledSearchCommand}" />
           </TextBox.InnerRightContent>
         </TextBox>
-        <TextBlock Grid.Column="4" Classes="mono shownCount" FontSize="14"
+        <TextBlock Grid.Column="3" Classes="mono shownCount" FontSize="14"
                    Classes.narrowed="{Binding IsInstalledNarrowed}" VerticalAlignment="Center"
                    Text="{Binding InstalledShownText}"
                    ToolTip.Tip="How many tables the search shows, of all you have installed"
                    IsVisible="{Binding InstalledTotal, Converter={x:Static v:Converters.NonZero}}" />
-        <TextBlock Grid.Column="5" Classes="mono" FontSize="14" VerticalAlignment="Center"
+        <TextBlock Grid.Column="4" Classes="mono" FontSize="14" VerticalAlignment="Center"
                    Text="{Binding InstalledSizeText, StringFormat='{}{0} on disk'}"
                    ToolTip.Tip="Disk space used by installed tables"
                    IsVisible="{Binding InstalledTotal, Converter={x:Static v:Converters.NonZero}}" />
-        <WrapPanel Grid.Column="7" HorizontalAlignment="Right" VerticalAlignment="Center" IsEnabled="{Binding IsLoaded}">
-          <Button Margin="0,0,10,0" Content="＋  ADD A TABLE" Command="{Binding AddTableFileCommand}"
+        <WrapPanel Grid.Column="6" HorizontalAlignment="Right" VerticalAlignment="Center" IsEnabled="{Binding IsLoaded}">
+          <Button Margin="0,0,10,0" Content="ADD TABLE" Command="{Binding AddTableFileCommand}"
                   ToolTip.Tip="Install a table archive or .vpx file you already downloaded yourself" />
           <Button Content="⟳  RESCAN" Command="{Binding RescanCommand}" />
         </WrapPanel>

@@ -15,7 +15,7 @@
         <!-- Source name, search and sort share the first line; the match count remains on the right. -->
         <Grid ColumnDefinitions="*,Auto">
           <WrapPanel VerticalAlignment="Center">
-            <TextBlock Classes="eyebrow" Text="VIRTUAL PINBALL SPREADSHEET"
+            <TextBlock Classes="eyebrow" Text="VIRTUAL PINBALL SPREADSHEET" FontSize="15"
                        VerticalAlignment="Center" Margin="0,0,18,8" />
             <TextBox Text="{Binding SearchText}" Classes.active="{Binding $self.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
                      PlaceholderText="Search name, maker, author, theme, year" Width="300"
@@ -37,6 +37,8 @@
               <TextBlock Classes="eyebrow" Foreground="{StaticResource Muted}" Text="SORT" VerticalAlignment="Center" />
               <ComboBox ItemsSource="{Binding CatalogSorts}" SelectedItem="{Binding CatalogSort}" Margin="0" />
             </StackPanel>
+            <Button Classes="icon" Content="⟳" FontSize="22" ToolTip.Tip="Refresh catalog"
+                    Margin="0,0,12,8" Command="{Binding RefreshCatalogCommand}" VerticalAlignment="Center" />
           </WrapPanel>
           <Border Grid.Column="1" Classes="dmd" Height="40" Margin="16,0,4,8" ClipToBounds="True" VerticalAlignment="Center">
             <Grid>
@@ -71,8 +73,6 @@
           <ComboBox Classes.active="{Binding $self.SelectedIndex, Converter={x:Static v:Converters.NonZero}}" ItemsSource="{Binding Themes}" SelectedItem="{Binding ThemeFilter}" MaxDropDownHeight="420" ToolTip.Tip="What the machine is about (Movie, Sci-Fi, Horror …)" />
           <Button Classes="small" Content="CLEAR FILTERS" Margin="0,0,10,8" VerticalAlignment="Center"
                   IsVisible="{Binding HasCatalogFilters}" Command="{Binding ClearCatalogFiltersCommand}" />
-          <Button Classes="icon" Content="⟳" ToolTip.Tip="Refresh catalog" Margin="0,0,12,8"
-                  Command="{Binding RefreshCatalogCommand}" VerticalAlignment="Center" />
           <TextBlock Classes="mono" FontSize="14" Margin="0,0,4,8" VerticalAlignment="Center" Text="{Binding CountLabel}" />
         </WrapPanel>
 
