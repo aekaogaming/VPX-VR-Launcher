@@ -16,7 +16,6 @@
         <StackPanel Orientation="Horizontal" Spacing="14" VerticalAlignment="Center"
                     ToolTip.Tip="Pick VR, Desktop or Cabinet, then hit Play. For VR, put your headset on. This window gets out of the way and comes back when the table closes, so you can pick the next one.">
           <TextBlock Classes="h2" Text="My Tables" VerticalAlignment="Center" />
-          <TextBlock Classes="eyebrow" Text="{Binding InstalledTotal, StringFormat='{}{0} INSTALLED'}" VerticalAlignment="Center" />
           <ListBox Classes="segmented" ItemsSource="{Binding App.Play.ModeChoices}" SelectedItem="{Binding App.Play.SelectedMode}" VerticalAlignment="Center">
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:PlayModeChoice">
