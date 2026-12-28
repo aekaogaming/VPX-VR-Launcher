@@ -274,6 +274,32 @@ public sealed class AppSettings
     /// </summary>
     public static string[] ConfigureCommandLine(string[] args)
     {
+        // Windows shortcuts or launchers can pass the complete Arguments field as one quoted argument
+        // (for example, ["--profile secondary"]). Accept that form as well as the normal two-argument form.
+        var expanded = new List<string>();
+        foreach (var original in args)
+        {
+            var arg = original.Trim();
+            if (arg.StartsWith("--profile ", StringComparison.OrdinalIgnoreCase)
+                || arg.StartsWith("--data-dir ", StringComparison.OrdinalIgnoreCase))
+            {
+                var separator = arg.IndexOf(' ');
+                var option = arg[..separator];
+                var value = arg[(separator + 1)..].Trim();
+                if (value.Length >= 2 && value[0] == '"' && value[^1] == '"')
+                {
+                    value = value[1..^1];
+                }
+                expanded.Add(option);
+                expanded.Add(value);
+            }
+            else
+            {
+                expanded.Add(original);
+            }
+        }
+        args = [.. expanded];
+
         string? profile = null;
         string? dataDir = null;
         var remaining = new List<string>();
