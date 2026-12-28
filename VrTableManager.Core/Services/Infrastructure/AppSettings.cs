@@ -319,7 +319,7 @@ public sealed class AppSettings
             else
             {
                 if (profile is "." or ".." || profile.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
-                    || profile.Contains('/') || profile.Contains('\'))
+                    || profile.Contains('/') || profile.Contains('\\'))
                 {
                     throw new ArgumentException("Profile names can contain letters, numbers, spaces, dots, underscores and hyphens, but cannot be folder paths.");
                 }
