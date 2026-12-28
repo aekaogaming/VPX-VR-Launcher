@@ -62,6 +62,36 @@ public class AppSettingsTests : SmokeBase
     }
 
     [Fact]
+    public void ProfileArgumentsAcceptAWholeQuotedArgumentsString()
+    {
+        var oldData = Environment.GetEnvironmentVariable("VRTM_DATA_DIR");
+        var oldProfile = Environment.GetEnvironmentVariable("VRTM_PROFILE_NAME");
+        try
+        {
+            var remaining = AppSettings.ConfigureCommandLine(["--profile secondary"]);
+            var expected = AppSettings.DataDirForProfile(
+                "secondary",
+                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
+            Check(remaining.Length == 0
+                && Environment.GetEnvironmentVariable("VRTM_DATA_DIR") == expected
+                && AppSettings.ProfileName == "secondary",
+                "a quoted shortcut arguments string still selects the named profile");
+
+            var custom = Path.Combine(Path.GetTempPath(), "vrtm custom profile");
+            remaining = AppSettings.ConfigureCommandLine([$"--data-dir \"{custom}\""]);
+            Check(remaining.Length == 0
+                && Environment.GetEnvironmentVariable("VRTM_DATA_DIR") == Path.GetFullPath(custom)
+                && AppSettings.ProfileName == "custom",
+                "a quoted custom data folder with spaces remains one path");
+        }
+        finally
+        {
+            Environment.SetEnvironmentVariable("VRTM_DATA_DIR", oldData);
+            Environment.SetEnvironmentVariable("VRTM_PROFILE_NAME", oldProfile);
+        }
+    }
+
+    [Fact]
     public void ProfileArgumentsAreConsumedBeforeAvaloniaAndSelectTheRequestedDataRoot()
     {
         var oldData = Environment.GetEnvironmentVariable("VRTM_DATA_DIR");
