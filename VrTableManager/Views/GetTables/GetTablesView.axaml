@@ -37,19 +37,20 @@
               <TextBlock Classes="eyebrow" Foreground="{StaticResource Muted}" Text="SORT" VerticalAlignment="Center" />
               <ComboBox ItemsSource="{Binding CatalogSorts}" SelectedItem="{Binding CatalogSort}" Margin="0" />
             </StackPanel>
-            <Button Classes="icon" Content="⟳" FontSize="22" Width="34" Height="34" Padding="0"
-                    HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                    ToolTip.Tip="Refresh catalog" Margin="0,0,12,8"
-                    Command="{Binding RefreshCatalogCommand}" VerticalAlignment="Center" />
           </WrapPanel>
           <Border Grid.Column="1" Classes="dmd" Height="40" Margin="16,0,4,8" ClipToBounds="True" VerticalAlignment="Center">
             <Grid>
               <Border Background="{StaticResource DmdDots}" />
-              <StackPanel Orientation="Horizontal" Spacing="10" Margin="16,0" VerticalAlignment="Center" HorizontalAlignment="Center">
+              <StackPanel Orientation="Horizontal" Spacing="10" Margin="12,0,8,0" VerticalAlignment="Center" HorizontalAlignment="Center">
                 <TextBlock Classes="dmd" FontSize="26" VerticalAlignment="Center"
                            Text="{Binding MatchCount, StringFormat='{}{0:N0}'}" />
                 <TextBlock Classes="dmd" FontSize="13" LetterSpacing="2" VerticalAlignment="Center"
                            Text="{Binding TotalCount, StringFormat='TABLES MATCH · OF {0:N0}'}" />
+                <Button Classes="icon" Background="Transparent" BorderThickness="0" Padding="0" Width="32" Height="32"
+                        HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
+                        ToolTip.Tip="Refresh catalog" Command="{Binding RefreshCatalogCommand}">
+                  <TextBlock Classes="dmd" FontSize="22" Text="⟳" VerticalAlignment="Center" />
+                </Button>
               </StackPanel>
             </Grid>
           </Border>
