@@ -247,30 +247,10 @@
               <MenuFlyout Placement="BottomEdgeAlignedLeft">
                 <!-- Grouped: playing in the other modes, card actions, add-ons, artwork,
                      the table's own settings, then folders and pages. Each group is a sub-menu. -->
-                <MenuItem Header="Play in VR" Command="{Binding Owner.Play.PlayVrCommand}" CommandParameter="{Binding}">
-                <MenuItem.IsVisible>
-                  <MultiBinding Converter="{x:Static BoolConverters.And}">
-                    <Binding Path="CanPlay" />
-                    <Binding Path="Owner.Play.ShowPlayVr" />
-                  </MultiBinding>
-                </MenuItem.IsVisible>
-                </MenuItem>
-                <MenuItem Header="Play on desktop" Command="{Binding Owner.Play.PlayDesktopCommand}" CommandParameter="{Binding}">
-                <MenuItem.IsVisible>
-                  <MultiBinding Converter="{x:Static BoolConverters.And}">
-                    <Binding Path="CanPlayDesktop" />
-                    <Binding Path="Owner.Play.ShowPlayDesktop" />
-                  </MultiBinding>
-                </MenuItem.IsVisible>
-                </MenuItem>
-                <MenuItem Header="Play on cabinet" Command="{Binding Owner.Play.PlayCabinetCommand}" CommandParameter="{Binding}">
-                <MenuItem.IsVisible>
-                  <MultiBinding Converter="{x:Static BoolConverters.And}">
-                    <Binding Path="CanPlay" />
-                    <Binding Path="Owner.Play.ShowPlayCabinet" />
-                  </MultiBinding>
-                </MenuItem.IsVisible>
-                </MenuItem>
+                <MenuItem Header="Play in VR" IsVisible="{Binding CanPlay}" Command="{Binding Owner.Play.PlayVrCommand}" CommandParameter="{Binding}" />
+                <MenuItem Header="Play on desktop" IsVisible="{Binding CanPlayDesktop}" Command="{Binding Owner.Play.PlayDesktopCommand}" CommandParameter="{Binding}" />
+                <MenuItem Header="Play on cabinet" IsVisible="{Binding CanPlay}" Command="{Binding Owner.Play.PlayCabinetCommand}" CommandParameter="{Binding}" />
+                
                 <MenuItem Header="Add ROM…" IsVisible="{Binding IsVpx}" Command="{Binding Owner.Roms.AddRomCommand}" CommandParameter="{Binding}" />
                 <MenuItem Header="ROM">
                 <MenuItem.IsVisible>
