@@ -1,6 +1,7 @@
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Markup.Xaml;
+using Avalonia.Media;
 using Avalonia.Threading;
 using VrTableManager.Services;
 using VrTableManager.Views;
@@ -9,7 +10,67 @@ namespace VrTableManager;
 
 public partial class App : Application
 {
-    public override void Initialize() => AvaloniaXamlLoader.Load(this);
+    public override void Initialize()
+    {
+        AvaloniaXamlLoader.Load(this);
+
+        // The original profile keeps the established cabinet-black and amber theme.
+        // Only the explicitly named secondary profile receives Dark Emerald.
+        if (AppSettings.ProfileName.Equals("secondary", StringComparison.OrdinalIgnoreCase))
+        {
+            ApplyDarkEmeraldTheme();
+        }
+    }
+
+    void ApplyDarkEmeraldTheme()
+    {
+        SetBrush("Bg", "#0B1411");
+        SetBrush("Surface", "#111F19");
+        SetBrush("SurfaceHi", "#1A2C23");
+        SetBrush("Line", "#294238");
+        SetBrush("LineHi", "#3B5B4B");
+        SetBrush("Text", "#EEF7F1");
+        SetBrush("Muted", "#9DB7A8");
+
+        // Emerald replaces the cabinet's amber lamps and orange DMD in this profile only.
+        SetBrush("Lamp", "#39C98A");
+        SetBrush("LampSoft", "#2639C98A");
+        SetBrush("Dmd", "#53D69A");
+        SetBrush("DmdPanel", "#07140E");
+        SetBrush("Green", "#55C98B");
+        SetBrush("Orange", "#67D6A0");
+
+        if (Resources["BgColor"] is Color)
+        {
+            Resources["BgColor"] = Color.Parse("#0B1411");
+        }
+
+        SetGradient("Chrome", "#D5F4E3", "#8CCBA8", "#5E9F7C", "#B5E5C9");
+        SetGradient("ChromeHot", "#F0FFF6", "#B9F0D0", "#83CBA3", "#D9F7E5");
+        SetGradient("Stripes", "#14251C", "#14251C", "#101D16", "#101D16");
+        SetGradient("CardFade", "#000B1411", "#E60B1411");
+    }
+
+    void SetBrush(string key, string hex)
+    {
+        if (Resources[key] is SolidColorBrush brush)
+        {
+            brush.Color = Color.Parse(hex);
+        }
+    }
+
+    void SetGradient(string key, params string[] colors)
+    {
+        if (Resources[key] is not LinearGradientBrush gradient)
+        {
+            return;
+        }
+
+        for (var i = 0; i < Math.Min(colors.Length, gradient.GradientStops.Count); i++)
+        {
+            gradient.GradientStops[i].Color = Color.Parse(colors[i]);
+        }
+    }
 
     public override void OnFrameworkInitializationCompleted()
     {
