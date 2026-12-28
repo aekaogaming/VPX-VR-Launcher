@@ -146,7 +146,7 @@ public partial class MainWindow : Window, IUiHost
         {
             // Downloads running? Ask first; if closing anyway, they're offered again next launch.
             var running = _vm.Downloads.RunningJobCount;
-            if (!_closeConfirmed && running > 0 && !_vm.AppUpdates.ClosingForUpdate)
+            if (!_closeConfirmed && running > 0)
             {
                 e.Cancel = true;
                 var pick = await ChoiceAsync(
