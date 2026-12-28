@@ -6,7 +6,7 @@ using VrTableManager.Services;
 
 namespace VrTableManager.ViewModels;
 
-/// <summary>One kind of add-on on a table card (PuP pack, DMD colours or AltSound): what the catalog has, what's installed, updates.</summary>
+/// <summary>One kind of add-on on a table: what the catalog has and what's installed.</summary>
 public sealed partial class AddonSlot : ObservableObject
 {
     public AddonSlot(InstalledItem item, AddonKind kind)
@@ -69,9 +69,6 @@ public sealed partial class AddonSlot : ObservableObject
     ]
     public partial AddonState State { get; set; } = AddonState.None;
 
-    /// <summary>A newer catalog version of the installed one.</summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasUpdate), nameof(Status))]
-    public partial AddonUpdate? Update { get; set; }
 
     /// <summary>
     /// A pack you already have can be added from its archive or folder (a table in its own folder; colours and
@@ -86,7 +83,6 @@ public sealed partial class AddonSlot : ObservableObject
 
     public bool HasChoices => Choices.Count > 0;
     public bool IsInstalled => State.IsInstalled;
-    public bool HasUpdate => Update != null;
     public bool ShowButton => HasChoices || IsInstalled || (CanAddFile && ScriptWantsIt);
     public string FileMenuHeader =>
         IsInstalled
@@ -99,8 +95,7 @@ public sealed partial class AddonSlot : ObservableObject
 
     /// <summary>"DMD colours v2.0 installed (Serum)" / "AltSound: new version v1.0 → v1.1" / "" (none).</summary>
     public string Status =>
-        Update is { } u ? $"{Name}: new version {u.Label}"
-        : State.Tracked is { } t
+        State.Tracked is { } t
             ? $"{Name}{(t.Version is { } v ? " v" + v.Trim().TrimStart('v', 'V') : "")} installed"
                 + (t.MediaOnly ? " (media only)" : "")
                 + Format(t.Location)

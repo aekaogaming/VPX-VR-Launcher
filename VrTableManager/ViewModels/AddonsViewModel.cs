@@ -8,14 +8,9 @@ namespace VrTableManager.ViewModels;
 // Add-ons from the catalog, each into the table's own folder where VPX 10.8.1's plugins look (My Tables → PUP,
 // COLOUR DMD, ALTSOUND, BACKGLASS): PuP packs (pupvideos\), DMD colorizations (serum\ or vni\), AltSound (altsound\)
 // and the .directb2s backglass (beside the .vpx, named like it).
-// Tracked in the table's vrtm.json so a new catalog version shows as an update.
+// The installed files are recorded in the table's vrtm.json.
 public sealed partial class AddonsViewModel(MainViewModel app) : ChildViewModel(app)
 {
-    [ObservableProperty]
-    public partial int AddonUpdateCount { get; set; }
-
-    [ObservableProperty]
-    public partial string AddonUpdateText { get; set; } = "Not checked yet.";
 
     IReadOnlyList<AddonChoice> ChoicesFor(AddonSlot slot)
     {
@@ -70,7 +65,7 @@ public sealed partial class AddonsViewModel(MainViewModel app) : ChildViewModel(
         }
     }
 
-    /// <summary>Catalog add-ons and their updates for every card (from the loaded catalog; cheap).</summary>
+    /// <summary>Refreshes available catalog choices; it does not check for newer add-on versions.</summary>
     internal void ApplyAddons()
     {
         if (App.Catalog.AllGames.Count == 0)
@@ -78,73 +73,18 @@ public sealed partial class AddonsViewModel(MainViewModel app) : ChildViewModel(
             return;
         }
 
-        var updates = Addons.FindUpdates(
-            App.Library.AllInstalled.Select(i => i.Table),
-            App.Catalog.AllGames,
-            Settings
-        );
         foreach (var item in App.Library.AllInstalled)
         {
             foreach (var slot in item.Addons)
             {
                 slot.Choices = ChoicesFor(slot);
-                slot.Update = updates.FirstOrDefault(u =>
-                    u.Kind == slot.Kind
-                    && string.Equals(
-                        u.Table.TablePath,
-                        item.Table.TablePath,
-                        StringComparison.OrdinalIgnoreCase
-                    )
-                );
             }
         }
-
-        AddonUpdateCount = updates.Count;
-        var tracked = App.Library.AllInstalled.Sum(i =>
-            Enum.GetValues<AddonKind>().Count(k => Addons.Record(i.Table, k) != null)
-        );
-        AddonUpdateText = updates.Count switch
-        {
-            0 when tracked == 0 =>
-                "No PuP packs, DMD colours, AltSound or backglasses installed from the catalog yet.",
-            0 => tracked == 1
-                ? "Your add-on is up to date."
-                : $"All {tracked} add-ons are up to date.",
-            1 => "1 add-on has a newer version.",
-            _ => $"{updates.Count} add-ons have newer versions.",
-        };
     }
 
     [RelayCommand(AllowConcurrentExecutions = true)]
     Task GetAddon(AddonChoice choice) =>
         GetAddonAsync(choice.Slot.Kind, choice.Slot.Item.Table, choice.Game, choice.File);
-
-    [RelayCommand(AllowConcurrentExecutions = true)]
-    Task UpdateAddon(AddonSlot slot) =>
-        slot.Update is { } u ? GetAddonAsync(u.Kind, u.Table, u.Game, u.File) : Task.CompletedTask;
-
-    [RelayCommand]
-    internal async Task UpdateAllAddonsAsync()
-    {
-        // Every table's started at once, each download waiting its turn in the download queue (Setup → "Downloads
-        // at once"). One table's add-ons go one after another, as a table takes one job at a time (a second would
-        // be skipped as busy).
-        var byTable = App
-            .Library.AllInstalled.Select(i =>
-                i.Addons.Select(s => s.Update).OfType<AddonUpdate>().ToList()
-            )
-            .Where(us => us.Count > 0)
-            .ToList();
-        await Task.WhenAll(
-            byTable.Select(async updates =>
-            {
-                foreach (var u in updates)
-                {
-                    await GetAddonAsync(u.Kind, u.Table, u.Game, u.File);
-                }
-            })
-        );
-    }
 
     async Task GetAddonAsync(AddonKind kind, InstalledTable table, VpsGame game, VpsFile file)
     {
@@ -193,7 +133,7 @@ public sealed partial class AddonsViewModel(MainViewModel app) : ChildViewModel(
 
     /// <summary>
     /// PUP → "Install from a file you downloaded…": a pack you already have, without going to its page. Which
-    /// catalog entry it is (one click) keeps update checks working; "Not listed" installs it untracked by version.
+    /// catalog entry it is (one click) keeps its catalog association; "Not listed" installs it without one.
     /// </summary>
     [RelayCommand(AllowConcurrentExecutions = true)]
     async Task InstallAddonFileAsync(AddonSlot slot)

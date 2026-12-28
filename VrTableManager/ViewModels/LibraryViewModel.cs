@@ -664,7 +664,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
 
     partial void OnInstalledSortChanged(string value) => FilterInstalled();
 
-    /// <summary>Fills the My Tables grid from the scan, and refreshes what each table has waiting (updates, add-ons, rules).</summary>
+    /// <summary>Fills the My Tables grid from the scan, and refreshes catalog metadata, add-ons and rules.</summary>
     internal void ShowInstalled()
     {
         foreach (var item in _allInstalled)
@@ -672,7 +672,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             item.PictureChanged(); // the catalog may have loaded or changed since the card was made
         }
         FilterInstalled();
-        ApplyTableUpdates();
+        ApplyLibraryMetadata();
     }
 
     /// <summary>
@@ -791,31 +791,6 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
     }
 
     [RelayCommand]
-    void ToggleTableUpdateTracking(InstalledItem item)
-    {
-        if (item.IsBusy)
-        {
-            return;
-        }
-
-        var trackUpdates = item.Table.Manifest.TrackUpdates;
-        item.Table.Manifest.TrackUpdates = !trackUpdates;
-        try
-        {
-            TableInstaller.SaveManifest(item.Table);
-        }
-        catch (Exception e)
-        {
-            item.Table.Manifest.TrackUpdates = trackUpdates;
-            App.Status.Text = "Couldn't save update tracking: " + e.Message;
-            return;
-        }
-
-        item.UpdateTrackingChanged();
-        ApplyTableUpdates();
-    }
-
-    [RelayCommand]
     void SetVrBackglass(VrBackglassChoice choice)
     {
         var item = choice.Item;
@@ -909,7 +884,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             return;
         }
 
-        // An update, add-on or ROM job on this table rewrites its vrtm.json from what it read at the start, which
+        // An add-on or ROM job on this table rewrites its vrtm.json from what it read at the start, which
         // would undo the new name: wait for it. A rescan may also have replaced the table while the box was open,
         // so everything below reads the current one.
         var table = item.Table;
@@ -948,7 +923,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
     [RelayCommand]
     async Task RemoveAsync(InstalledItem item)
     {
-        // A ROM fetch, update, add-on or recording for this table would write into the folder as it goes.
+        // A ROM fetch, add-on or recording for this table would write into the folder as it goes.
         var busyText =
             $"{item.Title} has a job running (see Downloads): wait for it, or cancel it, then remove the table.";
         if (App.Status.IsBusy(item.Table.TablePath))

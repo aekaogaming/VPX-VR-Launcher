@@ -68,19 +68,7 @@ public sealed partial class InstalledItem : ObservableObject
     /// <summary>For the card's menu: flyouts sit outside the window's visual tree, so they bind commands through this.</summary>
     public MainViewModel? Owner { get; }
     public bool IsVpx => Table.IsVpx;
-    public bool CanTrackUpdates => CanRename && Table.Manifest.TableFileId != "";
-    public bool IsUpdateTrackingOff =>
-        Table.Manifest.TableFileId != "" && !Table.Manifest.TrackUpdates;
     public bool IsUnlinked => Table.Manifest.TableFileId == "" && Table.IsVpx;
-    public string UpdateTrackingMenuHeader =>
-        Table.Manifest.TrackUpdates ? "Turn off update tracking" : "Turn on update tracking";
-
-    public void UpdateTrackingChanged()
-    {
-        OnPropertyChanged(nameof(UpdateTrackingMenuHeader));
-        OnPropertyChanged(nameof(IsUpdateTrackingOff));
-    }
-
     // ---- Disk use and per-table render scale ----
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(DiskInfo))]
@@ -148,7 +136,7 @@ public sealed partial class InstalledItem : ObservableObject
     /// False while the card shows what was saved last time and the table's folder hasn't been read yet: only Play
     /// works, as anything that changes files could undo what changed since.
     /// </summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanRename), nameof(CanTrackUpdates))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(CanRename))]
     public partial bool IsChecked { get; set; } = true;
 
     /// <summary>The picture the card had last time, shown until the catalog has loaded.</summary>
@@ -447,12 +435,6 @@ public sealed partial class InstalledItem : ObservableObject
             : t.ToString("d MMM yyyy");
     }
 
-    /// <summary>Set by the view model when VPS lists a newer version of this table.</summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasUpdate), nameof(UpdateLabel))]
-    public partial TableUpdate? Update { get; set; }
-
-    public bool HasUpdate => Update != null;
-    public string UpdateLabel => Update is { } u ? $"New version: {u.Label}" : "";
 }
 
 /// <summary>A rules page in a table card's RULES menu.</summary>

@@ -35,7 +35,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
     public HeadsetViewModel Headset { get; }
     public FitViewModel Fit { get; }
     public GraphicsViewModel Graphics { get; }
-    public AppUpdateViewModel AppUpdates { get; }
     public MaintenanceViewModel Maintenance { get; }
     public LeaderboardsViewModel Leaderboards { get; }
 
@@ -62,7 +61,6 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
             Headset = new(this),
             Fit = new(this),
             Graphics = new(this),
-            AppUpdates = new(this),
             Maintenance = new(this),
             Leaderboards = new(this),
         ];
@@ -135,7 +133,7 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         }
     }
 
-    /// <summary>The new-version and resume-downloads questions, once, when the catalog is current.</summary>
+    /// <summary>The resume-download question, once, when the catalog is current.</summary>
     internal void OfferStartupPrompts()
     {
         if (!_offeredResume)
@@ -202,23 +200,9 @@ public sealed partial class MainViewModel : ObservableObject, IAsyncDisposable
         RefreshSetupStatus();
     }
 
-    // ---- Startup prompts: a new app version, then downloads left from last time ----
+    // ---- Downloads left from last time ----
 
-    /// <summary>One dialog at a time: a new app version first (updating closes the app), then unfinished downloads.</summary>
-    async Task StartupPromptsAsync()
-    {
-        try
-        {
-            await AppUpdates.StartupAppUpdateAsync();
-        }
-        catch
-        { /* never block the resume offer */
-        }
-        if (!AppUpdates.IsUpdatingApp)
-        {
-            await OfferResumeAsync();
-        }
-    }
+    async Task StartupPromptsAsync() => await OfferResumeAsync();
 
     /// <summary>Downloads still in the saved queue are offered again after the catalog loads.</summary>
     async Task OfferResumeAsync()

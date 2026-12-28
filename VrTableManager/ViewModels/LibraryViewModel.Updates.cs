@@ -6,91 +6,32 @@ using VrTableManager.Services;
 
 namespace VrTableManager.ViewModels;
 
-// My Tables: newer catalog versions of installed tables, and their rule sheets.
+// My Tables: catalog metadata and rule sheets.
 public sealed partial class LibraryViewModel
 {
-    [ObservableProperty]
-    public partial int TableUpdateCount { get; set; }
-
-    [ObservableProperty]
-    public partial string TableUpdateText { get; set; } = "Checking after the catalog loads…";
-
-    /// <summary>Table updates come from the already-loaded catalog, so this is free to call often.</summary>
-    internal void ApplyTableUpdates()
+    /// <summary>Refreshes catalog metadata, add-on choices and rules without checking for newer versions.</summary>
+    internal void ApplyLibraryMetadata()
     {
         if (App.Catalog.AllGames.Count == 0)
         {
             return;
         }
 
-        var updates = TableUpdates
-            .Find(_allInstalled.Select(i => i.Table), App.Catalog.AllGames)
-            .ToDictionary(u => u.Table.TablePath, StringComparer.OrdinalIgnoreCase);
         foreach (var item in _allInstalled)
         {
-            item.Update = updates.GetValueOrDefault(item.Table.TablePath);
             item.RomSource = App.Roms.FindRomSource(item.Table);
             item.HasSternSource = App.Roms.IsSternTable(item.Table);
             item.RemixChoices = App.Catalog.RemixChoicesFor(item);
         }
-        TableUpdateCount = updates.Count;
-        // Only tables linked to a catalog version (installed from the catalog, AUTO-LINK, Fix table match) can be
-        // checked. Say how many others there are, or 18 of 381 reads as "all 18".
-        var tracked = _allInstalled.Count(i =>
-            i.Table.Manifest.TableFileId != "" && i.Table.Manifest.TrackUpdates
-        );
-        var notTracking = _allInstalled.Count(i =>
-            i.Table.Manifest.TableFileId != "" && !i.Table.Manifest.TrackUpdates
-        );
-        var untracked = UnlinkedCount = _allInstalled.Count(IsUnlinked);
+        UnlinkedCount = _allInstalled.Count(IsUnlinked);
         AutoLinkableCount = _allInstalled.Count(i => IsUnlinked(i) && i.Table.IsVpx && i.CanRename);
-        var others =
-            untracked == 0 ? ""
-            : untracked == 1
-                ? " 1 other table isn't linked to a catalog version, so it can't be checked."
-            : $" {untracked} other tables aren't linked to a catalog version, so they can't be checked.";
-        others += notTracking switch
-        {
-            0 => "",
-            1 => " Update tracking is off for 1 linked table.",
-            _ => $" Update tracking is off for {notTracking} linked tables.",
-        };
-        TableUpdateText = updates.Count switch
-        {
-            0 when tracked == 0 && notTracking > 0 => (
-                notTracking == 1
-                    ? "Update tracking is off for your 1 linked table."
-                    : $"Update tracking is off for all {notTracking} linked tables."
-            )
-                + (
-                    untracked == 0 ? ""
-                    : untracked == 1
-                        ? " 1 other table isn't linked to a catalog version, so it can't be checked."
-                    : $" {untracked} other tables aren't linked to a catalog version, so they can't be checked."
-                ),
-            0 when tracked == 0 => untracked == 0 ? "No tables installed from the catalog yet."
-            : untracked == 1
-                ? "Your table isn't linked to a catalog version, so it can't be checked."
-            : $"None of your {untracked} tables are linked to a catalog version, so they can't be checked.",
-            0 => (
-                tracked == 1
-                    ? "Your 1 linked table with update tracking on is up to date."
-                    : $"All {tracked} linked tables with update tracking on are up to date."
-            ) + others,
-            // Name them when they fit on the line; SHOW THEM lists them all either way.
-            1 => $"{updates.Values.First().Table.Manifest.GameName} has a newer version.",
-            <= 3 =>
-                $"{string.Join(", ", updates.Values.Select(u => u.Table.Manifest.GameName).Order())} have newer versions.",
-            _ => $"{updates.Count} tables have newer versions.",
-        };
         App.Addons.ApplyAddons();
         ApplyRules();
-
     }
 
     // ---- AUTO-LINK: tables that didn't come from the catalog (Import tables, copied in by hand) ----
 
-    /// <summary>VPX tables with no catalog version, so update checks skip them.</summary>
+    /// <summary>VPX tables that still need a catalog match.</summary>
     [ObservableProperty]
     public partial int UnlinkedCount { get; set; }
 
@@ -137,7 +78,7 @@ public sealed partial class LibraryViewModel
         try
         {
             await _gameLinking;
-            // Tables with a job running (update, add-on, ROM, Fix table match) are left alone: the job saves
+            // Tables with a job running (add-on, ROM, Fix table match) are left alone: the job saves
             // vrtm.json from what it read at its start, and would undo the link, or this would undo its work.
             var tables = _allInstalled
                 .Select(i => i.Table)
@@ -204,7 +145,7 @@ public sealed partial class LibraryViewModel
             {
                 RefreshTable([.. changed]); // re-reads vrtm.json and pictures
             }
-            ApplyTableUpdates();
+            ApplyLibraryMetadata();
             AutoLinkProgress = "";
 
             var left = _allInstalled.Where(IsUnlinked).ToList();
@@ -215,8 +156,8 @@ public sealed partial class LibraryViewModel
                 (
                     linked == 0 ? "No more tables could be linked surely."
                     : linked == 1
-                        ? "Linked 1 table to its catalog version: it's checked for updates now."
-                    : $"Linked {linked} tables to their catalog versions: they're checked for updates now."
+                        ? "Linked 1 table to its catalog entry."
+                    : $"Linked {linked} tables to their catalog entries."
                 )
                 + (
                     left.Count == 0
@@ -230,14 +171,13 @@ public sealed partial class LibraryViewModel
                                             ? "It's linked to its game"
                                             : "They're all linked to their game"
                                     )
-                                        + ", so pictures, add-ons and ROMs work: only update checks need the version. "
+                                        + ", so pictures, add-ons and ROMs can be matched. "
                                 : (
                                     gameOnly == 1
                                         ? "1 of them is linked to its game"
                                         : $"{gameOnly} of them are linked to their game"
                                 )
-                                    + ", so pictures, add-ons and ROMs work: only update "
-                                    + "checks need the version. "
+                                    + ", so pictures, add-ons and ROMs can be matched. "
                             )
                             + "AUTO-LINK only links VPX tables, and only when the author and version in the file point "
                             + "to one catalog table clearly."
@@ -298,30 +238,4 @@ public sealed partial class LibraryViewModel
         }
     }
 
-    [RelayCommand(AllowConcurrentExecutions = true)]
-    async Task UpdateTableAsync(InstalledItem item)
-    {
-        if (item.Update is not { } u)
-        {
-            return;
-        }
-
-        await App.Catalog.InstallAsync(u.Game, u.File, u.Table);
-    }
-
-    [RelayCommand]
-    internal async Task UpdateAllTablesAsync()
-    {
-        // All started at once: each waits its turn in the download queue (Setup → "Downloads at once"), shared
-        // with anything else you start meanwhile. Each table has one update, so they can't collide, except that a
-        // VPU Remix is made by patching its base table's file: remixes go once the tables they patch are updated,
-        // so a patch never reads a base that's being replaced.
-        var updates = _allInstalled.Select(i => i.Update).OfType<TableUpdate>().ToList();
-        static bool IsRemixUpdate(TableUpdate u) =>
-            VpuRemix.IsRemix(u.File) || VpuRemix.IsRemix(u.Table.Manifest);
-        Task InstallAll(IEnumerable<TableUpdate> us) =>
-            Task.WhenAll(us.Select(u => App.Catalog.InstallAsync(u.Game, u.File, u.Table)));
-        await InstallAll(updates.Where(u => !IsRemixUpdate(u)));
-        await InstallAll(updates.Where(IsRemixUpdate));
-    }
 }

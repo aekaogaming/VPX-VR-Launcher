@@ -754,13 +754,13 @@ public sealed partial class VpxViewModel(MainViewModel app) : ChildViewModel(app
 
     async Task OfferToLinkAsync(int copied)
     {
-        // Copied tables have no catalog version, so no update checks: offer to link them.
+        // Copied tables may need catalog metadata: offer to link them.
         if (
             copied > 0
             && App.Catalog.AllGames.Count > 0
             && await Ui.ChoiceAsync(
                 "Link the copied tables?",
-                $"Copied tables aren't linked to the catalog, so they aren't checked for updates. AUTO-LINK links each "
+                $"Copied tables aren't linked to the catalog, so their pictures, add-ons and ROM details may be missing. AUTO-LINK links each "
                     + "one it's sure of to its catalog version, from the author and version in its file name and "
                     + "Table Info, and lists the rest for you to link with ⋯ → Fix table match…. You can run it later "
                     + "from Setup → Visual Pinball X.",
