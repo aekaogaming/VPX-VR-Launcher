@@ -152,7 +152,7 @@ public static class SharedTablesLock
             .ToList();
         if (roots.Count == 0)
         {
-            roots.Add(Directory.Exists(full) ? full : Path.GetDirectoryName(full)!);
+            roots.Add(Path.GetDirectoryName(full)!);
         }
         return Acquire(roots, cancellationToken);
     }
