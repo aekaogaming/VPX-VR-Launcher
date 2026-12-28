@@ -38,22 +38,31 @@
               <ComboBox ItemsSource="{Binding CatalogSorts}" SelectedItem="{Binding CatalogSort}" Margin="0" />
             </StackPanel>
           </WrapPanel>
-          <Border Grid.Column="1" Classes="dmd" Height="40" Margin="16,0,4,8" ClipToBounds="True" VerticalAlignment="Center">
-            <Grid>
-              <Border Background="{StaticResource DmdDots}" />
-              <StackPanel Orientation="Horizontal" Spacing="10" Margin="12,0,8,0" VerticalAlignment="Center" HorizontalAlignment="Center">
-                <TextBlock Classes="dmd" FontSize="26" VerticalAlignment="Center"
-                           Text="{Binding MatchCount, StringFormat='{}{0:N0}'}" />
-                <TextBlock Classes="dmd" FontSize="13" LetterSpacing="2" VerticalAlignment="Center"
-                           Text="{Binding TotalCount, StringFormat='TABLES MATCH · OF {0:N0}'}" />
-                <Button Classes="icon" Background="Transparent" BorderThickness="0" Padding="0" Width="32" Height="32"
+          <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6" Margin="16,0,4,8" VerticalAlignment="Center">
+            <Border Classes="dmd" Width="44" Height="40" ClipToBounds="True" VerticalAlignment="Center">
+              <Grid>
+                <Border Background="{StaticResource DmdDots}" />
+                <Button Classes="icon" Background="Transparent" BorderBrush="Transparent" BorderThickness="0"
+                        Padding="0" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
                         HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                         ToolTip.Tip="Refresh catalog" Command="{Binding RefreshCatalogCommand}">
-                  <TextBlock Classes="dmd" FontSize="22" Text="⟳" VerticalAlignment="Center" />
+                  <TextBlock Classes="dmd" FontSize="22" Text="⟳"
+                             HorizontalAlignment="Center" VerticalAlignment="Center" />
                 </Button>
-              </StackPanel>
-            </Grid>
-          </Border>
+              </Grid>
+            </Border>
+            <Border Classes="dmd" Height="40" ClipToBounds="True" VerticalAlignment="Center">
+              <Grid>
+                <Border Background="{StaticResource DmdDots}" />
+                <StackPanel Orientation="Horizontal" Spacing="10" Margin="16,0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                  <TextBlock Classes="dmd" FontSize="26" VerticalAlignment="Center"
+                             Text="{Binding MatchCount, StringFormat='{}{0:N0}'}" />
+                  <TextBlock Classes="dmd" FontSize="13" LetterSpacing="2" VerticalAlignment="Center"
+                             Text="{Binding TotalCount, StringFormat='TABLES MATCH · OF {0:N0}'}" />
+                </StackPanel>
+              </Grid>
+            </Border>
+          </StackPanel>
         </Grid>
 
         <!-- Remaining catalog filters stay on their own row and wrap on narrow windows. -->

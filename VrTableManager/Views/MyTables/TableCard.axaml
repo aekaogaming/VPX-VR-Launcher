@@ -40,12 +40,16 @@
 
   <Border Classes="tile" Classes.favourite="{Binding IsFavourite}" HorizontalAlignment="Stretch" Margin="0,0,8,16" Cursor="Arrow">
     <Grid RowDefinitions="Auto,Auto,Auto">
-      <Grid Grid.Row="0" ColumnDefinitions="Auto,*" Margin="14,10,14,6">
-        <Button Classes="icon" Classes.favourite="{Binding IsFavourite}" Width="34" Height="30" Padding="0" BorderThickness="0" FontSize="23" VerticalAlignment="Center" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
-                Content="{Binding IsFavourite, Converter={x:Static v:Converters.Star}}"
-                Foreground="{Binding IsFavourite, Converter={x:Static v:Converters.StarBrush}}"
+      <Grid Grid.Row="0" ColumnDefinitions="26,*" Margin="14,10,14,6">
+        <Button Classes="icon" Classes.favourite="{Binding IsFavourite}" Width="26" Height="28" Padding="0" BorderThickness="0"
+                VerticalAlignment="Center" HorizontalAlignment="Center"
+                HorizontalContentAlignment="Center" VerticalContentAlignment="Center"
                 ToolTip.Tip="Favourite"
-                Command="{Binding Owner.Library.ToggleFavouriteCommand}" CommandParameter="{Binding}" />
+                Command="{Binding Owner.Library.ToggleFavouriteCommand}" CommandParameter="{Binding}">
+          <TextBlock FontSize="24" Text="{Binding IsFavourite, Converter={x:Static v:Converters.Star}}"
+                     Foreground="{Binding IsFavourite, Converter={x:Static v:Converters.StarBrush}}"
+                     HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Button>
         <TextBlock Grid.Column="1" Classes="title" Text="{Binding Title}" TextWrapping="Wrap"
                    VerticalAlignment="Center" ToolTip.Tip="{Binding Title}" Foreground="White" />
       </Grid>
