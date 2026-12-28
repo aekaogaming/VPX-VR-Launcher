@@ -1,13 +1,13 @@
 namespace VrTableManager.Services;
 
 /// <summary>
-/// Cross-process coordination for operations that change the shared table library. The lock file stays in each
+/// Cross-process coordination for operations that change the shared table library. The lock file sits beside each
 /// table root; exclusivity comes from the open FileStream, not the file's existence, so a crash cannot leave a
 /// permanently-held lock. Nested operations in the same async flow reuse the existing lease.
 /// </summary>
 public static class SharedTablesLock
 {
-    const string LockFileName = ".vrtm-shared.lock";
+    const string LockFileSuffix = ".vrtm-shared.lock";
     static readonly AsyncLocal<LeaseContext?> Current = new();
     static readonly TimeSpan WaitLimit = TimeSpan.FromMinutes(2);
 
@@ -85,7 +85,7 @@ public static class SharedTablesLock
                 }
 
                 Directory.CreateDirectory(root);
-                var lockPath = Path.Combine(root, LockFileName);
+                var lockPath = root + LockFileSuffix;
                 var started = DateTime.UtcNow;
                 var limit = waitLimit ?? WaitLimit;
                 while (true)
