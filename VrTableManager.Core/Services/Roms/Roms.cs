@@ -741,6 +741,7 @@ public static class RomInstaller
     /// </summary>
     public static List<string> Install(string downloaded, InstalledTable table, string romName)
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(table);
         var romsDir = Path.Combine(table.Folder, "pinmame", "roms");
         Directory.CreateDirectory(romsDir);
         var ext = Path.GetExtension(downloaded).ToLowerInvariant();
@@ -820,6 +821,7 @@ public static class RomInstaller
         string romName
     )
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(table);
         if (downloads.Count == 1)
         {
             return Install(downloads[0], table, romName);

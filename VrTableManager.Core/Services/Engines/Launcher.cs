@@ -20,11 +20,7 @@ public static class Launcher
             ?? throw new InvalidOperationException(
                 "Visual Pinball X isn't installed yet (Setup tab)."
             );
-        var psi = new ProcessStartInfo(exe)
-        {
-            WorkingDirectory = Path.GetDirectoryName(exe)!,
-            UseShellExecute = false,
-        };
+        var psi = VpxStartInfo(exe);
         // First, so everything after reads the table as it will be played.
         var pinemhi = PinemhiLaunch.Prepare(s, tablePath, table, vr, PlayLog.Log);
         if (!s.ApplyVpxSettings)
@@ -120,10 +116,39 @@ public static class Launcher
         VpxSetup.FindExe(s) is { } exe
         && File.Exists(Path.Combine(Path.GetDirectoryName(exe)!, "docs", "Frontend.md"));
 
-    /// <summary>A VPX is open: a second one would share, and overwrite, the file the first runs with.</summary>
-    public static bool IsVpxRunning(AppSettings s) =>
-        VpxSetup.FindExe(s) is { } exe
-        && Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exe)).Length > 0;
+    /// <summary>The configured VPX installation is open; another, separate installation may run at the same time.</summary>
+    public static bool IsVpxRunning(AppSettings s)
+    {
+        if (VpxSetup.FindExe(s) is not { } exe)
+        {
+            return false;
+        }
+        var expected = Path.GetFullPath(exe);
+        foreach (var process in Process.GetProcessesByName(Path.GetFileNameWithoutExtension(exe)))
+        {
+            using (process)
+            {
+                try
+                {
+                    var actual = process.MainModule?.FileName;
+                    if (!string.IsNullOrWhiteSpace(actual)
+                        && string.Equals(Path.GetFullPath(actual), expected, StringComparison.OrdinalIgnoreCase))
+                    {
+                        return true;
+                    }
+                }
+                catch (Exception e) when (e is InvalidOperationException or System.ComponentModel.Win32Exception
+                    or UnauthorizedAccessException or NotSupportedException)
+                {
+                    if (e is System.ComponentModel.Win32Exception or UnauthorizedAccessException)
+                    {
+                        return true; // can't safely tell whether this is the configured install; don't start a duplicate
+                    }
+                }
+            }
+        }
+        return false;
+    }
 
     /// <summary>
     /// Starts VPX's own frontend with the cabinet settings, listing the manager's table folders. What's changed in
@@ -146,11 +171,7 @@ public static class Launcher
         }
 
         var exe = VpxSetup.FindExe(s)!;
-        var psi = new ProcessStartInfo(exe)
-        {
-            WorkingDirectory = Path.GetDirectoryName(exe)!,
-            UseShellExecute = false,
-        };
+        var psi = VpxStartInfo(exe);
         if (!s.ApplyVpxSettings)
         {
             return Process.Start(psi) ?? throw new InvalidOperationException("VPX didn't start.");
@@ -174,6 +195,22 @@ public static class Launcher
         var proc = Process.Start(psi) ?? throw new InvalidOperationException("VPX didn't start.");
         VpxIniLayers.SaveBackOnExit(proc, play, PlayLog.Log);
         return proc;
+    }
+
+    static ProcessStartInfo VpxStartInfo(string exe)
+    {
+        var psi = new ProcessStartInfo(exe)
+        {
+            WorkingDirectory = Path.GetDirectoryName(exe)!,
+            UseShellExecute = false,
+        };
+        // VPX and its plugins resolve their preferences/configuration through these Windows environment roots.
+        // Give each launcher profile its own roots; the shared table directory remains unchanged.
+        Directory.CreateDirectory(AppFolders.VpxAppData);
+        Directory.CreateDirectory(AppFolders.VpxLocalAppData);
+        psi.Environment["APPDATA"] = AppFolders.VpxAppData;
+        psi.Environment["LOCALAPPDATA"] = AppFolders.VpxLocalAppData;
+        return psi;
     }
 
     static Process StartVpxProcess(

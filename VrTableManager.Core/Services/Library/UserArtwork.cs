@@ -119,6 +119,7 @@ public static class UserArtwork
     /// <summary>Copies <paramref name="picture"/> in as this kind's picture, replacing the one there was.</summary>
     public static string Set(InstalledTable t, Kind kind, string picture)
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(t);
         var ext = Path.GetExtension(picture).ToLowerInvariant();
         if (!PictureExts.Contains(ext))
         {
@@ -140,6 +141,7 @@ public static class UserArtwork
     /// <summary>Deletes this kind's picture(s).</summary>
     public static void Remove(InstalledTable t, Kind kind)
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(t);
         foreach (var f in FoldersFor(t).SelectMany(dir => PicturesIn(dir, kind)).ToList())
         {
             File.Delete(f);

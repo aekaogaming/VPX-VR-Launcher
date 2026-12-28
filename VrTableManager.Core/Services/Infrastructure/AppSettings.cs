@@ -266,13 +266,105 @@ public sealed class AppSettings
     [JsonIgnore]
     public string? SourcePath { get; private set; }
 
+    /// <summary>
+    /// Selects an isolated launcher profile before Avalonia starts. The default profile deliberately keeps the
+    /// historical %APPDATA%\VrTableManager location, so existing users keep all their settings and history.
+    /// Named profiles live below Profiles\&lt;name&gt;. --data-dir is available for an explicitly chosen location.
+    /// Launcher-only arguments are removed before Avalonia receives the remaining arguments.
+    /// </summary>
+    public static string[] ConfigureCommandLine(string[] args)
+    {
+        string? profile = null;
+        string? dataDir = null;
+        var remaining = new List<string>();
+        for (var i = 0; i < args.Length; i++)
+        {
+            var arg = args[i];
+            if (arg.Equals("--profile", StringComparison.OrdinalIgnoreCase)
+                || arg.StartsWith("--profile=", StringComparison.OrdinalIgnoreCase))
+            {
+                profile = arg.Contains('=') ? arg[(arg.IndexOf('=') + 1)..] : (++i < args.Length ? args[i] : null);
+                if (string.IsNullOrWhiteSpace(profile))
+                {
+                    throw new ArgumentException("--profile needs a name, for example --profile secondary.");
+                }
+                continue;
+            }
+            if (arg.Equals("--data-dir", StringComparison.OrdinalIgnoreCase)
+                || arg.StartsWith("--data-dir=", StringComparison.OrdinalIgnoreCase))
+            {
+                dataDir = arg.Contains('=') ? arg[(arg.IndexOf('=') + 1)..] : (++i < args.Length ? args[i] : null);
+                if (string.IsNullOrWhiteSpace(dataDir))
+                {
+                    throw new ArgumentException("--data-dir needs a folder path.");
+                }
+                continue;
+            }
+            remaining.Add(arg);
+        }
+
+        if (dataDir is not null)
+        {
+            Environment.SetEnvironmentVariable("VRTM_DATA_DIR", Path.GetFullPath(dataDir));
+            Environment.SetEnvironmentVariable("VRTM_PROFILE_NAME", "custom");
+        }
+        else if (profile is not null)
+        {
+            profile = profile.Trim();
+            if (profile.Equals("default", StringComparison.OrdinalIgnoreCase))
+            {
+                Environment.SetEnvironmentVariable("VRTM_DATA_DIR", null);
+                Environment.SetEnvironmentVariable("VRTM_PROFILE_NAME", "default");
+            }
+            else
+            {
+                if (profile is "." or ".." || profile.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0
+                    || profile.Contains('/') || profile.Contains('\'))
+                {
+                    throw new ArgumentException("Profile names can contain letters, numbers, spaces, dots, underscores and hyphens, but cannot be folder paths.");
+                }
+                Environment.SetEnvironmentVariable("VRTM_DATA_DIR", DataDirForProfile(
+                    profile, Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)));
+                Environment.SetEnvironmentVariable("VRTM_PROFILE_NAME", profile);
+            }
+        }
+        else if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("VRTM_PROFILE_NAME")))
+        {
+            Environment.SetEnvironmentVariable("VRTM_PROFILE_NAME", "default");
+        }
+
+        return [.. remaining];
+    }
+
+    public static string DataDirForProfile(string profile, string roamingAppData)
+    {
+        var legacy = Path.Combine(roamingAppData, "VrTableManager");
+        return profile.Equals("default", StringComparison.OrdinalIgnoreCase)
+            ? legacy
+            : Path.Combine(legacy, "Profiles", profile);
+    }
+
+    public static string VpxAppDataDirForProfile(string profile, string dataDir, string roamingAppData) =>
+        profile.Equals("default", StringComparison.OrdinalIgnoreCase)
+            ? roamingAppData
+            : Path.Combine(dataDir, "VpxAppData");
+
+    public static string VpxLocalAppDataDirForProfile(string profile, string dataDir, string localAppData) =>
+        profile.Equals("default", StringComparison.OrdinalIgnoreCase)
+            ? localAppData
+            : Path.Combine(dataDir, "VpxLocalAppData");
+
+    public static string ProfileName => Environment.GetEnvironmentVariable("VRTM_PROFILE_NAME") is { Length: > 0 } name
+        ? name
+        : "default";
+
     public static string DataDir
     {
         get
         {
-            // VRTM_DATA_DIR (for testing): a whole other set of settings, stats and caches, e.g. a big fake library.
+            // VRTM_DATA_DIR also supports isolated test fixtures and explicitly selected profiles.
             var dir = Environment.GetEnvironmentVariable("VRTM_DATA_DIR") is { Length: > 0 } other
-                ? Path.GetFullPath(other) // the manager and its table-launch process agree, whatever their working folder
+                ? Path.GetFullPath(other)
                 : Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
                     "VrTableManager"
@@ -286,6 +378,18 @@ public sealed class AppSettings
     public static string ArtworkCacheDir => Path.Combine(DataDir, "img-cache");
 
     public static string ErrorLogPath => Path.Combine(DataDir, "errors.log");
+
+    /// <summary>Profile-specific Windows roaming application-data root passed to VPX and its plugins.</summary>
+    public static string VpxAppDataDir => VpxAppDataDirForProfile(
+        ProfileName, DataDir, Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
+
+    /// <summary>Profile-specific Windows local application-data root passed to VPX and its plugins.</summary>
+    public static string VpxLocalAppDataDir => VpxLocalAppDataDirForProfile(
+        ProfileName, DataDir, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
+
+    public static string ProfileWindowTitle => ProfileName.Equals("default", StringComparison.OrdinalIgnoreCase)
+        ? "VPX VR Launcher"
+        : $"VPX VR Launcher — {ProfileName}";
 
     public static string DefaultPath => Path.Combine(DataDir, "settings.json");
 

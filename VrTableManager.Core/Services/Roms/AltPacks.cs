@@ -165,6 +165,7 @@ public static class AltPacks
         Action<string>? status = null
     )
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(table);
         var game =
             GameName(table, file)
             ?? throw new InvalidOperationException(
@@ -476,6 +477,7 @@ public static class AltPacks
     /// <summary>Deletes an installed folder as <see cref="AddonState.Folders"/> lists it ("serum\afm_113b", or "afm_113b" for AltSound).</summary>
     public static void Remove(InstalledTable table, AddonKind kind, string folder)
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(table);
         var rel = kind == AddonKind.AltSound ? Path.Combine(SoundFolder, folder) : folder;
         var dir = Path.Combine(table.Folder, rel);
         Addons.DeleteFolder(dir);
@@ -492,6 +494,7 @@ public static class AltPacks
     /// </summary>
     public static void FixLayout(string tableFolder)
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(tableFolder);
         try
         {
             foreach (

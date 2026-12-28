@@ -24,6 +24,7 @@ public static partial class TableMusic
     /// <summary>Moves the script's music folders from beside the table into music\. Never throws.</summary>
     public static void FixLayout(string folder, string vpx)
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(folder);
         try
         {
             var dirs = Directory

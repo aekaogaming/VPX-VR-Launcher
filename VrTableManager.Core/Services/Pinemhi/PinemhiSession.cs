@@ -150,6 +150,7 @@ public sealed record PinemhiLaunch(
         PinemhiRomless.Snippet? code
     )
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(vpx);
         var folder = Path.GetDirectoryName(vpx)!;
         var helper = Path.Combine(folder, "romsub.exe");
         if (!File.Exists(helper))

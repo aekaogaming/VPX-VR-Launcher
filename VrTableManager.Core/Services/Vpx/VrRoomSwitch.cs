@@ -186,6 +186,7 @@ public static partial class VrRoomSwitch
         PinemhiRomless.Snippet? romlessCode = null
     )
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(vpx);
         lock (LaunchGate)
         {
             var key = Path.GetFullPath(vpx);
@@ -215,6 +216,7 @@ public static partial class VrRoomSwitch
     /// <summary>Restores the launch-time room-switch value, preserving any needed script fixes.</summary>
     public static string? Restore(string vpx, bool fixPupRoot = true)
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(vpx);
         lock (LaunchGate)
         {
             return RestoreCore(vpx, fixPupRoot);
@@ -224,6 +226,7 @@ public static partial class VrRoomSwitch
     /// <summary>Restores only if <paramref name="launch"/> is still the latest launch for its table.</summary>
     public static string? Restore(Launch launch, bool fixPupRoot = true)
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(launch.Vpx);
         lock (LaunchGate)
         {
             var key = Path.GetFullPath(launch.Vpx);

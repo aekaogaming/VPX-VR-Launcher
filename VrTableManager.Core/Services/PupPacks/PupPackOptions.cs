@@ -144,6 +144,7 @@ public static partial class PupPackOptions
     /// </summary>
     public static List<string> SwitchFor(string pupDir, bool vr)
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(pupDir);
         var switched = new List<string>();
         List<string> packs;
         try
@@ -357,6 +358,7 @@ public static partial class PupPackOptions
     /// </summary>
     public static List<string> SetUpOnce(string pupDir)
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(pupDir);
         var switched = new List<string>();
         List<string> packs;
         try
@@ -391,6 +393,7 @@ public static partial class PupPackOptions
 
     public static PupLayout SetUpForVr(string pack)
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(pack);
         if (!Directory.Exists(pack))
         {
             return PupLayout.None;
@@ -492,6 +495,7 @@ public static partial class PupPackOptions
     /// </summary>
     public static List<string> WriteMissingEchoes(string pupDir)
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(pupDir);
         var done = new List<string>();
         try
         {
@@ -813,6 +817,7 @@ public static partial class PupPackOptions
     /// </summary>
     public static List<string> DropCabinetFrames(string pupDir)
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(pupDir);
         var done = new List<string>();
         try
         {

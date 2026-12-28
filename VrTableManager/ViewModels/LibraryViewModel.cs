@@ -1032,6 +1032,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
     [RelayCommand]
     void OpenTableIni(InstalledItem item)
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(item.Table);
         var ini = VpxGraphics.TableIniPath(item.Table.TablePath);
         if (!File.Exists(ini))
         {
@@ -1055,6 +1056,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
     [RelayCommand]
     void ClearTableCache(InstalledItem item)
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(item.Table);
         var dir = Path.Combine(item.Table.Folder, "cache");
         var freed = Directory.Exists(dir) ? DiskUsage.SizeOf(dir) : 0;
         try

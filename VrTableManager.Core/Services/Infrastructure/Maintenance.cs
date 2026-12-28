@@ -75,20 +75,21 @@ public static class AppFolders
 {
     public static string Downloads => Path.Combine(AppSettings.DataDir, "downloads");
     public static string ArtworkCache => AppSettings.ArtworkCacheDir;
-    public static string Backups =>
-        Path.Combine(
+    public static string Backups => AppSettings.ProfileName.Equals("default", StringComparison.OrdinalIgnoreCase)
+        ? Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.MyDocuments),
             "VR Table Manager backups"
-        );
+        )
+        : Path.Combine(AppSettings.DataDir, "backups");
 
-    /// <summary>VPX's own settings and log folder (%APPDATA%\VPinballX; VRTM_VPX_PREFS instead, for tests).</summary>
+    /// <summary>VPX's settings and plugin folder, isolated per launcher profile.</summary>
+    public static string VpxAppData => AppSettings.VpxAppDataDir;
+    public static string VpxLocalAppData => AppSettings.VpxLocalAppDataDir;
+
     public static string VpxPrefs =>
         Environment.GetEnvironmentVariable("VRTM_VPX_PREFS") is { Length: > 0 } dir
             ? dir
-            : Path.Combine(
-                Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                "VPinballX"
-            );
+            : Path.Combine(AppSettings.VpxAppDataDir, "VPinballX");
 
     /// <summary>VPX's texture caches: one per table folder, plus the shared ones in its settings folder.</summary>
     public static List<string> VpxTextureCaches(AppSettings s)
@@ -447,6 +448,7 @@ public static class Backup
     /// </summary>
     public static Result Create(string zipPath, AppSettings s)
     {
+        using var sharedTables = SharedTablesLock.Acquire(s);
         var tmp = zipPath + ".tmp";
         try
         {
@@ -560,6 +562,7 @@ public static class Backup
     /// <summary>Puts files back where they came from. Tables that aren't installed any more are skipped.</summary>
     public static Result Restore(string zipPath, AppSettings s)
     {
+        using var sharedTables = SharedTablesLock.Acquire(s);
         using var zip = ZipFile.OpenRead(zipPath);
         var count = 0;
         var skipped = new SortedSet<string>(StringComparer.OrdinalIgnoreCase);

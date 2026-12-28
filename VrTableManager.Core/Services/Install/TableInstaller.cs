@@ -160,6 +160,7 @@ public static class TableInstaller
         IReadOnlyList<string>? remixBases = null
     )
     {
+        using var sharedTables = SharedTablesLock.Acquire(settings, ct);
         if (!VpsCatalog.IsVpx(tf))
         {
             throw new InvalidDataException("Only VPX table files are supported.");
@@ -551,6 +552,7 @@ public static class TableInstaller
     /// </summary>
     public static InstalledTable RevertRemix(InstalledTable remix, AppSettings settings)
     {
+        using var sharedTables = SharedTablesLock.Acquire(settings);
         if (remix.Manifest.RemixOriginal is not { } kept)
         {
             throw new InvalidOperationException(
@@ -1189,6 +1191,7 @@ public static class TableInstaller
 
     public static string AddRom(InstalledTable table, string romZip)
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(table);
         var dest = Path.Combine(table.Folder, "pinmame", "roms", Path.GetFileName(romZip));
         CopyFile(romZip, dest);
         return dest;
@@ -1337,6 +1340,7 @@ public static class TableInstaller
 
     public static void Remove(InstalledTable table)
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(table);
         if (!table.IsVpx)
         {
             throw new InvalidOperationException("Only VPX tables are managed by this build.");
@@ -1382,6 +1386,7 @@ public static class TableInstaller
     /// <summary>Rewrites a table's vrtm.json (e.g. after narrowing its ROM name).</summary>
     public static void SaveManifest(InstalledTable table)
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(table);
         var path = ManifestPathFor(table.TablePath);
         // The first vrtm.json in a VPX folder this app didn't make (installs and imports write their own, not
         // through here): marked as yours, so Remove leaves the folder.
@@ -1430,6 +1435,7 @@ public static class TableInstaller
     /// </summary>
     public static bool Rename(InstalledTable table, string? name)
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(table);
         if (!CanRename(table))
         {
             throw new InvalidOperationException(
@@ -1492,6 +1498,7 @@ public static class TableInstaller
         VpxRomInfo? script = null
     )
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(table);
         if (!CanRename(table))
         {
             throw new InvalidOperationException(

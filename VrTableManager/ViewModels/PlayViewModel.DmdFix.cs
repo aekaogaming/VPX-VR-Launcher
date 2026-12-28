@@ -150,6 +150,7 @@ public sealed partial class PlayViewModel
     [RelayCommand]
     async Task UndoDmdFix(InstalledItem item)
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(item.Table);
         var path = item.Table.TablePath;
         try
         {

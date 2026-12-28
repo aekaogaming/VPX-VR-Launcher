@@ -121,6 +121,7 @@ public static class PinemhiTable
     /// </summary>
     public static void Add(string vpx)
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(vpx);
         if (HasPanel(vpx))
         {
             return;
@@ -188,6 +189,7 @@ public static class PinemhiTable
     /// <summary>Takes the panel and the DMD sources out again; does nothing to a table without the panel.</summary>
     public static bool Remove(string vpx)
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(vpx);
         if (!HasPanel(vpx))
         {
             File.Delete(NotePath(vpx));
@@ -271,6 +273,7 @@ public static class PinemhiTable
     /// <summary>The table file was replaced or removed: what was kept for the old one goes.</summary>
     public static void Forget(string vpx)
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(vpx);
         File.Delete(BackupPath(vpx));
         File.Delete(NotePath(vpx));
     }
@@ -278,6 +281,7 @@ public static class PinemhiTable
     /// <summary>The table file moved or was copied: what's kept beside it follows.</summary>
     public static void Keep(string from, string to, bool move)
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(from);
         foreach (var suffix in new[] { BackupSuffix, NoteSuffix })
         {
             if (!File.Exists(from + suffix))

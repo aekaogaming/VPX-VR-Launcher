@@ -56,6 +56,7 @@ public static class Backglasses
         Action<string>? status = null
     )
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(table);
         var staging = Addons.StagingDir("b2s");
         try
         {
@@ -105,6 +106,7 @@ public static class Backglasses
 
     public static void Remove(InstalledTable t)
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(t);
         var path = PathFor(t);
         if (File.Exists(path))
         {

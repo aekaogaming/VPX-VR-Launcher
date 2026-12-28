@@ -8,13 +8,29 @@ static class Program
     [STAThread]
     public static int Main(string[] args)
     {
-        // One manager window at a time: each clears the downloads folder as it starts (left over from the last
-        // close), which would take a running one's downloads.
+        // Select the profile before any service touches AppSettings.DataDir. The default keeps the old data path.
+        try
+        {
+            args = AppSettings.ConfigureCommandLine(args);
+        }
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or IOException)
+        {
+            if (OperatingSystem.IsWindows())
+            {
+                MessageBoxW(IntPtr.Zero, e.Message, "VPX VR Launcher", 0x10);
+            }
+            return 1;
+        }
+
+        // One window per profile: a second profile has its own downloads, settings, caches and VPX preferences.
         Mutex? single;
         bool first;
         try
         {
-            single = new Mutex(true, @"Local\VrTableManager.Manager", out first);
+            var profileKey = Convert.ToHexString(System.Security.Cryptography.SHA256.HashData(
+                System.Text.Encoding.UTF8.GetBytes(Path.GetFullPath(AppSettings.DataDir).TrimEnd('\\', '/').ToUpperInvariant())
+            ))[..20];
+            single = new Mutex(true, $@"Local\VrTableManager.Manager.{profileKey}", out first);
         }
         catch (Exception e)
             when (e is UnauthorizedAccessException or WaitHandleCannotBeOpenedException)
@@ -26,7 +42,7 @@ static class Program
         using var held = single;
         if (!first)
         {
-            ShowRunningManager();
+            ShowRunningManager(AppSettings.ProfileWindowTitle);
             return 0;
         }
 
@@ -78,7 +94,7 @@ static class Program
     }
 
     /// <summary>Brings the manager that's already open to the front, instead of opening a second one.</summary>
-    static void ShowRunningManager()
+    static void ShowRunningManager(string expectedTitle)
     {
         if (!OperatingSystem.IsWindows())
         {
@@ -93,7 +109,8 @@ static class Program
                 using (p)
                 {
                     // Background helper processes have no window.
-                    if (p.Id != self && p.MainWindowHandle != IntPtr.Zero)
+                    if (p.Id != self && p.MainWindowHandle != IntPtr.Zero
+                        && string.Equals(p.MainWindowTitle, expectedTitle, StringComparison.Ordinal))
                     {
                         ShowWindow(p.MainWindowHandle, 9); // SW_RESTORE
                         SetForegroundWindow(p.MainWindowHandle);
@@ -104,7 +121,7 @@ static class Program
             // No window to show: it's hidden while a table runs (or it's another user's).
             MessageBoxW(
                 IntPtr.Zero,
-                "VR Table Manager is already open. It comes back when the table closes.",
+                $"{expectedTitle} is already open. It comes back when the table closes.",
                 "VR Table Manager",
                 0x40 // MB_ICONINFORMATION
             );

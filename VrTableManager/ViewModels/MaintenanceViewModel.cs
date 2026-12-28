@@ -108,7 +108,13 @@ public sealed partial class MaintenanceViewModel(MainViewModel app) : ChildViewM
         long freed;
         try
         {
-            freed = await Task.Run(() => AppFolders.Clear(entry, keep));
+            freed = entry.Name == "VPX texture caches"
+                ? await Task.Run(() =>
+                {
+                    using var sharedTables = SharedTablesLock.Acquire(Settings);
+                    return AppFolders.Clear(entry, keep);
+                })
+                : await Task.Run(() => AppFolders.Clear(entry, keep));
         }
         catch (Exception e)
         {

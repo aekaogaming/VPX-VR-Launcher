@@ -148,6 +148,7 @@ public static partial class SternGameCode
         CancellationToken ct
     )
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(table, ct);
         var pinmameDir = Path.Combine(table.Folder, "pinmame");
         var info = PinmameInfo.Get(s, pinmameDir, rom);
         var codes = new List<SternCode>();

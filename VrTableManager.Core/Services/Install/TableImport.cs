@@ -146,6 +146,7 @@ public static class TableImport
                 "That folder is inside the folder tables install into, or holds it."
             );
         }
+        using var sharedTables = SharedTablesLock.Acquire(settings, ct);
         // One of the listed folders: its tables move to new paths, and its subfolders don't count as already here.
         var listed = settings.IsTablesRoot(tablesDir);
 

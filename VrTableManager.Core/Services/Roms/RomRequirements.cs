@@ -33,6 +33,7 @@ public static class RomRequirements
     /// <summary>Updates the table's manifest (RomNames, RomParents, RomAlias). Returns true when anything changed.</summary>
     public static bool Update(InstalledTable t, AppSettings s)
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(t);
         if (!t.IsVpx || !File.Exists(t.TablePath))
         {
             return false;
@@ -116,6 +117,7 @@ public static class RomRequirements
     /// </summary>
     public static void RefreshParents(InstalledTable t, AppSettings s)
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(t);
         if (!t.IsVpx || t.Manifest.RomNames.Count != 1)
         {
             return;
@@ -227,6 +229,7 @@ public static class RomRequirements
     /// <summary>Adds "alias,rom" to pinmame\alias.txt (VPX 10.8.1's PinMAME reads it from the table's pinmame folder).</summary>
     public static void WriteAlias(string pinmameDir, string alias, string rom)
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(pinmameDir);
         var file = Path.Combine(pinmameDir, "alias.txt");
         var lines = File.Exists(file) ? File.ReadAllLines(file).ToList() : [];
         var line = $"{alias},{rom}";

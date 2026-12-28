@@ -90,6 +90,7 @@ public partial class MainWindow : Window, IUiHost
     public MainWindow()
     {
         InitializeComponent();
+        Title = AppSettings.ProfileWindowTitle;
         DataContext = _vm = new MainViewModel(this);
         RestorePlacement();
         TurnContents();

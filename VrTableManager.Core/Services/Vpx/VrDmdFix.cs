@@ -131,6 +131,7 @@ public static class VrDmdFix
         bool backglassFile = true
     )
     {
+        using var sharedTables = SharedTablesLock.AcquireForPath(vpx);
         var flashers = Find(vpx, dmds: dmds, backglassFile: backglassFile);
         if (flashers.Count == 0)
         {
@@ -190,7 +191,11 @@ public static class VrDmdFix
     }
 
     /// <summary>Puts the backed-up original back.</summary>
-    public static void Undo(string vpx) => File.Move(BackupPath(vpx), vpx, overwrite: true);
+    public static void Undo(string vpx)
+    {
+        using var sharedTables = SharedTablesLock.AcquireForPath(vpx);
+        File.Move(BackupPath(vpx), vpx, overwrite: true);
+    }
 
     /// <summary>
     /// Whether the backup is this table's original: the same version of the table (GameData), differing from it

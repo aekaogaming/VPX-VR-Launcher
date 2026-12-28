@@ -212,6 +212,7 @@ public static class PupPacks
     /// </summary>
     public static PackRename? MatchScriptName(InstalledTable t)
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(t);
         try
         {
             if (!t.IsVpx || t.Manifest.PupPack is not { } pack || VideosDirFor(t) is not { } root)
@@ -272,6 +273,7 @@ public static class PupPacks
     /// <summary>The table's record follows a folder <see cref="MatchScriptName"/> renamed. Never throws.</summary>
     public static void RecordScriptName(InstalledTable t, PackRename rename)
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(t);
         try
         {
             if (t.Manifest.PupPack is { } pack)
@@ -299,6 +301,7 @@ public static class PupPacks
         string? password = null
     )
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(table);
         var staging = Addons.StagingDir("pup");
         try
         {
@@ -374,6 +377,7 @@ public static class PupPacks
         string? password = null
     )
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(table);
         if (!Addons.IsArchive(archive))
         {
             throw new InvalidDataException(
@@ -472,6 +476,7 @@ public static class PupPacks
         string? folder = null
     )
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(table);
         folder ??= table.Manifest.PupPack?.Folder;
         if (string.IsNullOrEmpty(folder))
         {
@@ -496,6 +501,7 @@ public static class PupPacks
         string replacementFolder
     )
     {
+        using var sharedTables = SharedTablesLock.AcquireForTable(table);
         if (
             previous == null
             || previous.Folder.Equals(replacementFolder, StringComparison.OrdinalIgnoreCase)
