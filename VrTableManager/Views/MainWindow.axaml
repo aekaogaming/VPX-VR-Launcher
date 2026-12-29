@@ -77,6 +77,44 @@
 
   </Grid>
   <v:CouchView x:Name="CouchScreen" DataContext="{Binding Couch}" IsVisible="{Binding IsOpen}" />
+
+    <!-- Compact bottom activity panel: table updates use the same cancellable jobs as normal installs. -->
+    <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,18"
+            Width="430" MaxHeight="320" Padding="16" CornerRadius="12"
+            Background="{StaticResource Panel}" BorderBrush="{StaticResource LineHi}" BorderThickness="1"
+            IsVisible="{Binding Downloads.Jobs.Count, Converter={x:Static v:Converters.NonZero}}">
+      <StackPanel Spacing="10">
+        <Grid ColumnDefinitions="*,Auto">
+          <TextBlock Classes="eyebrow" Text="DOWNLOADS &amp; UPDATES" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Classes="mono" Text="{Binding Downloads.Jobs.Count, StringFormat='{}{0} active'}" />
+        </Grid>
+        <ScrollViewer MaxHeight="250">
+          <ItemsControl ItemsSource="{Binding Downloads.Jobs}">
+            <ItemsControl.ItemTemplate>
+              <DataTemplate x:DataType="vm:JobItem">
+                <Border BorderBrush="{StaticResource Line}" BorderThickness="0,1,0,0" Padding="0,9,0,9">
+                  <StackPanel Spacing="6">
+                    <Grid ColumnDefinitions="*,Auto">
+                      <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                      <Button Grid.Column="1" Classes="small" Content="CANCEL" Command="{Binding CancelCommand}"
+                              IsVisible="{Binding IsRunning}" ToolTip.Tip="Cancel this update or download" />
+                    </Grid>
+                    <TextBlock Classes="muted" Text="{Binding Status}" TextWrapping="Wrap" />
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progress}"
+                                 IsIndeterminate="{Binding IsIndeterminate}" Height="5" />
+                    <StackPanel Orientation="Horizontal" Spacing="8" IsVisible="{Binding IsWaitingForUser}">
+                      <Button Classes="small" Content="OPEN DOWNLOAD PAGE" Command="{Binding OpenWaitingPageCommand}" />
+                      <Button Classes="small" Content="DONE" Command="{Binding DoneWaitingCommand}"
+                              IsVisible="{Binding WaitingForMany}" />
+                    </StackPanel>
+                  </StackPanel>
+                </Border>
+              </DataTemplate>
+            </ItemsControl.ItemTemplate>
+          </ItemsControl>
+        </ScrollViewer>
+      </StackPanel>
+    </Border>
   </Panel>
   </LayoutTransformControl>
 </Window>

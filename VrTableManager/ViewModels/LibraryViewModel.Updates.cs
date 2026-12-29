@@ -68,10 +68,11 @@ public sealed partial class LibraryViewModel
             .OfType<TableUpdate>()
             .ToList();
 
-        foreach (var update in updates)
-        {
-            await App.Catalog.InstallAsync(update.Game, update.File, update.Table);
-        }
+        // Start all updates together so each appears in the bottom activity panel immediately.
+        // Downloads are still throttled by the shared download queue; each table has its own busy guard.
+        await Task.WhenAll(
+            updates.Select(update => App.Catalog.InstallAsync(update.Game, update.File, update.Table))
+        );
     }
 
     /// <summary>Refreshes catalog metadata, add-on choices and rules.</summary>
