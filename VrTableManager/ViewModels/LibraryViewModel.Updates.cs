@@ -6,10 +6,75 @@ using VrTableManager.Services;
 
 namespace VrTableManager.ViewModels;
 
-// My Tables: catalog metadata and rule sheets.
+// My Tables: table update checks, catalog metadata and rule sheets.
 public sealed partial class LibraryViewModel
 {
-    /// <summary>Refreshes catalog metadata, add-on choices and rules without checking for newer versions.</summary>
+    [ObservableProperty]
+    public partial int TableUpdateCount { get; set; }
+
+    [ObservableProperty]
+    public partial string TableUpdateText { get; set; } = "Table updates are checked after the catalog loads.";
+
+    /// <summary>Compare installed, catalog-linked tables with the latest VPS versions.</summary>
+    internal void ApplyTableUpdates()
+    {
+        var games = App.Catalog.AllGames;
+        if (games.Count == 0)
+        {
+            TableUpdateCount = 0;
+            TableUpdateText = "Table updates are checked after the catalog loads.";
+            foreach (var item in _allInstalled)
+            {
+                item.Update = null;
+            }
+            return;
+        }
+
+        var updates = TableUpdates
+            .Find(_allInstalled.Select(i => i.Table), games)
+            .ToDictionary(u => u.Table.TablePath, StringComparer.OrdinalIgnoreCase);
+
+        foreach (var item in _allInstalled)
+        {
+            item.Update = updates.GetValueOrDefault(item.Table.TablePath);
+        }
+
+        TableUpdateCount = updates.Count;
+        TableUpdateText = updates.Count switch
+        {
+            0 => "All catalog-linked tables are up to date.",
+            1 => $"{updates.Values.First().Table.Manifest.GameName} has a newer version.",
+            _ => $"{updates.Count} tables have newer versions.",
+        };
+    }
+
+    [RelayCommand(AllowConcurrentExecutions = true)]
+    async Task UpdateTableAsync(InstalledItem item)
+    {
+        if (item.Update is not { } update || item.IsBusy)
+        {
+            return;
+        }
+
+        await App.Catalog.InstallAsync(update.Game, update.File, update.Table);
+    }
+
+    [RelayCommand]
+    async Task UpdateAllTablesAsync()
+    {
+        // Snapshot the updates before starting: each install refreshes the cards and their update state.
+        var updates = _allInstalled
+            .Select(i => i.Update)
+            .OfType<TableUpdate>()
+            .ToList();
+
+        foreach (var update in updates)
+        {
+            await App.Catalog.InstallAsync(update.Game, update.File, update.Table);
+        }
+    }
+
+    /// <summary>Refreshes catalog metadata, add-on choices and rules.</summary>
     internal void ApplyLibraryMetadata()
     {
         if (App.Catalog.AllGames.Count == 0)
@@ -27,6 +92,7 @@ public sealed partial class LibraryViewModel
         AutoLinkableCount = _allInstalled.Count(i => IsUnlinked(i) && i.Table.IsVpx && i.CanRename);
         App.Addons.ApplyAddons();
         ApplyRules();
+        ApplyTableUpdates();
     }
 
     // ---- AUTO-LINK: tables that didn't come from the catalog (Import tables, copied in by hand) ----
@@ -111,7 +177,6 @@ public sealed partial class LibraryViewModel
                     done++;
                     try
                     {
-                        // As saved now, not as scanned: a rename meanwhile mustn't be written back over.
                         var t = TableInstaller.Fresh(scanned);
                         var r = CatalogLink.AutoLink(t, games);
                         if (
@@ -139,18 +204,15 @@ public sealed partial class LibraryViewModel
 
             linking = false;
             AutoLinkProgress = "Reading the tables back…";
-            // Read them back from disk: a rescan while this ran (a download finishing or a table closing) may have
-            // replaced the tables with copies read before they were saved, which would still show as unlinked.
             if (changed.Count > 0)
             {
-                RefreshTable([.. changed]); // re-reads vrtm.json and pictures
+                RefreshTable([.. changed]);
             }
             ApplyLibraryMetadata();
             AutoLinkProgress = "";
 
             var left = _allInstalled.Where(IsUnlinked).ToList();
             var fixable = left.Count(i => i.CanRename);
-            // Known as a game (picture, add-ons, ROMs come from the catalog), only not as a version.
             var gameOnly = left.Count(i => i.Table.Manifest.GameId != "");
             var message =
                 (
@@ -162,28 +224,20 @@ public sealed partial class LibraryViewModel
                 + (
                     left.Count == 0
                         ? " Every table is linked."
-                        : $"\n\n{left.Count} {(left.Count == 1 ? "table still isn't" : "tables still aren't")} linked to a catalog version. "
+                        : $"\\n\\n{left.Count} {(left.Count == 1 ? "table still isn't" : "tables still aren't")} linked to a catalog version. "
                             + (
                                 gameOnly == 0 ? ""
                                 : gameOnly == left.Count
-                                    ? (
-                                        left.Count == 1
-                                            ? "It's linked to its game"
-                                            : "They're all linked to their game"
-                                    )
+                                    ? (left.Count == 1 ? "It's linked to its game" : "They're all linked to their game")
                                         + ", so pictures, add-ons and ROMs can be matched. "
-                                : (
-                                    gameOnly == 1
-                                        ? "1 of them is linked to its game"
-                                        : $"{gameOnly} of them are linked to their game"
-                                )
+                                : (gameOnly == 1 ? "1 of them is linked to its game" : $"{gameOnly} of them are linked to their game")
                                     + ", so pictures, add-ons and ROMs can be matched. "
                             )
                             + "AUTO-LINK only links VPX tables, and only when the author and version in the file point "
                             + "to one catalog table clearly."
                             + (
                                 fixable > 0
-                                    ? "\n\nFIX THEM NOW goes through them one at a time, the likeliest game first, "
+                                    ? "\\n\\nFIX THEM NOW goes through them one at a time, the likeliest game first, "
                                         + "and you can stop whenever you like. LATER leaves them in My Tables, "
                                         + "where you can find them by name and use ⋯ → Fix table match…, or run AUTO-LINK again."
                                     : ""
@@ -237,5 +291,4 @@ public sealed partial class LibraryViewModel
                 .ToList();
         }
     }
-
 }

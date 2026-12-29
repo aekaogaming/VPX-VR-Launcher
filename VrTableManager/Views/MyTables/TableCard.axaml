@@ -43,6 +43,9 @@
         <StackPanel Orientation="Horizontal" Spacing="5" Margin="10" HorizontalAlignment="Right" VerticalAlignment="Top"
                     IsVisible="{Binding Owner.Library.BadgesOnArt}">
           <Border Classes="chip hot" IsVisible="{Binding IsIncomplete}"><TextBlock Text="INCOMPLETE" /></Border>
+          <Border Classes="chip hot" IsVisible="{Binding HasUpdate}" ToolTip.Tip="{Binding UpdateLabel}">
+            <TextBlock Text="UPDATE" />
+          </Border>
         </StackPanel>
       </Grid>
       </Border>
@@ -52,6 +55,9 @@
           <WrapPanel IsVisible="{Binding Owner.Library.BadgesInText}">
             <Border Classes="chip" Margin="0,0,5,4"><TextBlock Text="{Binding EngineBadge}" /></Border>
             <Border Classes="chip hot" Margin="0,0,5,4" IsVisible="{Binding IsIncomplete}"><TextBlock Text="INCOMPLETE" /></Border>
+            <Border Classes="chip hot" Margin="0,0,5,4" IsVisible="{Binding HasUpdate}" ToolTip.Tip="{Binding UpdateLabel}">
+              <TextBlock Text="UPDATE" />
+            </Border>
             
             
           </WrapPanel>
@@ -59,6 +65,13 @@
           <!-- Which ROM it loads: tells apart copies of one game installed in different folders. -->
           <TextBlock Classes="mono" Text="{Binding RomInfo}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding RomInfo}"
                      IsVisible="{Binding HasRomInfo}" />
+          <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,2" IsVisible="{Binding HasUpdate}">
+            <TextBlock FontSize="12" Foreground="{StaticResource Insert}" FontWeight="SemiBold"
+                       Text="{Binding UpdateLabel}" TextWrapping="Wrap" VerticalAlignment="Center" />
+            <Button Grid.Column="1" Classes="small" Content="UPDATE" Margin="8,0,0,0"
+                    IsEnabled="{Binding !IsBusy}" Command="{Binding Owner.Library.UpdateTableCommand}"
+                    CommandParameter="{Binding}" />
+          </Grid>
           <TextBlock Classes="mono" Foreground="{StaticResource Lamp}" Text="{Binding PlayInfo}" TextTrimming="CharacterEllipsis" />
           <Border Classes="dmd" Padding="8,4" Margin="0,2,0,2" HorizontalAlignment="Left" IsVisible="{Binding HasHighScore}"
                   ToolTip.Tip="{Binding MoreScores}">

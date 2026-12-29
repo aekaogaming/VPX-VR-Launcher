@@ -69,6 +69,12 @@ public sealed partial class InstalledItem : ObservableObject
     public MainViewModel? Owner { get; }
     public bool IsVpx => Table.IsVpx;
     public bool IsUnlinked => Table.Manifest.TableFileId == "" && Table.IsVpx;
+
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasUpdate), nameof(UpdateLabel))]
+    public partial TableUpdate? Update { get; set; }
+
+    public bool HasUpdate => Update != null;
+    public string UpdateLabel => Update?.Label ?? "";
     // ---- Disk use and per-table render scale ----
 
     [ObservableProperty, NotifyPropertyChangedFor(nameof(DiskInfo))]

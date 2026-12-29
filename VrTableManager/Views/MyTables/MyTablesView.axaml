@@ -60,6 +60,17 @@
                     ToolTip.Tip="Sort the current view A–Z, Z–A or by installation date" />
         </StackPanel>
       </WrapPanel>
+      <Border Classes="panel" IsVisible="{Binding TableUpdateCount, Converter={x:Static v:Converters.NonZero}}">
+        <Grid ColumnDefinitions="Auto,*,Auto" ColumnSpacing="12">
+          <TextBlock Grid.Column="0" Classes="h2" Text="{Binding TableUpdateCount}" VerticalAlignment="Center" />
+          <TextBlock Grid.Column="1" Classes="body" Text="{Binding TableUpdateText}" VerticalAlignment="Center"
+                     TextWrapping="Wrap" />
+          <Button Grid.Column="2" Content="UPDATE ALL TABLES" Command="{Binding UpdateAllTablesCommand}"
+                  IsEnabled="{Binding IsLoaded}" VerticalAlignment="Center"
+                  ToolTip.Tip="Update every installed table that has a newer catalog version. Your table settings and scores are kept." />
+        </Grid>
+      </Border>
+
       <TextBlock Foreground="{StaticResource Lamp}" FontWeight="SemiBold" Text="{Binding App.Status.Text}" TextWrapping="Wrap"
                  IsVisible="{Binding App.Status.Text, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
 

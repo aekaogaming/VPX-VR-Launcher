@@ -59,6 +59,59 @@ public class TableFolderTests
             "Table folders: a loose table's size is its file, not the whole other folder"
         );
 
+        // Removing a dedicated table deletes that table's folder, even when it was marked as user-owned.
+        var userFolder = Path.Combine(first, "User managed table");
+        Directory.CreateDirectory(userFolder);
+        var userVpx = Path.Combine(userFolder, "User managed table.vpx");
+        File.WriteAllText(userVpx, "");
+        var userManifest = new TableManifest
+        {
+            Engine = TableManifest.Vpx,
+            GameName = "User managed table",
+            VpxFile = Path.GetFileName(userVpx),
+            UserFolder = true,
+        };
+        File.WriteAllText(
+            Path.Combine(userFolder, "vrtm.json"),
+            JsonSerializer.Serialize(userManifest)
+        );
+        var userTable = new InstalledTable(userManifest, userVpx, userFolder);
+        var removesWholeFolder = TableInstaller.RemovesFolder(userTable, s);
+        TableInstaller.Remove(userTable, s);
+        yield return (
+            removesWholeFolder && !Directory.Exists(userFolder)
+                && Directory.Exists(first) && File.Exists(Path.Combine(inFirst, "Alpha.vpx")),
+            "Table folders: remove deletes only the selected dedicated table folder, not its tables root or neighbours"
+        );
+
+        // A folder with two VPX files is not a dedicated table folder: remove only the selected file.
+        var sharedByTables = Path.Combine(first, "Two tables");
+        Directory.CreateDirectory(sharedByTables);
+        var selected = Path.Combine(sharedByTables, "Selected.vpx");
+        var retained = Path.Combine(sharedByTables, "Retained.vpx");
+        File.WriteAllText(selected, "");
+        File.WriteAllText(retained, "");
+        var selectedTable = new InstalledTable(
+            new TableManifest { Engine = TableManifest.Vpx, GameName = "Selected", VpxFile = "Selected.vpx" },
+            selected,
+            sharedByTables
+        );
+        var removesSharedFolder = TableInstaller.RemovesFolder(selectedTable, s);
+        TableInstaller.Remove(selectedTable, s);
+        yield return (
+            !removesSharedFolder && !File.Exists(selected)
+                && File.Exists(retained) && Directory.Exists(sharedByTables),
+            "Table folders: removing one of multiple tables never deletes the shared table folder"
+        );
+
+        // A loose table lives directly in a configured tables root: its removal must never delete that root.
+        TableInstaller.Remove(loose, s);
+        yield return (
+            !File.Exists(Path.Combine(second, "Loose.vpx")) && Directory.Exists(second)
+                && File.Exists(Path.Combine(inSecond, "Beta.vpx")),
+            "Table folders: removing a loose table leaves the shared tables root and other tables intact"
+        );
+
         var json = JsonSerializer.Serialize(s);
         yield return (
             json.Contains("OtherTablesDirs") && !json.Contains("AllTablesDirs"),

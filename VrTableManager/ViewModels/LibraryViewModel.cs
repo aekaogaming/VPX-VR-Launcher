@@ -932,7 +932,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             return;
         }
 
-        var what = TableInstaller.RemovesFolder(item.Table)
+        var what = TableInstaller.RemovesFolder(item.Table, Settings)
             ? $"the folder\n{item.Table.Folder}"
             : $"\n{item.Table.TablePath}";
         if (!await Ui.ConfirmAsync("Remove table", $"Delete {item.Title}?\n\nThis removes {what}"))
@@ -948,7 +948,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
 
         try
         {
-            TableInstaller.Remove(item.Table);
+            TableInstaller.Remove(item.Table, Settings);
             RefreshTable(item.Table);
             App.Catalog.ApplyFilter(preserveSelection: true);
         }

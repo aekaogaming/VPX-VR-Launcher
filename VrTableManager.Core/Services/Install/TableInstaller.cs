@@ -1330,15 +1330,42 @@ public static class TableInstaller
         };
 
     /// <summary>
-    /// Whether <see cref="Remove"/> takes a VPX table's whole folder: only one this app made for that table. A loose
-    /// table's folder is the tables folder itself, whatever vrtm.json may be lying in it.
+    /// A whole-folder removal is safe only for a dedicated table folder directly inside one of the configured
+    /// tables roots, never a tables root itself, and only when it contains exactly this one VPX file.
     /// </summary>
-    public static bool RemovesFolder(InstalledTable table) =>
-        table is { IsVpx: true, SharedFolder: false }
-        && File.Exists(Path.Combine(table.Folder, ManifestName))
-        && !table.Manifest.UserFolder;
+    static bool IsDedicatedTableFolder(InstalledTable table, AppSettings settings)
+    {
+        if (table is not { IsVpx: true, SharedFolder: false } || !Directory.Exists(table.Folder))
+        {
+            return false;
+        }
 
-    public static void Remove(InstalledTable table)
+        var folder = Path.GetFullPath(table.Folder);
+        if (settings.IsTablesRoot(folder))
+        {
+            return false;
+        }
+
+        var parent = Path.GetDirectoryName(folder);
+        return parent != null && settings.AllTablesDirs.Any(root => SamePath(root, parent));
+    }
+
+    /// <summary>
+    /// Whether removing this table also removes its dedicated folder. A shared tables root or a folder containing
+    /// more than one VPX table is never deleted.
+    /// </summary>
+    public static bool RemovesFolder(InstalledTable table, AppSettings settings)
+    {
+        if (!IsDedicatedTableFolder(table, settings))
+        {
+            return false;
+        }
+
+        var vpxFiles = Directory.EnumerateFiles(table.Folder, "*.vpx", SearchOption.TopDirectoryOnly).ToArray();
+        return vpxFiles.Length == 1 && SamePath(vpxFiles[0], table.TablePath);
+    }
+
+    public static void Remove(InstalledTable table, AppSettings settings)
     {
         using var sharedTables = SharedTablesLock.AcquireForTable(table);
         if (!table.IsVpx)
@@ -1348,25 +1375,28 @@ public static class TableInstaller
 
         if (table.IsIncomplete && SamePath(table.TablePath, table.Folder))
         {
-            // Cut off before the table file arrived; the marker shows this app created the folder.
+            // An interrupted install has no table file yet: delete only its dedicated child folder.
+            if (!IsDedicatedTableFolder(table, settings))
+            {
+                throw new InvalidOperationException("Unexpected incomplete table folder; not removing.");
+            }
+
             Directory.Delete(table.Folder, recursive: true);
             return;
         }
-        if (
-            Path.GetFullPath(table.Folder)
-            != Path.GetFullPath(Path.GetDirectoryName(table.TablePath)!)
-        )
+
+        if (!SamePath(table.Folder, Path.GetDirectoryName(table.TablePath)!))
         {
             throw new InvalidOperationException("Unexpected table layout; not removing.");
         }
 
-
-        if (RemovesFolder(table))
+        if (RemovesFolder(table, settings))
         {
-            Directory.Delete(table.Folder, recursive: true); // folder was created by this app
+            Directory.Delete(table.Folder, recursive: true);
         }
         else
         {
+            // Shared roots and folders containing multiple VPX files: remove only the selected table.
             File.Delete(table.TablePath);
             File.Delete(VrDmdFix.BackupPath(table.TablePath)); // no-op when there's none
             PinemhiTable.Forget(table.TablePath);
