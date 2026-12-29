@@ -81,7 +81,7 @@
     <!-- Compact bottom activity panel: table updates use the same cancellable jobs as normal installs. -->
     <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="0,0,24,18"
             Width="430" MaxHeight="320" Padding="16" CornerRadius="12"
-            Background="{StaticResource Panel}" BorderBrush="{StaticResource LineHi}" BorderThickness="1"
+            Background="{StaticResource Surface}" BorderBrush="{StaticResource LineHi}" BorderThickness="1"
             IsVisible="{Binding Downloads.Jobs.Count, Converter={x:Static v:Converters.NonZero}}">
       <StackPanel Spacing="10">
         <Grid ColumnDefinitions="*,Auto">
