@@ -27,6 +27,7 @@ public sealed partial class LibraryViewModel
             {
                 item.Update = null;
             }
+            RefreshCollectionFilters();
             return;
         }
 
@@ -46,6 +47,7 @@ public sealed partial class LibraryViewModel
             1 => $"{updates.Values.First().Table.Manifest.GameName} has a newer version.",
             _ => $"{updates.Count} tables have newer versions.",
         };
+        RefreshCollectionFilters();
     }
 
     [RelayCommand(AllowConcurrentExecutions = true)]
@@ -57,22 +59,6 @@ public sealed partial class LibraryViewModel
         }
 
         await App.Catalog.InstallAsync(update.Game, update.File, update.Table);
-    }
-
-    [RelayCommand]
-    async Task UpdateAllTablesAsync()
-    {
-        // Snapshot the updates before starting: each install refreshes the cards and their update state.
-        var updates = _allInstalled
-            .Select(i => i.Update)
-            .OfType<TableUpdate>()
-            .ToList();
-
-        // Start all updates together so each appears in the bottom activity panel immediately.
-        // Downloads are still throttled by the shared download queue; each table has its own busy guard.
-        await Task.WhenAll(
-            updates.Select(update => App.Catalog.InstallAsync(update.Game, update.File, update.Table))
-        );
     }
 
     /// <summary>Refreshes catalog metadata, add-on choices and rules.</summary>

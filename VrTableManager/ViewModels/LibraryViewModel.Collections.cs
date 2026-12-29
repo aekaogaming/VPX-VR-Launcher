@@ -17,7 +17,8 @@ public sealed record CollectionChoice(InstalledItem Item, string? Name, bool IsI
 public sealed partial class LibraryViewModel
 {
     const string AnyCollection = "Any collection";
-    static readonly string[] ReservedNames = [.. TableNavigation.Filters, AnyCollection];
+    const string UpdatesFilter = "Updates";
+    static readonly string[] ReservedNames = [.. TableNavigation.Filters, AnyCollection, UpdatesFilter];
 
     TableCollections _collections = new();
     readonly SemaphoreSlim _collectionWrite = new(1, 1);
@@ -47,6 +48,10 @@ public sealed partial class LibraryViewModel
             InstalledFilters.Add("All");
             InstalledFilters.Add("Favourites");
             InstalledFilters.Add("Recently played");
+            if (TableUpdateCount > 0)
+            {
+                InstalledFilters.Add(UpdatesFilter);
+            }
             foreach (var collection in _collections.Collections)
             {
                 InstalledFilters.Add(collection.Name);

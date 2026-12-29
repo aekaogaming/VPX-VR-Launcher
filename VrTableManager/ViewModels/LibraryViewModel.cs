@@ -731,6 +731,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
         {
             "Favourites" => pool.Where(i => i.IsFavourite),
             "Recently played" => pool.Where(i => i.LastPlayed != null),
+            "Updates" => pool.Where(i => i.Update != null),
             _ when _collections.Find(InstalledFilter) is { } collection => pool
                 .Where(i => collection.Contains(i.Table.TablePath)),
             _ => pool,
@@ -768,6 +769,8 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
                 ? "No favourites yet. Tap the ☆ on a table."
             : InstalledFilter == "Recently played"
                 ? "Nothing played yet. Your plays are counted here."
+            : InstalledFilter == "Updates"
+                ? "No tables currently have an available update."
             : _collections.Find(InstalledFilter) is { } emptyCollection
                 ? $"No tables in “{emptyCollection.Name}” yet. Use ADD on a table to put it in this collection."
             : "No installed tables to show.";
