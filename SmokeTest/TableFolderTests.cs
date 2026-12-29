@@ -60,11 +60,13 @@ public class TableFolderTests
             "Table folders: a loose table's size is its file, not the whole other folder"
         );
 
-        // Removing a dedicated table deletes that table's folder, even when it was marked as user-owned.
+        // User-owned folders can contain artwork, audio and other files; only the VPX and manifest are removed.
         var userFolder = Path.Combine(first, "User managed table");
         Directory.CreateDirectory(userFolder);
         var userVpx = Path.Combine(userFolder, "User managed table.vpx");
+        var userOther = Path.Combine(userFolder, "custom artwork.png");
         File.WriteAllText(userVpx, "");
+        File.WriteAllText(userOther, "keep");
         var userManifest = new TableManifest
         {
             Engine = TableManifest.Vpx,
@@ -72,17 +74,38 @@ public class TableFolderTests
             VpxFile = Path.GetFileName(userVpx),
             UserFolder = true,
         };
-        File.WriteAllText(
-            Path.Combine(userFolder, "vrtm.json"),
-            JsonSerializer.Serialize(userManifest)
-        );
+        File.WriteAllText(Path.Combine(userFolder, "vrtm.json"), JsonSerializer.Serialize(userManifest));
         var userTable = new InstalledTable(userManifest, userVpx, userFolder);
-        var removesWholeFolder = TableInstaller.RemovesFolder(userTable, s);
+        var removesUserFolder = TableInstaller.RemovesFolder(userTable, s);
         TableInstaller.Remove(userTable, s);
         yield return (
-            removesWholeFolder && !Directory.Exists(userFolder)
+            !removesUserFolder && Directory.Exists(userFolder) && !File.Exists(userVpx)
+                && File.Exists(userOther) && Directory.Exists(first)
+                && File.Exists(Path.Combine(inFirst, "Alpha.vpx")),
+            "Table folders: remove preserves user-owned folders and their other files"
+        );
+
+        // An app-managed dedicated folder with one VPX file is removed in full.
+        var managedFolder = Path.Combine(first, "Managed table");
+        Directory.CreateDirectory(managedFolder);
+        var managedVpx = Path.Combine(managedFolder, "Managed.vpx");
+        File.WriteAllText(managedVpx, "");
+        File.WriteAllText(Path.Combine(managedFolder, "backglass.directb2s"), "table-specific");
+        var managedManifest = new TableManifest
+        {
+            Engine = TableManifest.Vpx,
+            GameName = "Managed",
+            VpxFile = "Managed.vpx",
+            UserFolder = false,
+        };
+        File.WriteAllText(Path.Combine(managedFolder, "vrtm.json"), JsonSerializer.Serialize(managedManifest));
+        var managedTable = new InstalledTable(managedManifest, managedVpx, managedFolder);
+        var removesManagedFolder = TableInstaller.RemovesFolder(managedTable, s);
+        TableInstaller.Remove(managedTable, s);
+        yield return (
+            removesManagedFolder && !Directory.Exists(managedFolder)
                 && Directory.Exists(first) && File.Exists(Path.Combine(inFirst, "Alpha.vpx")),
-            "Table folders: remove deletes only the selected dedicated table folder, not its tables root or neighbours"
+            "Table folders: remove deletes only the selected app-managed table folder"
         );
 
         // A folder with two VPX files is not a dedicated table folder: remove only the selected file.
