@@ -59,6 +59,16 @@ public class VpxIniLayersTests
                 )
             );
 
+            var isolatedPreferences = Path.Combine(prefs, "10.8");
+            results.Add(
+                (
+                    Launcher.VpxPreferenceArgs(isolatedPreferences)
+                        .SequenceEqual(["-PrefPath", isolatedPreferences])
+                        && Launcher.VpxPreferenceArgs(null).Count == 0,
+                    "secondary VPX launches use VPX's -PrefPath option while the default profile keeps the normal preferences location"
+                )
+            );
+
             s.ApplyVpxSettings = false;
             var unlayered = VpxIniLayers.Effective(s, vr: true);
             var unlayeredArgs = Launcher.VpxArgs(null, @"C:\tables\table.vpx");

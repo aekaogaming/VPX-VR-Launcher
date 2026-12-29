@@ -21,6 +21,10 @@ public static class Launcher
                 "Visual Pinball X isn't installed yet (Setup tab)."
             );
         var psi = VpxStartInfo(exe, s);
+        foreach (var a in VpxPreferenceArgs(ProfilePreferencesPath(s)))
+        {
+            psi.ArgumentList.Add(a);
+        }
         // First, so everything after reads the table as it will be played.
         var pinemhi = PinemhiLaunch.Prepare(s, tablePath, table, vr, PlayLog.Log);
         if (!s.ApplyVpxSettings)
@@ -172,6 +176,10 @@ public static class Launcher
 
         var exe = VpxSetup.FindExe(s)!;
         var psi = VpxStartInfo(exe, s);
+        foreach (var a in VpxPreferenceArgs(ProfilePreferencesPath(s)))
+        {
+            psi.ArgumentList.Add(a);
+        }
         if (!s.ApplyVpxSettings)
         {
             return Process.Start(psi) ?? throw new InvalidOperationException("VPX didn't start.");
@@ -197,6 +205,25 @@ public static class Launcher
         return proc;
     }
 
+    static string? ProfilePreferencesPath(AppSettings s)
+    {
+        if (AppSettings.ProfileName.Equals("default", StringComparison.OrdinalIgnoreCase))
+        {
+            return null;
+        }
+
+        var path = VpxIniLayers.PrefsFolder(s)
+            ?? throw new InvalidOperationException(
+                "Couldn't determine the VPX preferences folder for this profile. Check that the VPX installation has a readable version."
+            );
+        Directory.CreateDirectory(path);
+        return path;
+    }
+
+    /// <summary>VPX's supported option for selecting a profile-specific preferences folder.</summary>
+    public static List<string> VpxPreferenceArgs(string? preferencesPath) =>
+        string.IsNullOrWhiteSpace(preferencesPath) ? [] : ["-PrefPath", preferencesPath];
+
     static ProcessStartInfo VpxStartInfo(string exe, AppSettings s)
     {
         var psi = new ProcessStartInfo(exe)
@@ -204,13 +231,9 @@ public static class Launcher
             WorkingDirectory = Path.GetDirectoryName(exe)!,
             UseShellExecute = false,
         };
-        // Seed missing VPX plugins and plugin-enable settings from the normal Windows VPX profile.
-        // The secondary profile keeps its own VPX settings and plugin-specific options.
+        // Seed VPX's profile-specific preference folder, but leave Windows APPDATA and LOCALAPPDATA
+        // unchanged so third-party plugins can still find their normal configuration and companion apps.
         VpxProfileAssets.SeedForProfile(s);
-        Directory.CreateDirectory(AppFolders.VpxAppData);
-        Directory.CreateDirectory(AppFolders.VpxLocalAppData);
-        psi.Environment["APPDATA"] = AppFolders.VpxAppData;
-        psi.Environment["LOCALAPPDATA"] = AppFolders.VpxLocalAppData;
         return psi;
     }
 
