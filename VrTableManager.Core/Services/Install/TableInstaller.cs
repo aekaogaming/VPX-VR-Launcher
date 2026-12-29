@@ -432,7 +432,7 @@ public static class TableInstaller
                 AltSound = replacing?.Manifest.AltSound,
                 Backglass = KeptBackglass(replacing, installed.tablePath),
                 RemixOriginal = carried,
-                // An update (or a reinstall) into a folder of yours keeps it yours: Remove must still leave the folder.
+                // Preserve the metadata, but Remove deletes a dedicated table folder regardless of its origin.
                 UserFolder =
                     replacing?.Manifest.UserFolder == true
                     || ReadManifest(Path.Combine(installed.folder, ManifestName))?.UserFolder
@@ -1330,23 +1330,21 @@ public static class TableInstaller
         };
 
     /// <summary>
-    /// Whether Remove takes a VPX table's whole folder: only one this app made for that table. A loose
-    /// table's folder is the tables folder itself, whatever vrtm.json may be lying in it.
+    /// Whether Remove takes a VPX table's whole dedicated folder. Folder ownership/installation history does
+    /// not change Remove semantics; shared folders and configured tables roots are still protected.
     /// </summary>
     public static bool RemovesFolder(InstalledTable table) =>
         table is { IsVpx: true, SharedFolder: false }
-        && File.Exists(Path.Combine(table.Folder, ManifestName))
-        && !table.Manifest.UserFolder;
+        && File.Exists(Path.Combine(table.Folder, ManifestName));
 
     /// <summary>
     /// Whether removing this table also removes its dedicated folder. Never remove a configured tables root,
-    /// a user-owned folder, or a folder containing multiple VPX tables.
+    /// a shared folder, or a folder containing multiple VPX tables.
     /// </summary>
     public static bool RemovesFolder(InstalledTable table, AppSettings settings)
     {
         if (
             table is not { IsVpx: true, SharedFolder: false }
-            || table.Manifest.UserFolder
             || !Directory.Exists(table.Folder)
         )
         {
@@ -1417,7 +1415,7 @@ public static class TableInstaller
 
         if (table.IsIncomplete && SamePath(table.TablePath, table.Folder))
         {
-            if (table.Manifest.UserFolder || !IsSafeDedicatedFolder(table.Folder, settings))
+            if (!IsSafeDedicatedFolder(table.Folder, settings))
             {
                 throw new InvalidOperationException("Unexpected incomplete table folder; not removing.");
             }
@@ -1475,8 +1473,8 @@ public static class TableInstaller
     {
         using var sharedTables = SharedTablesLock.AcquireForTable(table);
         var path = ManifestPathFor(table.TablePath);
-        // The first vrtm.json in a VPX folder this app didn't make (installs and imports write their own, not
-        // through here): marked as yours, so Remove leaves the folder.
+        // Record whether the folder pre-dated the launcher for install/update bookkeeping. Remove does not
+        // use this flag to decide whether a dedicated table folder should be deleted.
         if (table.IsVpx && !table.SharedFolder && !File.Exists(path))
         {
             table.Manifest.UserFolder = true;
