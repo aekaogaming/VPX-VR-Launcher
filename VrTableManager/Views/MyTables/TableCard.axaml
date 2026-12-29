@@ -43,13 +43,6 @@
         <StackPanel Orientation="Horizontal" Spacing="5" Margin="10" HorizontalAlignment="Right" VerticalAlignment="Top"
                     IsVisible="{Binding Owner.Library.BadgesOnArt}">
           <Border Classes="chip hot" IsVisible="{Binding IsIncomplete}"><TextBlock Text="INCOMPLETE" /></Border>
-          
-          
-          <Border Classes="chip" IsVisible="{Binding Pup.IsInstalled}" ToolTip.Tip="{Binding Pup.Status}"><TextBlock Text="PUP" /></Border>
-          <Border Classes="chip" IsVisible="{Binding Colour.IsInstalled}" ToolTip.Tip="{Binding Colour.Status}"><TextBlock Text="COLOUR" /></Border>
-          <Border Classes="chip" IsVisible="{Binding Sound.IsInstalled}" ToolTip.Tip="{Binding Sound.Status}"><TextBlock Text="ALTSOUND" /></Border>
-          <Border Classes="chip" IsVisible="{Binding Backglass.IsInstalled}" ToolTip.Tip="{Binding Backglass.Status}"><TextBlock Text="B2S" /></Border>
-          <Border Classes="chip" Classes.green="{Binding PinemhiShown}" IsVisible="{Binding PinemhiOn}" ToolTip.Tip="{Binding PinemhiTip}"><TextBlock Text="{Binding PinemhiBadge}" /></Border>
         </StackPanel>
       </Grid>
       </Border>
@@ -65,7 +58,6 @@
             <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Colour.IsInstalled}" ToolTip.Tip="{Binding Colour.Status}"><TextBlock Text="COLOUR" /></Border>
             <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Sound.IsInstalled}" ToolTip.Tip="{Binding Sound.Status}"><TextBlock Text="ALTSOUND" /></Border>
             <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Backglass.IsInstalled}" ToolTip.Tip="{Binding Backglass.Status}"><TextBlock Text="B2S" /></Border>
-            <Border Classes="chip" Classes.green="{Binding PinemhiShown}" Margin="0,0,5,4" IsVisible="{Binding PinemhiOn}" ToolTip.Tip="{Binding PinemhiTip}"><TextBlock Text="{Binding PinemhiBadge}" /></Border>
           </WrapPanel>
           <TextBlock Classes="mono" Text="{Binding Subtitle}" TextWrapping="Wrap" ToolTip.Tip="{Binding TablePathTip}" />
           <!-- Which ROM it loads: tells apart copies of one game installed in different folders. -->
@@ -80,15 +72,6 @@
             <TextBlock Classes="mono" Text="{Binding DiskInfo}" TextTrimming="CharacterEllipsis"
                        IsVisible="{Binding DiskInfo, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
           </Panel>
-          <ItemsControl ItemsSource="{Binding Addons}" IsVisible="{Binding Owner.Library.ShowCardDetails}">
-            <ItemsControl.ItemTemplate>
-              <DataTemplate x:DataType="vm:AddonSlot">
-                <Grid ColumnDefinitions="*,Auto" Margin="0,2,0,0" IsVisible="{Binding IsInstalled}">
-                  <TextBlock Classes="mono" Text="{Binding Status}" TextWrapping="Wrap" VerticalAlignment="Center" />
-                  </Grid>
-              </DataTemplate>
-            </ItemsControl.ItemTemplate>
-          </ItemsControl>
           <TextBlock FontSize="12" Foreground="{StaticResource Insert}" TextWrapping="Wrap" IsVisible="{Binding IsIncomplete}"
                      Text="This install was cut off before it finished, so files may be missing. Reinstall it." />
         </StackPanel>
@@ -127,11 +110,10 @@
               </MenuFlyout>
             </Button.Flyout>
           </Button>
-          <Button x:Name="MoreButton" Grid.Column="1" HorizontalAlignment="Stretch" IsEnabled="{Binding IsChecked}" Classes="small" Content="⋯" FontSize="20" Padding="12,0" Margin="6,0,0,0" VerticalAlignment="Stretch" VerticalContentAlignment="Center" ToolTip.Tip="More: ROMs, add-ons, artwork, table settings and folders">
+          <Button x:Name="MoreButton" Grid.Column="1" HorizontalAlignment="Stretch" IsEnabled="{Binding IsChecked}" Classes="small" Content="⋯" FontSize="20" Padding="12,0" Margin="6,0,0,0" VerticalAlignment="Stretch" VerticalContentAlignment="Center" ToolTip.Tip="More: ROMs, artwork, table settings and folders">
             <Button.Flyout>
               <MenuFlyout Placement="BottomEdgeAlignedLeft">
-                <!-- Grouped: playing in the other modes, card actions, add-ons, artwork,
-                     the table's own settings, then folders and pages. Each group is a sub-menu. -->
+                <!-- Playing in other modes, ROMs, artwork, table settings, folders and pages. -->
                 <MenuItem Header="Play in VR" IsVisible="{Binding CanPlay}" Command="{Binding Owner.Play.PlayVrCommand}" CommandParameter="{Binding}" />
                 <MenuItem Header="Play on desktop" IsVisible="{Binding CanPlayDesktop}" Command="{Binding Owner.Play.PlayDesktopCommand}" CommandParameter="{Binding}" />
                 <MenuItem Header="Play on cabinet" IsVisible="{Binding CanPlay}" Command="{Binding Owner.Play.PlayCabinetCommand}" CommandParameter="{Binding}" />
@@ -160,72 +142,6 @@
                       <Setter Property="CommandParameter" Value="{Binding Url}" />
                     </Style>
                   </MenuItem.Styles>
-                </MenuItem>
-                <MenuItem Header="Add-ons">
-                  <MenuItem Header="PuP pack" IsVisible="{Binding Pup.ShowButton}">
-                    <MenuItem Header="{Binding Pup.MenuHeader}" IsVisible="{Binding Pup.HasChoices}" ItemsSource="{Binding Pup.Choices}">
-                      <MenuItem.ItemTemplate>
-                        <DataTemplate x:DataType="vm:AddonChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-                      </MenuItem.ItemTemplate>
-                      <MenuItem.Styles>
-                        <Style Selector="MenuItem > MenuItem" x:DataType="vm:AddonChoice">
-                          <Setter Property="Command" Value="{Binding Slot.Item.Owner.Addons.GetAddonCommand}" />
-                          <Setter Property="CommandParameter" Value="{Binding}" />
-                        </Style>
-                      </MenuItem.Styles>
-                    </MenuItem>
-                    <MenuItem Header="{Binding Pup.FileMenuHeader}" IsVisible="{Binding Pup.CanAddFile}" Command="{Binding Owner.Addons.InstallAddonFileCommand}" CommandParameter="{Binding Pup}" />
-                    <MenuItem Header="Open folder" IsVisible="{Binding Pup.IsInstalled}" Command="{Binding Owner.Addons.OpenAddonFolderCommand}" CommandParameter="{Binding Pup}" />
-                    <MenuItem Header="Remove" IsVisible="{Binding Pup.IsInstalled}" Command="{Binding Owner.Addons.RemoveAddonCommand}" CommandParameter="{Binding Pup}" />
-                  </MenuItem>
-                  <MenuItem Header="Colour DMD" IsVisible="{Binding Colour.ShowButton}">
-                    <MenuItem Header="{Binding Colour.MenuHeader}" IsVisible="{Binding Colour.HasChoices}" ItemsSource="{Binding Colour.Choices}">
-                      <MenuItem.ItemTemplate>
-                        <DataTemplate x:DataType="vm:AddonChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-                      </MenuItem.ItemTemplate>
-                      <MenuItem.Styles>
-                        <Style Selector="MenuItem > MenuItem" x:DataType="vm:AddonChoice">
-                          <Setter Property="Command" Value="{Binding Slot.Item.Owner.Addons.GetAddonCommand}" />
-                          <Setter Property="CommandParameter" Value="{Binding}" />
-                        </Style>
-                      </MenuItem.Styles>
-                    </MenuItem>
-                    <MenuItem Header="{Binding Colour.FileMenuHeader}" IsVisible="{Binding Colour.CanAddFile}" Command="{Binding Owner.Addons.InstallAddonFileCommand}" CommandParameter="{Binding Colour}" />
-                    <MenuItem Header="Open folder" IsVisible="{Binding Colour.IsInstalled}" Command="{Binding Owner.Addons.OpenAddonFolderCommand}" CommandParameter="{Binding Colour}" />
-                    <MenuItem Header="Remove" IsVisible="{Binding Colour.IsInstalled}" Command="{Binding Owner.Addons.RemoveAddonCommand}" CommandParameter="{Binding Colour}" />
-                  </MenuItem>
-                  <MenuItem Header="AltSound" IsVisible="{Binding Sound.ShowButton}">
-                    <MenuItem Header="{Binding Sound.MenuHeader}" IsVisible="{Binding Sound.HasChoices}" ItemsSource="{Binding Sound.Choices}">
-                      <MenuItem.ItemTemplate>
-                        <DataTemplate x:DataType="vm:AddonChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-                      </MenuItem.ItemTemplate>
-                      <MenuItem.Styles>
-                        <Style Selector="MenuItem > MenuItem" x:DataType="vm:AddonChoice">
-                          <Setter Property="Command" Value="{Binding Slot.Item.Owner.Addons.GetAddonCommand}" />
-                          <Setter Property="CommandParameter" Value="{Binding}" />
-                        </Style>
-                      </MenuItem.Styles>
-                    </MenuItem>
-                    <MenuItem Header="{Binding Sound.FileMenuHeader}" IsVisible="{Binding Sound.CanAddFile}" Command="{Binding Owner.Addons.InstallAddonFileCommand}" CommandParameter="{Binding Sound}" />
-                    <MenuItem Header="Open folder" IsVisible="{Binding Sound.IsInstalled}" Command="{Binding Owner.Addons.OpenAddonFolderCommand}" CommandParameter="{Binding Sound}" />
-                    <MenuItem Header="Remove" IsVisible="{Binding Sound.IsInstalled}" Command="{Binding Owner.Addons.RemoveAddonCommand}" CommandParameter="{Binding Sound}" />
-                  </MenuItem>
-                  <MenuItem Header="Backglass" IsVisible="{Binding Backglass.ShowButton}">
-                    <MenuItem Header="{Binding Backglass.MenuHeader}" IsVisible="{Binding Backglass.HasChoices}" ItemsSource="{Binding Backglass.Choices}">
-                      <MenuItem.ItemTemplate>
-                        <DataTemplate x:DataType="vm:AddonChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
-                      </MenuItem.ItemTemplate>
-                      <MenuItem.Styles>
-                        <Style Selector="MenuItem > MenuItem" x:DataType="vm:AddonChoice">
-                          <Setter Property="Command" Value="{Binding Slot.Item.Owner.Addons.GetAddonCommand}" />
-                          <Setter Property="CommandParameter" Value="{Binding}" />
-                        </Style>
-                      </MenuItem.Styles>
-                    </MenuItem>
-                    <MenuItem Header="{Binding Backglass.FileMenuHeader}" IsVisible="{Binding Backglass.CanAddFile}" Command="{Binding Owner.Addons.InstallAddonFileCommand}" CommandParameter="{Binding Backglass}" />
-                    <MenuItem Header="Open folder" IsVisible="{Binding Backglass.IsInstalled}" Command="{Binding Owner.Addons.OpenAddonFolderCommand}" CommandParameter="{Binding Backglass}" />
-                    <MenuItem Header="Remove" IsVisible="{Binding Backglass.IsInstalled}" Command="{Binding Owner.Addons.RemoveAddonCommand}" CommandParameter="{Binding Backglass}" />
-                  </MenuItem>
                 </MenuItem>
                 <Separator />
                 <MenuItem Header="My artwork"

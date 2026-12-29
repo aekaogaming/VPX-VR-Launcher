@@ -26,7 +26,7 @@ For example:
 
 The second profile is created under `%APPDATA%\VrTableManager\Profiles\secondary` the first time it starts.
 Open Setup in that instance and select the second VPX installation. Set its Tables folder to the same shared Tables
-folder used by the first instance. Its VPX roaming and local application-data folders and backup folder are stored inside that profile.
+folder used by the first instance. Its VPX roaming and local application-data folders and backup folder are stored inside that profile. Missing VPX plugin files and plugin enable flags are seeded from the normal Windows VPX profile; other VPX settings and plugin options remain profile-specific.
 
 You can use another profile name in place of `secondary`. Profile names are folder names, not paths. A profile can
 only be opened once; a second launch of that same profile focuses its existing window. Different profiles can run

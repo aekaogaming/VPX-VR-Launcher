@@ -20,7 +20,7 @@ public static class Launcher
             ?? throw new InvalidOperationException(
                 "Visual Pinball X isn't installed yet (Setup tab)."
             );
-        var psi = VpxStartInfo(exe);
+        var psi = VpxStartInfo(exe, s);
         // First, so everything after reads the table as it will be played.
         var pinemhi = PinemhiLaunch.Prepare(s, tablePath, table, vr, PlayLog.Log);
         if (!s.ApplyVpxSettings)
@@ -171,7 +171,7 @@ public static class Launcher
         }
 
         var exe = VpxSetup.FindExe(s)!;
-        var psi = VpxStartInfo(exe);
+        var psi = VpxStartInfo(exe, s);
         if (!s.ApplyVpxSettings)
         {
             return Process.Start(psi) ?? throw new InvalidOperationException("VPX didn't start.");
@@ -197,15 +197,16 @@ public static class Launcher
         return proc;
     }
 
-    static ProcessStartInfo VpxStartInfo(string exe)
+    static ProcessStartInfo VpxStartInfo(string exe, AppSettings s)
     {
         var psi = new ProcessStartInfo(exe)
         {
             WorkingDirectory = Path.GetDirectoryName(exe)!,
             UseShellExecute = false,
         };
-        // VPX and its plugins resolve their preferences/configuration through these Windows environment roots.
-        // Give each launcher profile its own roots; the shared table directory remains unchanged.
+        // Seed missing VPX plugins and plugin-enable settings from the normal Windows VPX profile.
+        // The secondary profile keeps its own VPX settings and plugin-specific options.
+        VpxProfileAssets.SeedForProfile(s);
         Directory.CreateDirectory(AppFolders.VpxAppData);
         Directory.CreateDirectory(AppFolders.VpxLocalAppData);
         psi.Environment["APPDATA"] = AppFolders.VpxAppData;

@@ -121,4 +121,38 @@ public class AppSettingsTests : SmokeBase
         }
     }
 
+    [Fact]
+    public void IsolatedVpxProfileGetsPluginsAndPluginEnableSettingsWithoutReplacingItsOtherSettings()
+    {
+        var root = Smoke.NewRoot();
+        var sourceRoaming = Path.Combine(root, "source", "VPinballX");
+        var targetRoaming = Path.Combine(root, "secondary", "VPinballX");
+        var sourceLocal = Path.Combine(root, "source-local", "VPinballX");
+        var targetLocal = Path.Combine(root, "secondary-local", "VPinballX");
+        var sourceVersion = Path.Combine(sourceRoaming, "10.9");
+        var targetVersion = Path.Combine(targetRoaming, "10.9");
+        Directory.CreateDirectory(Path.Combine(sourceVersion, "plugins"));
+        Directory.CreateDirectory(Path.Combine(sourceVersion, "scripts"));
+        Directory.CreateDirectory(targetVersion);
+        File.WriteAllText(Path.Combine(sourceVersion, "plugins", "A86Leaderboard.dll"), "plugin");
+        File.WriteAllText(Path.Combine(sourceVersion, "scripts", "A86Leaderboard.vbs"), "script");
+        File.WriteAllText(Path.Combine(sourceVersion, "VPinballX.ini"),
+            "[Plugin.A86Leaderboard]\r\nEnable = 1\r\nMode = primary\r\n[Player]\r\nWidth = 100\r\n");
+        File.WriteAllText(Path.Combine(targetVersion, "VPinballX.ini"),
+            "[Plugin.A86Leaderboard]\r\nEnable = 0\r\nMode = secondary\r\n[Player]\r\nWidth = 200\r\n");
+        Directory.CreateDirectory(sourceLocal);
+        File.WriteAllText(Path.Combine(sourceLocal, "plugin-state.json"), "state");
+
+        VpxProfileAssets.SeedFromRoots(sourceRoaming, targetRoaming, sourceLocal, targetLocal);
+
+        var settings = IniFile.Read(Path.Combine(targetVersion, "VPinballX.ini"));
+        Check(File.Exists(Path.Combine(targetVersion, "plugins", "A86Leaderboard.dll"))
+            && File.Exists(Path.Combine(targetVersion, "scripts", "A86Leaderboard.vbs"))
+            && File.Exists(Path.Combine(targetLocal, "plugin-state.json"))
+            && settings[("Plugin.A86Leaderboard", "Enable")] == "1"
+            && settings[("Plugin.A86Leaderboard", "Mode")] == "secondary"
+            && settings[("Player", "Width")] == "200",
+            "the secondary VPX profile receives installed plugin files and enable flags while retaining its own options");
+    }
+
 }
