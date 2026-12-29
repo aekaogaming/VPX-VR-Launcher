@@ -1365,6 +1365,21 @@ public static class TableInstaller
         return vpxFiles.Length == 1 && SamePath(vpxFiles[0], table.TablePath);
     }
 
+    /// <summary>
+    /// Compatibility overload for callers with no settings object. The immediate parent is treated as the
+    /// tables root; dedicated-child and single-VPX safety checks still apply.
+    /// </summary>
+    public static void Remove(InstalledTable table)
+    {
+        var root = Path.GetDirectoryName(Path.GetFullPath(table.Folder));
+        if (string.IsNullOrWhiteSpace(root))
+        {
+            throw new InvalidOperationException("The table folder has no safe parent directory.");
+        }
+
+        Remove(table, new AppSettings { TablesDir = root });
+    }
+
     public static void Remove(InstalledTable table, AppSettings settings)
     {
         using var sharedTables = SharedTablesLock.AcquireForTable(table);
