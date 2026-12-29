@@ -155,4 +155,31 @@ public class AppSettingsTests : SmokeBase
             "the secondary VPX profile receives installed plugin files and enable flags while retaining its own options");
     }
 
+    [Fact]
+    public void PluginSettingsAreSeededWithoutCopyingThePrimaryPlayersSettings()
+    {
+        var root = Smoke.NewRoot();
+        var source = Path.Combine(root, "source.ini");
+        var target = Path.Combine(root, "target.ini");
+        File.WriteAllText(source,
+            "[Plugin.Custom]\r\nEnable = 1\r\nOption = source\r\n[Player]\r\nWidth = 100\r\n");
+        VpxProfileAssets.SeedFromRoots(
+            Path.GetDirectoryName(source)!,
+            Path.Combine(root, "target-roaming"),
+            Path.Combine(root, "missing-local"),
+            Path.Combine(root, "target-local"));
+        // Exercise the same merge path directly by placing the INI in matching roots.
+        var sourceRoot = Path.Combine(root, "src");
+        var targetRoot = Path.Combine(root, "dst");
+        Directory.CreateDirectory(sourceRoot);
+        File.Copy(source, Path.Combine(sourceRoot, "VPinballX.ini"));
+        VpxProfileAssets.SeedFromRoots(sourceRoot, targetRoot,
+            Path.Combine(root, "missing-local"), Path.Combine(root, "target-local"));
+        var copied = IniFile.Read(Path.Combine(targetRoot, "VPinballX.ini"));
+        Check(copied[("Plugin.Custom", "Enable")] == "1"
+            && copied[("Plugin.Custom", "Option")] == "source"
+            && !copied.ContainsKey(("Player", "Width")),
+            "only plugin sections are copied when the secondary profile has no VPX INI yet");
+    }
+
 }

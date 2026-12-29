@@ -77,12 +77,6 @@ public static class VpxProfileAssets
 
     static void MergePluginSettings(string source, string target)
     {
-        if (!File.Exists(target))
-        {
-            File.Copy(source, target);
-            return;
-        }
-
         var from = IniFile.Read(source);
         var into = IniFile.Read(target);
         var pluginValues = from
