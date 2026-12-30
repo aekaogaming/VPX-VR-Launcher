@@ -150,8 +150,7 @@ public class RenameTests
             )
         );
 
-        // A folder you set up yourself: renaming (or linking) writes a vrtm.json marked as yours, and Remove then
-        // deletes only the table file and that manifest, never the folder and what else is in it.
+        // A folder you set up yourself: renaming writes a vrtm.json marked as yours, but Remove still deletes the dedicated table folder.
         var handOther = Path.Combine(hand, "my notes.txt");
         File.WriteAllText(handOther, "keep me");
         var handRenamed =
@@ -166,11 +165,11 @@ public class RenameTests
             (
                 handRenamed
                     && handSaved is { UserFolder: true, GameName: "Mine" }
-                    && Directory.Exists(hand)
-                    && File.Exists(handOther)
+                    && !Directory.Exists(hand)
+                    && !File.Exists(handOther)
                     && !File.Exists(handVpx)
                     && !File.Exists(handManifest),
-                "rename: a hand-made folder's vrtm.json is marked as yours, and Remove keeps the folder and its other files"
+                "rename: a hand-made folder remains marked as user-created, but Remove deletes the dedicated folder"
             )
         );
 

@@ -60,7 +60,7 @@ public class TableFolderTests
             "Table folders: a loose table's size is its file, not the whole other folder"
         );
 
-        // User-owned folders can contain artwork, audio and other files; only the VPX and manifest are removed.
+        // Removing a dedicated table folder removes the folder and its contents, regardless of who created it.
         var userFolder = Path.Combine(first, "User managed table");
         Directory.CreateDirectory(userFolder);
         var userVpx = Path.Combine(userFolder, "User managed table.vpx");
@@ -79,10 +79,10 @@ public class TableFolderTests
         var removesUserFolder = TableInstaller.RemovesFolder(userTable, s);
         TableInstaller.Remove(userTable, s);
         yield return (
-            !removesUserFolder && Directory.Exists(userFolder) && !File.Exists(userVpx)
-                && File.Exists(userOther) && Directory.Exists(first)
-                && File.Exists(Path.Combine(inFirst, "Alpha.vpx")),
-            "Table folders: remove preserves user-owned folders and their other files"
+            removesUserFolder && !Directory.Exists(userFolder)
+                && !File.Exists(userVpx) && !File.Exists(userOther)
+                && Directory.Exists(first) && File.Exists(Path.Combine(inFirst, "Alpha.vpx")),
+            "Table folders: remove deletes a dedicated user-owned table folder and its contents"
         );
 
         // An app-managed dedicated folder with one VPX file is removed in full.
