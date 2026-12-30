@@ -339,7 +339,7 @@ public partial class MainWindow : Window, IUiHost
             CanResize = false,
             WindowStartupLocation = WindowStartupLocation.CenterOwner,
         };
-        var ok = new Button { Content = okLabel, Classes = { "accent" } };
+        var ok = new Button { Content = okLabel, Classes = { "primary" } };
         var cancel = new Button { Content = "Cancel" };
         ok.Click += (_, _) =>
         {
