@@ -14,6 +14,12 @@ public partial class App : Application
     {
         AvaloniaXamlLoader.Load(this);
 
+#if DEBUG
+        SetBrush("PukeEdition", "#67D6A0"); // Test builds: light green.
+#else
+        SetBrush("PukeEdition", "#FFB23E"); // Production builds: lamp yellow.
+#endif
+
         // The original profile keeps the established cabinet-black and amber theme.
         // Only the explicitly named secondary profile receives Dark Emerald.
         if (AppSettings.ProfileName.Equals("secondary", StringComparison.OrdinalIgnoreCase))

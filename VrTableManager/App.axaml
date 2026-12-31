@@ -24,6 +24,7 @@
     <SolidColorBrush x:Key="LineHi" Color="#3D3D44" />
     <SolidColorBrush x:Key="Text" Color="#EEEEF1" />
     <SolidColorBrush x:Key="Muted" Color="#9B9BA4" />
+    <SolidColorBrush x:Key="PukeEdition" Color="#FFB23E" />
 
     <!-- Lamps, display and inserts -->
     <SolidColorBrush x:Key="Lamp" Color="#FFB23E" />

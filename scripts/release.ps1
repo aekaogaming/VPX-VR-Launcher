@@ -1,6 +1,6 @@
 <#
 .SYNOPSIS
-  Builds VR Table Manager for Windows x64 and optionally publishes a GitHub release.
+  Builds BGFX Pinball Gizzard -Puke Edition for Windows x64 and optionally publishes a GitHub release.
 
 .DESCRIPTION
   Checks the repository and tag, runs the smoke tests, publishes the desktop manager as a self-contained Windows x64
@@ -26,8 +26,8 @@ $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
 $tag = "v$Version"
 $out = Join-Path $root "artifacts\release"
-$stage = Join-Path $out "VrTableManager"
-$zip = Join-Path $out "VrTableManager-$Version-win-x64.zip"
+$stage = Join-Path $out "BGFXPinballGizzard-PukeEdition"
+$zip = Join-Path $out "BGFXPinballGizzard-PukeEdition-$Version-win-x64.zip"
 $sha = "$zip.sha256"
 $managerProj = Join-Path $root 'VrTableManager\VrTableManager.csproj'
 
@@ -65,6 +65,9 @@ if (-not $NoPublish) {
 }
 Write-Host "Building $tag of $Repo from $branch @ $($commit.Substring(0,7))"
 
+Step "Generating the branded application icon"
+Run dotnet @('run', '--project', (Join-Path $root 'tools\IconGen\IconGen.csproj'), '-c', 'Release')
+
 if (-not $SkipTests) {
     Step "Running smoke tests"
     $env:VRTM_LIVE = '1'
@@ -90,8 +93,8 @@ Run dotnet @(
     '-o', $stage,
     '-nologo'
 )
-if (-not (Test-Path (Join-Path $stage 'VrTableManager.exe'))) {
-    throw "The publish did not produce VrTableManager.exe."
+if (-not (Test-Path (Join-Path $stage 'BGFXPinballGizzard-PukeEdition.exe'))) {
+    throw "The publish did not produce BGFXPinballGizzard-PukeEdition.exe."
 }
 
 Step "Creating the ZIP and checksum"
@@ -107,7 +110,7 @@ if ($NoPublish) {
 }
 
 Step "Tagging and publishing the GitHub release"
-$tagMessage = "VR Table Manager $Version"
+$tagMessage = "BGFX Pinball Gizzard -Puke Edition $Version"
 GitOut @('tag', '-a', $tag, '-m', $tagMessage) | Out-Null
 GitOut @('push', 'origin', $tag) | Out-Null
 

@@ -12,6 +12,7 @@ static class Concepts
         "Flipper & ball",
         "Headset DMD",
         "Cabinet",
+        "Pinball plunger",
     ];
 
     static readonly SKColor Dmd = SKColor.Parse("#FF7A1F");
@@ -30,6 +31,12 @@ static class Concepts
                 break;
             case 2:
                 HeadsetDmd(c, small);
+                break;
+            case 3:
+                Cabinet(c, small);
+                break;
+            case 4:
+                Plunger(c, small);
                 break;
             default:
                 Cabinet(c, small);
@@ -377,5 +384,92 @@ static class Concepts
             SKShaderTileMode.Clamp
         );
         c.DrawRoundRect(new SKRect(352, 150, 408, 206), 6, 6, display);
+    }
+
+    // ---- 5. A pinball shooter-lane plunger: shaft, compression spring and pull handle ----
+    static void Plunger(SKCanvas c, bool small)
+    {
+        Glow(c, new SKPoint(256, 250), 210, Amber, 65, small);
+
+        var housing = new SKRect(174, 108, 338, 392);
+        using (var body = new SKPaint { IsAntialias = true, Color = SKColor.Parse("#24262B") })
+        {
+            c.DrawRoundRect(housing, 34, 34, body);
+        }
+        using (var rim = new SKPaint
+        {
+            IsAntialias = true,
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = small ? 20 : 12,
+        })
+        {
+            rim.Shader = SKShader.CreateLinearGradient(
+                new SKPoint(0, housing.Top),
+                new SKPoint(0, housing.Bottom),
+                [SKColor.Parse("#F4F6F8"), SKColor.Parse("#8E969F"), SKColor.Parse("#D8DDE3"), SKColor.Parse("#5A6068")],
+                [0f, 0.45f, 0.55f, 1f],
+                SKShaderTileMode.Clamp
+            );
+            c.DrawRoundRect(housing, 34, 34, rim);
+        }
+
+        using (var shaft = new SKPaint { IsAntialias = true })
+        {
+            shaft.Shader = SKShader.CreateLinearGradient(
+                new SKPoint(225, 0),
+                new SKPoint(287, 0),
+                [SKColor.Parse("#68717C"), SKColors.White, SKColor.Parse("#8E97A6"), SKColor.Parse("#343941")],
+                [0f, 0.35f, 0.62f, 1f],
+                SKShaderTileMode.Clamp
+            );
+            c.DrawRoundRect(new SKRect(238, 48, 274, 406), 16, 16, shaft);
+        }
+
+        using (var spring = new SKPaint
+        {
+            IsAntialias = true,
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = small ? 18 : 12,
+            StrokeCap = SKStrokeCap.Round,
+            StrokeJoin = SKStrokeJoin.Round,
+            Color = Amber,
+        })
+        {
+            using var coil = new SKPath();
+            coil.MoveTo(216, 166);
+            for (var i = 0; i < 8; i++)
+            {
+                var y = 166 + i * 25;
+                coil.LineTo(296, y + 12);
+                coil.LineTo(216, y + 25);
+            }
+            c.DrawPath(coil, spring);
+        }
+
+        using (var grip = new SKPaint { IsAntialias = true })
+        {
+            grip.Shader = SKShader.CreateLinearGradient(
+                new SKPoint(0, 385),
+                new SKPoint(0, 466),
+                [SKColor.Parse("#F4F6F8"), SKColor.Parse("#9AA2AB"), SKColor.Parse("#5A6068")],
+                [0f, 0.5f, 1f],
+                SKShaderTileMode.Clamp
+            );
+            c.DrawRoundRect(new SKRect(158, 386, 354, 452), 28, 28, grip);
+        }
+        using (var cap = new SKPaint { IsAntialias = true, Color = SKColor.Parse("#25282E") })
+        {
+            c.DrawRoundRect(new SKRect(188, 399, 324, 439), 18, 18, cap);
+        }
+        using (var highlight = new SKPaint
+        {
+            IsAntialias = true,
+            Style = SKPaintStyle.Stroke,
+            StrokeWidth = small ? 12 : 7,
+            Color = Amber,
+        })
+        {
+            c.DrawRoundRect(new SKRect(188, 399, 324, 439), 18, 18, highlight);
+        }
     }
 }

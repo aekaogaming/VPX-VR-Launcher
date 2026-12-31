@@ -1,4 +1,4 @@
-# VR Table Manager
+# BGFX Pinball Gizzard -Puke Edition
 
 **Install and play Visual Pinball X tables without juggling downloads, ROMs and add-ons.** Browse the Virtual Pinball Spreadsheet, install tables, keep them updated, and launch them in VR, on your desktop or on a pinball cabinet.
 
@@ -56,7 +56,7 @@ Use the flipper, magna-save and Start buttons configured in VPX to move around t
 
 ## Getting started
 
-1. Download the latest Windows x64 ZIP from [Releases](https://github.com/aekaogaming/VPX-VR-Launcher/releases), unzip it and run `VrTableManager.exe`.
+1. Download the latest Windows x64 ZIP from [Releases](https://github.com/aekaogaming/VPX-VR-Launcher/releases), unzip it and run `BGFXPinballGizzard-PukeEdition.exe`.
 2. In **Setup**, install Visual Pinball X and check that your headset's OpenXR runtime is active if you plan to play in VR.
 3. In **Get Tables**, choose a table and click **Install**. If its page opens in your browser, sign in if needed, accept the site's terms and click Download.
 4. When installation finishes, choose VR, Desktop or Cabinet in **My Tables** and press **Play**.

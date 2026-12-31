@@ -1,4 +1,4 @@
-# Developing VR Table Manager
+# Developing BGFX Pinball Gizzard -Puke Edition
 
 This page is for working on the code. If you just want to play, start with the [README](README.md) and the guides in [docs](docs).
 
@@ -44,7 +44,7 @@ Checks against real VPX tables are skipped by default. Set `VRTM_TEST_TABLES_DIR
 
 | Project | What it is |
 | --- | --- |
-| [VrTableManager](VrTableManager/VrTableManager.csproj) | The Avalonia desktop app: browsing, installing, setup and launching. |
+| [VrTableManager](VrTableManager/VrTableManager.csproj) | The branded Avalonia desktop app: browsing, installing, setup and launching. |
 | [VrTableManager.Core](VrTableManager.Core/VrTableManager.Core.csproj) | Shared models, table scanning and installation, VPX integration, ROM checks, play tracking and PINemHi support. |
 | [SmokeTest](SmokeTest/SmokeTest.csproj) | xUnit smoke and integration tests. |
 | [tools/IconGen](tools/IconGen/IconGen.csproj) | Makes the app icon. |
@@ -58,6 +58,6 @@ Checks against real VPX tables are skipped by default. Set `VRTM_TEST_TABLES_DIR
 .\scripts\release.ps1 -Version 1.0.0              # also tag and publish the GitHub release
 ```
 
-The script checks the working tree and tag, runs the smoke tests unless `-SkipTests` is set, publishes the manager as a self-contained Windows x64 app, and creates a ZIP with a SHA-256 file. It can create a GitHub release with `gh release create`; the working tree must be clean and the commit pushed first.
+The script checks the working tree and tag, runs the smoke tests unless `-SkipTests` is set, publishes BGFX Pinball Gizzard -Puke Edition as a self-contained Windows x64 app, and creates a ZIP with a SHA-256 file. It can create a GitHub release with `gh release create`; the working tree must be clean and the commit pushed first.
 
 Other options include `-Draft`, `-Prerelease`, `-Notes "…"`, `-NotesFile notes.md`, `-SkipTests` and `-Repo owner/name`. For GitHub authentication it uses `GITHUB_TOKEN` or `GH_TOKEN` if set, then the GitHub CLI sign-in, then Git's credential helper. The token needs `contents: write` on the repository.

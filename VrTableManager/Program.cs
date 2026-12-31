@@ -12,12 +12,18 @@ static class Program
         try
         {
             args = AppSettings.ConfigureCommandLine(args);
+            if (!AppSettings.ProfileName.Equals("custom", StringComparison.OrdinalIgnoreCase))
+            {
+                AppSettings.MigrateLegacyDataDirectory(
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)
+                );
+            }
         }
-        catch (Exception e) when (e is ArgumentException or NotSupportedException or IOException)
+        catch (Exception e) when (e is ArgumentException or NotSupportedException or IOException or UnauthorizedAccessException)
         {
             if (OperatingSystem.IsWindows())
             {
-                MessageBoxW(IntPtr.Zero, e.Message, "VPX VR Launcher", 0x10);
+                MessageBoxW(IntPtr.Zero, e.Message, "BGFX Pinball Gizzard -Puke Edition", 0x10);
             }
             return 1;
         }
@@ -69,7 +75,7 @@ static class Program
             log = AppSettings.ErrorLogPath;
             File.AppendAllText(
                 log,
-                $"{DateTime.Now:s} VR Table Manager couldn't start: {e}{Environment.NewLine}{Environment.NewLine}"
+                $"{DateTime.Now:s} BGFX Pinball Gizzard -Puke Edition couldn't start: {e}{Environment.NewLine}{Environment.NewLine}"
             );
         }
         catch
@@ -87,7 +93,7 @@ static class Program
                     + "If you've just unzipped an update or patch over it, close VR Table Manager "
                     + "(check Task Manager) and unzip it again: a file that was in use may not have been replaced.\n\n"
                     + $"The details are saved in {log}.",
-                "VR Table Manager",
+                "BGFX Pinball Gizzard -Puke Edition",
                 0x10 // MB_ICONERROR
             );
         }
@@ -104,7 +110,7 @@ static class Program
         try
         {
             var self = Environment.ProcessId;
-            foreach (var p in System.Diagnostics.Process.GetProcessesByName("VrTableManager"))
+            foreach (var p in System.Diagnostics.Process.GetProcessesByName("BGFXPinballGizzard-PukeEdition"))
             {
                 using (p)
                 {

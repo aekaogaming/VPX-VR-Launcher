@@ -1,4 +1,4 @@
-# VR Table Manager: developer notes
+# BGFX Pinball Gizzard -Puke Edition: developer notes
 
 How the desktop app works under the hood. For using it, start with the [README](../README.md) and the guides in [docs](../docs). Building and testing are in [DEVELOPING.md](../DEVELOPING.md).
 

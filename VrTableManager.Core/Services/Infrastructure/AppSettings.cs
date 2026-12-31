@@ -267,8 +267,8 @@ public sealed class AppSettings
     public string? SourcePath { get; private set; }
 
     /// <summary>
-    /// Selects an isolated launcher profile before Avalonia starts. The default profile deliberately keeps the
-    /// historical %APPDATA%\VrTableManager location, so existing users keep all their settings and history.
+    /// Selects an isolated launcher profile before Avalonia starts. The default profile uses
+    /// %APPDATA%\BGFXPinballGizzard-Puke Edition; the previous VrTableManager folder is migrated on startup.
     /// Named profiles live below Profiles\&lt;name&gt;. --data-dir is available for an explicitly chosen location.
     /// Launcher-only arguments are removed before Avalonia receives the remaining arguments.
     /// </summary>
@@ -364,10 +364,71 @@ public sealed class AppSettings
 
     public static string DataDirForProfile(string profile, string roamingAppData)
     {
-        var legacy = Path.Combine(roamingAppData, "VrTableManager");
+        var root = Path.Combine(roamingAppData, "BGFXPinballGizzard-Puke Edition");
         return profile.Equals("default", StringComparison.OrdinalIgnoreCase)
-            ? legacy
-            : Path.Combine(legacy, "Profiles", profile);
+            ? root
+            : Path.Combine(root, "Profiles", profile);
+    }
+
+    /// <summary>
+    /// Moves the previous launcher data folder to its branded name. If both folders exist, missing files are
+    /// merged without overwriting anything already in the new folder; conflicting legacy files are left in place.
+    /// </summary>
+    public static void MigrateLegacyDataDirectory(string roamingAppData)
+    {
+        var legacy = Path.Combine(roamingAppData, "VrTableManager");
+        var current = Path.Combine(roamingAppData, "BGFXPinballGizzard-Puke Edition");
+        if (!Directory.Exists(legacy))
+        {
+            return;
+        }
+
+        if (!Directory.Exists(current))
+        {
+            Directory.Move(legacy, current);
+            return;
+        }
+
+        MergeLegacyDirectory(legacy, current);
+    }
+
+    static void MergeLegacyDirectory(string source, string destination)
+    {
+        Directory.CreateDirectory(destination);
+        foreach (var file in Directory.EnumerateFiles(source))
+        {
+            var target = Path.Combine(destination, Path.GetFileName(file));
+            if (!File.Exists(target))
+            {
+                File.Move(file, target);
+            }
+        }
+
+        foreach (var directory in Directory.EnumerateDirectories(source))
+        {
+            var target = Path.Combine(destination, Path.GetFileName(directory));
+            if (!Directory.Exists(target))
+            {
+                Directory.Move(directory, target);
+            }
+            else
+            {
+                MergeLegacyDirectory(directory, target);
+            }
+        }
+
+        try
+        {
+            Directory.Delete(source, recursive: false);
+        }
+        catch (IOException)
+        {
+            // Conflicting legacy files remain rather than being overwritten or discarded.
+        }
+        catch (UnauthorizedAccessException)
+        {
+            // Keep remaining legacy data if Windows does not allow removing this folder.
+        }
     }
 
     public static string VpxAppDataDirForProfile(string profile, string dataDir, string roamingAppData) =>
@@ -391,9 +452,9 @@ public sealed class AppSettings
             // VRTM_DATA_DIR also supports isolated test fixtures and explicitly selected profiles.
             var dir = Environment.GetEnvironmentVariable("VRTM_DATA_DIR") is { Length: > 0 } other
                 ? Path.GetFullPath(other)
-                : Path.Combine(
-                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData),
-                    "VrTableManager"
+                : DataDirForProfile(
+                    ProfileName,
+                    Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)
                 );
             Directory.CreateDirectory(dir);
             return dir;
@@ -414,8 +475,8 @@ public sealed class AppSettings
         ProfileName, DataDir, Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData));
 
     public static string ProfileWindowTitle => ProfileName.Equals("default", StringComparison.OrdinalIgnoreCase)
-        ? "VPX VR Launcher"
-        : $"VPX VR Launcher — {ProfileName}";
+        ? "BGFX Pinball Gizzard -Puke Edition"
+        : $"BGFX Pinball Gizzard -Puke Edition — {ProfileName}";
 
     public static string DefaultPath => Path.Combine(DataDir, "settings.json");
 

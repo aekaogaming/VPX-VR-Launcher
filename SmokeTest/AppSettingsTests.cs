@@ -47,9 +47,9 @@ public class AppSettingsTests : SmokeBase
         const string local = @"C:\Users\Player\AppData\Local";
         var first = AppSettings.DataDirForProfile("default", roaming);
         var second = AppSettings.DataDirForProfile("secondary", roaming);
-        Check(first == @"C:\Users\Player\AppData\Roaming\VrTableManager",
-            "the default profile retains the existing settings and history folder");
-        Check(second == @"C:\Users\Player\AppData\Roaming\VrTableManager\Profiles\secondary",
+        Check(first == @"C:\Users\Player\AppData\Roaming\BGFXPinballGizzard-Puke Edition",
+            "the default profile uses the new branded settings and history folder");
+        Check(second == @"C:\Users\Player\AppData\Roaming\BGFXPinballGizzard-Puke Edition\Profiles\secondary",
             "a named profile gets its own data folder");
         Check(AppSettings.VpxAppDataDirForProfile("default", first, roaming) == roaming
             && AppSettings.VpxLocalAppDataDirForProfile("default", first, local) == local,
@@ -59,6 +59,44 @@ public class AppSettingsTests : SmokeBase
             && AppSettings.VpxLocalAppDataDirForProfile("secondary", second, local)
                 == Path.Combine(second, "VpxLocalAppData"),
             "the second profile gets isolated roaming and local VPX/plugin configuration roots");
+    }
+
+    [Fact]
+    public void LegacyAppDataFolderIsMigratedWithoutLosingExistingSettings()
+    {
+        var root = Smoke.NewRoot();
+        var legacy = Path.Combine(root, "VrTableManager");
+        var current = Path.Combine(root, "BGFXPinballGizzard-Puke Edition");
+        Directory.CreateDirectory(Path.Combine(legacy, "Profiles", "secondary"));
+        File.WriteAllText(Path.Combine(legacy, "settings.json"), "primary settings");
+        File.WriteAllText(Path.Combine(legacy, "Profiles", "secondary", "settings.json"), "secondary settings");
+
+        AppSettings.MigrateLegacyDataDirectory(root);
+
+        Check(File.ReadAllText(Path.Combine(current, "settings.json")) == "primary settings"
+            && File.ReadAllText(Path.Combine(current, "Profiles", "secondary", "settings.json")) == "secondary settings"
+            && !Directory.Exists(legacy),
+            "the old launcher folder and all profiles move to the branded folder intact");
+    }
+
+    [Fact]
+    public void ExistingBrandedAppDataIsMergedWithoutOverwritingEitherVersion()
+    {
+        var root = Smoke.NewRoot();
+        var legacy = Path.Combine(root, "VrTableManager");
+        var current = Path.Combine(root, "BGFXPinballGizzard-Puke Edition");
+        Directory.CreateDirectory(legacy);
+        Directory.CreateDirectory(current);
+        File.WriteAllText(Path.Combine(legacy, "old-only.json"), "old");
+        File.WriteAllText(Path.Combine(legacy, "settings.json"), "legacy");
+        File.WriteAllText(Path.Combine(current, "settings.json"), "current");
+
+        AppSettings.MigrateLegacyDataDirectory(root);
+
+        Check(File.ReadAllText(Path.Combine(current, "old-only.json")) == "old"
+            && File.ReadAllText(Path.Combine(current, "settings.json")) == "current"
+            && File.Exists(Path.Combine(legacy, "settings.json")),
+            "missing legacy files are merged while conflicting files remain untouched");
     }
 
     [Fact]

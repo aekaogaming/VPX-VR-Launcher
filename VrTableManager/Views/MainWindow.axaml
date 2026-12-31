@@ -8,7 +8,7 @@
         xmlns:services="using:VrTableManager.Services"
         x:Class="VrTableManager.Views.MainWindow"
         x:DataType="vm:MainViewModel"
-        Title="VPX VR Launcher"
+        Title="BGFX Pinball Gizzard -Puke Edition"
         Icon="/Assets/app.ico"
         Width="1360" Height="880" MinWidth="980" MinHeight="640">
 
@@ -69,9 +69,11 @@
                 HorizontalAlignment="Left" IsHitTestVisible="False">
       <Image Source="/Assets/app-icon.png" Width="42" Height="42" VerticalAlignment="Center"
              RenderOptions.BitmapInterpolationMode="HighQuality" />
-      <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="8">
+      <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Spacing="7">
         <TextBlock FontFamily="{StaticResource Display}" FontWeight="Black" FontSize="26" LetterSpacing="1.2"
-                   VerticalAlignment="Center" Foreground="{StaticResource Text}" Text="VPX VR LAUNCHER" />
+                   VerticalAlignment="Center" Foreground="{StaticResource Text}" Text="BGFX Pinball Gizzard" />
+        <TextBlock FontFamily="{StaticResource Display}" FontWeight="Bold" FontSize="16" LetterSpacing="0.5"
+                   VerticalAlignment="Center" Foreground="{StaticResource PukeEdition}" Text="-Puke Edition" />
       </StackPanel>
     </StackPanel>
 

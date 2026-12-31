@@ -6,7 +6,7 @@
     <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Nullable>enable</Nullable>
     <AvaloniaUseCompiledBindingsByDefault>true</AvaloniaUseCompiledBindingsByDefault>
-    <AssemblyName>VrTableManager</AssemblyName>
+    <AssemblyName>BGFXPinballGizzard-PukeEdition</AssemblyName>
     <RootNamespace>VrTableManager</RootNamespace>
     <!-- Drawn by tools/IconGen (re-run it to change the icon). -->
     <ApplicationIcon>Assets\app.ico</ApplicationIcon>
