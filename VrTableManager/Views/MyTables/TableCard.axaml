@@ -26,7 +26,7 @@
                    VerticalAlignment="Center" ToolTip.Tip="{Binding Title}" Foreground="White" />
       </Grid>
 
-      <Grid Grid.Row="1" ColumnDefinitions="190,*">
+      <Grid Grid.Row="1" ColumnDefinitions="190,*" Margin="14,0,14,0">
       <Border Grid.Column="0" Classes="tileArt" Width="190" Height="{Binding Owner.Library.CardArtHeight}"
             VerticalAlignment="Top"
             IsVisible="{Binding Owner.Library.ShowCardArt}">
@@ -49,7 +49,7 @@
         </StackPanel>
       </Grid>
       </Border>
-      <Grid Grid.Column="1" RowDefinitions="Auto" Margin="14,0,14,0">
+      <Grid Grid.Column="1" RowDefinitions="Auto">
         <StackPanel Grid.Row="0" Spacing="4" VerticalAlignment="Top" Margin="0,0,0,4">
           <!-- Medium, small and text-only cards: the badges that sit on the picture on large ones. -->
           <WrapPanel IsVisible="{Binding Owner.Library.BadgesInText}">
@@ -91,7 +91,7 @@
       <!-- This is a sibling of the artwork/details row in the OUTER card grid.
            Keeping it outside Grid.Row="1" is essential: otherwise row 2 is
            interpreted by the inner details grid and the buttons overlay the art. -->
-      <Grid Grid.Row="2" ColumnDefinitions="190,*" Margin="0,8,14,14">
+      <Grid Grid.Row="2" ColumnDefinitions="190,*" Margin="14,8,14,14">
         <Button Grid.Column="0" Classes="primary" Content="{Binding Owner.Library.PlayLabel}" IsVisible="{Binding CanPlay}"
                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                 Command="{Binding Owner.Play.PlayCommand}" CommandParameter="{Binding}" />

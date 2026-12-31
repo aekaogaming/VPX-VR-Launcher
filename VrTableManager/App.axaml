@@ -149,7 +149,7 @@
       <Setter Property="Background" Value="{StaticResource Surface}" />
       <Setter Property="BorderBrush" Value="{StaticResource Line}" />
       <Setter Property="BorderThickness" Value="1" />
-      <Setter Property="CornerRadius" Value="10" />
+      <Setter Property="CornerRadius" Value="0" />
       <Setter Property="ClipToBounds" Value="True" />
       <Setter Property="Cursor" Value="Hand" />
       <Setter Property="Transitions">
@@ -167,7 +167,7 @@
     <!-- A card's picture, clipped to the card's inner top corners: clipped only by the card's outer edge, its
          square corners covered the rounded (lit) border there. -->
     <Style Selector="Border.tileArt">
-      <Setter Property="CornerRadius" Value="9,9,0,0" />
+      <Setter Property="CornerRadius" Value="0" />
       <Setter Property="ClipToBounds" Value="True" />
     </Style>
     <Style Selector="Border.tile:pointerover">
