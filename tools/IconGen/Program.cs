@@ -1,6 +1,6 @@
 using SkiaSharp;
 
-// VR Table Manager art, in the app's "DMD & lamps" style. Drawn as vectors at every size so
+// BGFX Pinball Gizzard art, in the app's pinball-cabinet style. Drawn as vectors at every size so
 // small icons stay crisp.
 //  - Icon: a pinball plunger on a black tile with a chrome edge (Concepts.cs).
 //  - dmd-dots.png: one cell of a dot-matrix display's dot grid, tiled behind DMD panels.
@@ -67,7 +67,7 @@ static byte[] DmdDot(int cell)
     return data.ToArray();
 }
 
-// The app icon: concept 1 in Concepts.cs ("VR" in orange dot-matrix plasma, like a DMD).
+// The app icon: concept 5 in Concepts.cs (a pinball shooter-lane plunger).
 static byte[] Render(int size) => RenderConcept(size, 4);
 
 // Every size side by side at 1:1 on the app's background, then scaled 4x (to judge the small ones).
