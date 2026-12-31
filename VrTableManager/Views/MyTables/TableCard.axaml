@@ -49,7 +49,7 @@
         </StackPanel>
       </Grid>
       </Border>
-      <Grid Grid.Column="1" RowDefinitions="Auto">
+      <Grid Grid.Column="1" RowDefinitions="Auto" Margin="14,0,0,0">
         <StackPanel Grid.Row="0" Spacing="4" VerticalAlignment="Top" Margin="0,0,0,4">
           <!-- Medium, small and text-only cards: the badges that sit on the picture on large ones. -->
           <WrapPanel IsVisible="{Binding Owner.Library.BadgesInText}">
