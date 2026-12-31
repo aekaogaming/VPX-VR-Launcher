@@ -160,7 +160,7 @@
     </Style>
     <!-- Favourites get a restrained lift in surface brightness, not a new accent colour. -->
     <Style Selector="Border.tile.favourite">
-      <Setter Property="Background" Value="#242428" />
+      <Setter Property="Background" Value="{StaticResource SurfaceHi}" />
     </Style>
     <!-- Hover lights the card's edge like a lamp. No lift: in the grid there's no room above the
          top row, so moving the card up clipped its top border. -->

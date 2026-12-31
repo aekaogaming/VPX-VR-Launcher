@@ -36,7 +36,7 @@
   <Style Selector="Button.letter.active">
     <Setter Property="Foreground" Value="{StaticResource Lamp}" />
     <Setter Property="Background" Value="{StaticResource LampSoft}" />
-    <Setter Property="CornerRadius" Value="6" />
+    <Setter Property="CornerRadius" Value="0" />
   </Style>
   <Style Selector="Button.letter.active /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Foreground" Value="{StaticResource Lamp}" />
