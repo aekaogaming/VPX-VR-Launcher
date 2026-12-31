@@ -10,10 +10,10 @@
        Type: Doto (dot matrix), Big Shoulders Display (drawn for Chicago, home of Williams, Bally
        and Gottlieb) for headings, Archivo for text, JetBrains Mono for details. -->
   <Application.Resources>
-    <FontFamily x:Key="DmdFont">avares://VrTableManager/Assets/Fonts#Doto</FontFamily>
-    <FontFamily x:Key="Display">avares://VrTableManager/Assets/Fonts#Big Shoulders Display</FontFamily>
-    <FontFamily x:Key="Body">avares://VrTableManager/Assets/Fonts#Archivo</FontFamily>
-    <FontFamily x:Key="Mono">avares://VrTableManager/Assets/Fonts#JetBrains Mono</FontFamily>
+    <FontFamily x:Key="DmdFont">avares://BGFXPinballGizzard-PukeEdition/Assets/Fonts#Doto</FontFamily>
+    <FontFamily x:Key="Display">avares://BGFXPinballGizzard-PukeEdition/Assets/Fonts#Big Shoulders Display</FontFamily>
+    <FontFamily x:Key="Body">avares://BGFXPinballGizzard-PukeEdition/Assets/Fonts#Archivo</FontFamily>
+    <FontFamily x:Key="Mono">avares://BGFXPinballGizzard-PukeEdition/Assets/Fonts#JetBrains Mono</FontFamily>
 
     <!-- Cabinet: neutral black and charcoal, so the lamps and display are the only warm light -->
     <Color x:Key="BgColor">#0A0A0B</Color>
