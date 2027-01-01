@@ -491,6 +491,9 @@
     </Style>
     <Style Selector="ScrollViewer">
       <Setter Property="AllowAutoHide" Value="True" />
+      <!-- Mouse clicks must not reposition a page when the target receives focus.
+           Cabinet and keyboard navigation scroll explicitly in ButtonNavigator. -->
+      <Setter Property="BringIntoViewOnFocusChange" Value="False" />
     </Style>
     <!-- Menus: Fluent caps them at 456 px, which clipped long items ("long table names and menu items
          (media pack)") and the submenu arrows at their right edge. -->
