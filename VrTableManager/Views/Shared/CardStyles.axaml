@@ -56,7 +56,6 @@
   </Style>
   <Style Selector="ListBox.grid ListBoxItem">
     <Setter Property="Padding" Value="0" />
-    <Setter Property="Margin" Value="0,0,16,16" />
   </Style>
   <Style Selector="ListBox.grid ListBoxItem /template/ ContentPresenter#PART_ContentPresenter">
     <Setter Property="Background" Value="Transparent" />
