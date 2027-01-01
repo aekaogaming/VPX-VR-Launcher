@@ -31,7 +31,7 @@ public sealed record AddonState(InstalledAddon? Tracked, IReadOnlyList<string> F
 }
 
 /// <summary>
-/// What PuP packs, colorizations and AltSound share: catalog links that can be fetched, the record in vrtm.json,
+/// What PuP packs, colorizations and AltSound share: catalog links that can be fetched, the record in pg-pe.json,
 /// update checks, and unpacking big archives. VPX add-ons go in the table folder.
 /// </summary>
 public static class Addons
@@ -194,7 +194,7 @@ public static class Addons
         return result;
     }
 
-    /// <summary>What to record in vrtm.json for a file just installed to &lt;table&gt;\&lt;location&gt;\&lt;folder&gt;.</summary>
+    /// <summary>What to record in pg-pe.json for a file just installed to &lt;table&gt;\&lt;location&gt;\&lt;folder&gt;.</summary>
     public static InstalledAddon NewRecord(VpsFile file, string location, string folder) =>
         new()
         {
@@ -308,7 +308,7 @@ public static class Addons
     }
 
     public static string StagingDir(string tag) =>
-        Path.Combine(Path.GetTempPath(), $"vrtm-{tag}-" + Guid.NewGuid().ToString("N")[..8]);
+        Path.Combine(Path.GetTempPath(), $"pg-pe-{tag}-" + Guid.NewGuid().ToString("N")[..8]);
 
     public static bool IsArchive(string path) =>
         ArchiveExts.Contains(Path.GetExtension(path).ToLowerInvariant());
@@ -322,10 +322,10 @@ public static class Addons
     }
 
     /// <summary>Added to an add-on's folder name while the new one is copied in beside the one installed.</summary>
-    public const string NewSuffix = ".vrtm-new";
+    public const string NewSuffix = ".pg-pe-new";
 
     /// <summary>Added to the installed add-on's folder name while the new one takes its place.</summary>
-    public const string OldSuffix = ".vrtm-old";
+    public const string OldSuffix = ".pg-pe-old";
 
     /// <summary>A folder <see cref="SwapIn"/> uses on the way (not an installed add-on).</summary>
     public static bool IsSwapFolder(string dir) =>

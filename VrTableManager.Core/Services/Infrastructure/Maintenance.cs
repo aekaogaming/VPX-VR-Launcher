@@ -87,7 +87,7 @@ public static class AppFolders
     public static string VpxLocalAppData => AppSettings.VpxLocalAppDataDir;
 
     public static string VpxPrefs =>
-        Environment.GetEnvironmentVariable("VRTM_VPX_PREFS") is { Length: > 0 } dir
+        Environment.GetEnvironmentVariable("PG_PE_VPX_PREFS") is { Length: > 0 } dir
             ? dir
             : Path.Combine(AppSettings.VpxAppDataDir, "VPinballX");
 
@@ -582,7 +582,7 @@ public static class Backup
 
             Directory.CreateDirectory(Path.GetDirectoryName(dest)!);
             // Swapped in whole so the table-launch process never reads a half-restored file.
-            var tmp = dest + ".vrtm-restore";
+            var tmp = dest + ".pg-pe-restore";
             try
             {
                 e.ExtractToFile(tmp, overwrite: true);

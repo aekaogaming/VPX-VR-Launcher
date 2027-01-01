@@ -331,16 +331,16 @@ public sealed class AppSettings
 
         if (dataDir is not null)
         {
-            Environment.SetEnvironmentVariable("VRTM_DATA_DIR", Path.GetFullPath(dataDir));
-            Environment.SetEnvironmentVariable("VRTM_PROFILE_NAME", "custom");
+            Environment.SetEnvironmentVariable("PG_PE_DATA_DIR", Path.GetFullPath(dataDir));
+            Environment.SetEnvironmentVariable("PG_PE_PROFILE_NAME", "custom");
         }
         else if (profile is not null)
         {
             profile = profile.Trim();
             if (profile.Equals("default", StringComparison.OrdinalIgnoreCase))
             {
-                Environment.SetEnvironmentVariable("VRTM_DATA_DIR", null);
-                Environment.SetEnvironmentVariable("VRTM_PROFILE_NAME", "default");
+                Environment.SetEnvironmentVariable("PG_PE_DATA_DIR", null);
+                Environment.SetEnvironmentVariable("PG_PE_PROFILE_NAME", "default");
             }
             else
             {
@@ -349,14 +349,14 @@ public sealed class AppSettings
                 {
                     throw new ArgumentException("Profile names can contain letters, numbers, spaces, dots, underscores and hyphens, but cannot be folder paths.");
                 }
-                Environment.SetEnvironmentVariable("VRTM_DATA_DIR", DataDirForProfile(
+                Environment.SetEnvironmentVariable("PG_PE_DATA_DIR", DataDirForProfile(
                     profile, Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData)));
-                Environment.SetEnvironmentVariable("VRTM_PROFILE_NAME", profile);
+                Environment.SetEnvironmentVariable("PG_PE_PROFILE_NAME", profile);
             }
         }
-        else if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("VRTM_PROFILE_NAME")))
+        else if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable("PG_PE_PROFILE_NAME")))
         {
-            Environment.SetEnvironmentVariable("VRTM_PROFILE_NAME", "default");
+            Environment.SetEnvironmentVariable("PG_PE_PROFILE_NAME", "default");
         }
 
         return [.. remaining];
@@ -441,7 +441,7 @@ public sealed class AppSettings
             ? localAppData
             : Path.Combine(dataDir, "VpxLocalAppData");
 
-    public static string ProfileName => Environment.GetEnvironmentVariable("VRTM_PROFILE_NAME") is { Length: > 0 } name
+    public static string ProfileName => Environment.GetEnvironmentVariable("PG_PE_PROFILE_NAME") is { Length: > 0 } name
         ? name
         : "default";
 
@@ -449,8 +449,8 @@ public sealed class AppSettings
     {
         get
         {
-            // VRTM_DATA_DIR also supports isolated test fixtures and explicitly selected profiles.
-            var dir = Environment.GetEnvironmentVariable("VRTM_DATA_DIR") is { Length: > 0 } other
+            // PG_PE_DATA_DIR also supports isolated test fixtures and explicitly selected profiles.
+            var dir = Environment.GetEnvironmentVariable("PG_PE_DATA_DIR") is { Length: > 0 } other
                 ? Path.GetFullPath(other)
                 : DataDirForProfile(
                     ProfileName,

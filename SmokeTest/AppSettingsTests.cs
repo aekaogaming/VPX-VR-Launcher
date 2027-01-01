@@ -102,8 +102,8 @@ public class AppSettingsTests : SmokeBase
     [Fact]
     public void ProfileArgumentsAcceptAWholeQuotedArgumentsString()
     {
-        var oldData = Environment.GetEnvironmentVariable("VRTM_DATA_DIR");
-        var oldProfile = Environment.GetEnvironmentVariable("VRTM_PROFILE_NAME");
+        var oldData = Environment.GetEnvironmentVariable("PG_PE_DATA_DIR");
+        var oldProfile = Environment.GetEnvironmentVariable("PG_PE_PROFILE_NAME");
         try
         {
             var remaining = AppSettings.ConfigureCommandLine(["--profile secondary"]);
@@ -111,29 +111,29 @@ public class AppSettingsTests : SmokeBase
                 "secondary",
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
             Check(remaining.Length == 0
-                && Environment.GetEnvironmentVariable("VRTM_DATA_DIR") == expected
+                && Environment.GetEnvironmentVariable("PG_PE_DATA_DIR") == expected
                 && AppSettings.ProfileName == "secondary",
                 "a quoted shortcut arguments string still selects the named profile");
 
-            var custom = Path.Combine(Path.GetTempPath(), "vrtm custom profile");
+            var custom = Path.Combine(Path.GetTempPath(), "pg-pe custom profile");
             remaining = AppSettings.ConfigureCommandLine([$"--data-dir \"{custom}\""]);
             Check(remaining.Length == 0
-                && Environment.GetEnvironmentVariable("VRTM_DATA_DIR") == Path.GetFullPath(custom)
+                && Environment.GetEnvironmentVariable("PG_PE_DATA_DIR") == Path.GetFullPath(custom)
                 && AppSettings.ProfileName == "custom",
                 "a quoted custom data folder with spaces remains one path");
         }
         finally
         {
-            Environment.SetEnvironmentVariable("VRTM_DATA_DIR", oldData);
-            Environment.SetEnvironmentVariable("VRTM_PROFILE_NAME", oldProfile);
+            Environment.SetEnvironmentVariable("PG_PE_DATA_DIR", oldData);
+            Environment.SetEnvironmentVariable("PG_PE_PROFILE_NAME", oldProfile);
         }
     }
 
     [Fact]
     public void ProfileArgumentsAreConsumedBeforeAvaloniaAndSelectTheRequestedDataRoot()
     {
-        var oldData = Environment.GetEnvironmentVariable("VRTM_DATA_DIR");
-        var oldProfile = Environment.GetEnvironmentVariable("VRTM_PROFILE_NAME");
+        var oldData = Environment.GetEnvironmentVariable("PG_PE_DATA_DIR");
+        var oldProfile = Environment.GetEnvironmentVariable("PG_PE_PROFILE_NAME");
         try
         {
             var remaining = AppSettings.ConfigureCommandLine(["--profile", "secondary", "--trace"]);
@@ -141,21 +141,21 @@ public class AppSettingsTests : SmokeBase
                 "secondary",
                 Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData));
             Check(remaining.SequenceEqual(["--trace"])
-                && Environment.GetEnvironmentVariable("VRTM_DATA_DIR") == expected
+                && Environment.GetEnvironmentVariable("PG_PE_DATA_DIR") == expected
                 && AppSettings.ProfileName == "secondary",
                 "--profile is consumed by the launcher and selects a separate settings root");
 
-            var custom = Path.Combine(Path.GetTempPath(), "vrtm-custom-profile");
+            var custom = Path.Combine(Path.GetTempPath(), "pg-pe-custom-profile");
             remaining = AppSettings.ConfigureCommandLine(["--data-dir", custom, "--profile", "ignored", "--other"]);
             Check(remaining.SequenceEqual(["--other"])
-                && Environment.GetEnvironmentVariable("VRTM_DATA_DIR") == Path.GetFullPath(custom)
+                && Environment.GetEnvironmentVariable("PG_PE_DATA_DIR") == Path.GetFullPath(custom)
                 && AppSettings.ProfileName == "custom",
                 "--data-dir selects an explicit isolated profile location");
         }
         finally
         {
-            Environment.SetEnvironmentVariable("VRTM_DATA_DIR", oldData);
-            Environment.SetEnvironmentVariable("VRTM_PROFILE_NAME", oldProfile);
+            Environment.SetEnvironmentVariable("PG_PE_DATA_DIR", oldData);
+            Environment.SetEnvironmentVariable("PG_PE_PROFILE_NAME", oldProfile);
         }
     }
 

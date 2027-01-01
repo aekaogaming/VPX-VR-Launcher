@@ -123,10 +123,10 @@ public sealed record InstallMarker(
 public static class TableInstaller
 {
     static readonly string[] ArchiveExts = [".zip", ".rar", ".7z", ".tar", ".gz"];
-    const string ManifestName = "vrtm.json";
+    const string ManifestName = TableManifest.FileName;
 
     /// <summary>Present in a VPX table folder only while an install is copying into it.</summary>
-    public const string InstallingMarker = "vrtm-installing.json";
+    public const string InstallingMarker = "pg-pe-installing.json";
 
     public static InstallMarker? ReadMarker(string folder)
     {
@@ -166,7 +166,7 @@ public static class TableInstaller
             throw new InvalidDataException("Only VPX table files are supported.");
         }
         const string tableExt = ".vpx";
-        var staging = Path.Combine(Path.GetTempPath(), "vrtm-" + Guid.NewGuid().ToString("N")[..8]);
+        var staging = Path.Combine(Path.GetTempPath(), "pg-pe-" + Guid.NewGuid().ToString("N")[..8]);
         Directory.CreateDirectory(staging);
         string? keptCopy = null; // the original a remix replaces, copied aside until the install is in place
         var overwriting = false; // the install is writing over the original's own file name
@@ -903,7 +903,7 @@ public static class TableInstaller
         {
             yourIni = Path.Combine(
                 Path.GetTempPath(),
-                "vrtm-ini-" + Guid.NewGuid().ToString("N")[..8] + ".ini"
+                "pg-pe-ini-" + Guid.NewGuid().ToString("N")[..8] + ".ini"
             );
             File.Copy(tableIni, yourIni);
         }
@@ -1087,7 +1087,7 @@ public static class TableInstaller
     /// Where a VPX table installs: an update stays in the folder it's in (the catalog may have renamed the game
     /// since); the same table file again (a reinstall, or finishing a cut-off install) goes back into its folder;
     /// another table file of an installed game (its VR build beside the desktop one) gets a folder of its own,
-    /// "Name (2)", so neither table's files or vrtm.json are overwritten.
+    /// "Name (2)", so neither table's files or pg-pe.json are overwritten.
     /// </summary>
     static string TableFolderFor(
         VpsGame game,
@@ -1468,7 +1468,7 @@ public static class TableInstaller
     static string ManifestPathFor(string tablePath) =>
         Path.Combine(Path.GetDirectoryName(tablePath)!, ManifestName);
 
-    /// <summary>Rewrites a table's vrtm.json (e.g. after narrowing its ROM name).</summary>
+    /// <summary>Rewrites a table's pg-pe.json (e.g. after narrowing its ROM name).</summary>
     public static void SaveManifest(InstalledTable table)
     {
         using var sharedTables = SharedTablesLock.AcquireForTable(table);
@@ -1496,7 +1496,7 @@ public static class TableInstaller
 
     /// <summary>
     /// Whether the table's name (or catalog link) can be changed: it needs a manifest of its own to keep it in. A
-    /// VPX table in a folder of its own can: one you set up by hand gets a vrtm.json marked as yours
+    /// VPX table in a folder of its own can: one you set up by hand gets a pg-pe.json marked as yours
     /// (<see cref="TableManifest.UserFolder"/>), so Remove still leaves the folder. Loose .vpx files have nowhere to keep it.
     /// </summary>
     public static bool CanRename(InstalledTable table) =>
@@ -1524,7 +1524,7 @@ public static class TableInstaller
         if (!CanRename(table))
         {
             throw new InvalidOperationException(
-                "This table has no vrtm.json to keep a new name in."
+                "This table has no pg-pe.json to keep a new name in."
             );
         }
 
@@ -1587,7 +1587,7 @@ public static class TableInstaller
         if (!CanRename(table))
         {
             throw new InvalidOperationException(
-                "This table has no vrtm.json to keep the catalog link in."
+                "This table has no pg-pe.json to keep the catalog link in."
             );
         }
 

@@ -11,7 +11,7 @@ public class UserArtworkTests
         var root = Smoke.NewRoot();
         var folder = Path.Combine(root, "artwork table");
         Directory.CreateDirectory(folder);
-        File.WriteAllText(Path.Combine(folder, "vrtm.json"), "{}");
+        File.WriteAllText(Path.Combine(folder, TableManifest.FileName), "{}");
         var vpx = Path.Combine(folder, "t.vpx");
         File.WriteAllBytes(vpx, [1]);
         var table = new InstalledTable(

@@ -74,7 +74,7 @@ public class TableFolderTests
             VpxFile = Path.GetFileName(userVpx),
             UserFolder = true,
         };
-        File.WriteAllText(Path.Combine(userFolder, "vrtm.json"), JsonSerializer.Serialize(userManifest));
+        File.WriteAllText(Path.Combine(userFolder, TableManifest.FileName), JsonSerializer.Serialize(userManifest));
         var userTable = new InstalledTable(userManifest, userVpx, userFolder);
         var removesUserFolder = TableInstaller.RemovesFolder(userTable, s);
         TableInstaller.Remove(userTable, s);
@@ -98,7 +98,7 @@ public class TableFolderTests
             VpxFile = "Managed.vpx",
             UserFolder = false,
         };
-        File.WriteAllText(Path.Combine(managedFolder, "vrtm.json"), JsonSerializer.Serialize(managedManifest));
+        File.WriteAllText(Path.Combine(managedFolder, TableManifest.FileName), JsonSerializer.Serialize(managedManifest));
         var managedTable = new InstalledTable(managedManifest, managedVpx, managedFolder);
         var removesManagedFolder = TableInstaller.RemovesFolder(managedTable, s);
         TableInstaller.Remove(managedTable, s);

@@ -29,12 +29,12 @@ You can follow every install under **Setup → Downloads**. If you close the app
       altsound\<rom>\                AltSound
       serum\<rom>\, vni\<rom>\       colour DMD
       pupvideos\<pack>\              PuP pack
-      vrtm.json                      what the app installed, for updates
+      pg-pe.json                      what the app installed, for updates
   ```
 
   This is VPX's per-table layout, so tables play the same if you open them in VPX yourself.
 - **Only what belongs to the table is kept.** The download is unpacked, the table and its files go into the folder, and anything else in the archive is left out. Installers and `.bat` files in a download are never run.
-- **`vrtm.json`** records which catalog entry and version the table came from, and which add-ons you installed. That's how updates work. You can ignore it, but don't delete it unless you want the app to forget where the table came from.
+- **`pg-pe.json`** records which catalog entry and version the table came from, and which add-ons you installed. That's how updates work. You can ignore it, but don't delete it unless you want the app to forget where the table came from.
 - **Downloads are tidied up.** By default the downloaded zip is deleted once it's installed. Untick **Delete downloaded files after installing** under **Setup → Downloads** to keep them. Files from an install that failed are always kept.
 
 ## Adding a table you already have
@@ -81,7 +81,7 @@ From **Get Tables**, click **INSTALL** on the remix. Or, on the base table's car
 - **If it doesn't fit, nothing changes.** You get a message with the size of table the patch expects and the size of yours, and a reminder to check the remix page's **Original Table Version**.
 - **As a new table**, the remix is put in a separate folder like any other table. The original stays as it is.
 - **In place of the original**, the remix takes over the table's folder and keeps its ROM, NVRAM and add-ons. The original is kept beside it as `<table name>.vpx.original`. **⋯ → VPU Remixes → Put the original back** switches back and removes the remix's table file. Replacing is only offered when the table has a separate folder, so it never touches other tables' files.
-- **`vrtm.json`** records the remix, the table it was made from, and the kept original.
+- **`pg-pe.json`** records the remix, the table it was made from, and the kept original.
 
 ## The ROM
 
@@ -118,7 +118,7 @@ Besides add-ons and updates, the **⋯** menu on a table card has:
 
 Each table card has a menu for each kind of add-on the catalog has for that table. Choose one and it downloads and installs like a table. Each menu also has **Add a … you already have**, for an archive or unpacked folder you already have. It's copied in, and the original is left where it is.
 
-Add-ons are recorded in `vrtm.json`, so when a newer version comes out you get an update for it, and updating the table keeps them.
+Add-ons are recorded in `pg-pe.json`, so when a newer version comes out you get an update for it, and updating the table keeps them.
 
 ### PuP packs
 

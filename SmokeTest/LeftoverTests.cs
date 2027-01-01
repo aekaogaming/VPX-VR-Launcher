@@ -1,8 +1,19 @@
+using VrTableManager.Models;
 using VrTableManager.Services;
 
 /// <summary>Copies an install leaves behind: stale work folders in Temp, and an nvram left beside the table.</summary>
 public class LeftoverTests
 {
+    [Fact]
+    public void GeneratedArtifactNamesUsePgPe()
+    {
+        Assert.Equal("pg-pe.json", TableManifest.FileName);
+        Assert.Equal("pg-pe-installing.json", TableInstaller.InstallingMarker);
+        Assert.Equal(".pg-pe-copying", TableImport.PartialSuffix);
+        Assert.Equal(".pg-pe-new", Addons.NewSuffix);
+        Assert.Equal(".pg-pe-old", Addons.OldSuffix);
+    }
+
     [Fact]
     public void AllChecks() => Ensure.All(Run(Smoke.NewRoot()));
 

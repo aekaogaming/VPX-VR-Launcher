@@ -1,11 +1,14 @@
 namespace VrTableManager.Models;
 
 /// <summary>
-/// Written as vrtm.json into every table folder this app installs, so it can
+/// Written as pg-pe.json into every table folder this app installs, so it can
 /// match installed tables back to VPS entries and check for updates.
 /// </summary>
 public sealed class TableManifest
 {
+    /// <summary>Per-table metadata file written by PG-PE.</summary>
+    public const string FileName = "pg-pe.json";
+
     public const string Vpx = "VPX";
 
     /// <summary>The supported engine: VPX.</summary>
@@ -62,7 +65,7 @@ public sealed class TableManifest
     public int CatalogLink { get; set; }
 
     /// <summary>
-    /// The folder was there before this app wrote vrtm.json into it (a table folder you set up yourself, linked or
+    /// The folder was there before this app wrote pg-pe.json into it (a table folder you set up yourself, linked or
     /// renamed here): Remove deletes only the table file and this manifest, not the folder. False for folders this
     /// app made (installs, Import tables), and in manifests written before this existed.
     /// </summary>

@@ -18,11 +18,11 @@ public static class Smoke
 
     /// <summary>
     /// Live checks call GitHub's API, which allows 60 unauthenticated calls an hour per address: they run only with
-    /// VRTM_LIVE=1, and GitHub being unreachable or rate-limited skips them. The parsing they rely on is checked offline.
+    /// PG_PE_LIVE=1, and GitHub being unreachable or rate-limited skips them. The parsing they rely on is checked offline.
     /// </summary>
-    public static bool Live { get; } = Environment.GetEnvironmentVariable("VRTM_LIVE") == "1";
+    public static bool Live { get; } = Environment.GetEnvironmentVariable("PG_PE_LIVE") == "1";
 
-    /// <summary>Folder of real tables for the optional checks (VRTM_TEST_TABLES_DIR), or null.</summary>
+    /// <summary>Folder of real tables for the optional checks (PG_PE_TEST_TABLES_DIR), or null.</summary>
     public static string? TestTablesRoot { get; } = FindTestTables();
 
     /// <summary>Why the optional table checks are off, for the skip message.</summary>
@@ -36,7 +36,7 @@ public static class Smoke
         // Live checks ask GitHub itself, not the answers the app kept (and never write into the app's cache).
         GitHubApi.CacheDir = Path.Combine(
             Path.GetTempPath(),
-            "vrtm-smoke-github-" + Environment.ProcessId
+            "pg-pe-smoke-github-" + Environment.ProcessId
         );
         GitHubApi.FreshFor = TimeSpan.Zero;
     }
@@ -46,7 +46,7 @@ public static class Smoke
     {
         var root = Path.Combine(
             Path.GetTempPath(),
-            "vrtm-smoke-" + Guid.NewGuid().ToString("N")[..6]
+            "pg-pe-smoke-" + Guid.NewGuid().ToString("N")[..6]
         );
         Directory.CreateDirectory(root);
         lock (Roots)
@@ -80,7 +80,7 @@ public static class Smoke
 
     static string? FindTestTables()
     {
-        var dir = Environment.GetEnvironmentVariable("VRTM_TEST_TABLES_DIR");
+        var dir = Environment.GetEnvironmentVariable("PG_PE_TEST_TABLES_DIR");
         if (string.IsNullOrWhiteSpace(dir))
         {
             return null;
@@ -130,10 +130,10 @@ public abstract partial class SmokeBase
 
     protected static string JsonEsc(string s) => System.Text.Json.JsonSerializer.Serialize(s);
 
-    /// <summary>Skips unless VRTM_LIVE=1; also skips when GitHub is unreachable or rate-limited.</summary>
+    /// <summary>Skips unless PG_PE_LIVE=1; also skips when GitHub is unreachable or rate-limited.</summary>
     protected static async Task Live(string what, Func<Task> check)
     {
-        Assert.SkipUnless(Smoke.Live, $"{what} (live GitHub check; set VRTM_LIVE=1 to run it)");
+        Assert.SkipUnless(Smoke.Live, $"{what} (live GitHub check; set PG_PE_LIVE=1 to run it)");
         try
         {
             await check();
@@ -144,7 +144,7 @@ public abstract partial class SmokeBase
         }
     }
 
-    /// <summary>The first .vpx under VRTM_TEST_TABLES_DIR whose path contains the text, or null.</summary>
+    /// <summary>The first .vpx under PG_PE_TEST_TABLES_DIR whose path contains the text, or null.</summary>
     protected static string? Installed(string fragment) =>
         Smoke.TestTablesRoot is { } dir
             ? Directory
@@ -160,13 +160,13 @@ public abstract partial class SmokeBase
 
     static int tablesRan;
 
-    /// <summary>Starts an optional real-table test: skips unless VRTM_TEST_TABLES_DIR is set.</summary>
+    /// <summary>Starts an optional real-table test: skips unless PG_PE_TEST_TABLES_DIR is set.</summary>
     protected static void RequireTables(string what)
     {
         tablesRan = 0;
         Assert.SkipWhen(
             Smoke.TestTablesRoot == null,
-            $"{what} (set VRTM_TEST_TABLES_DIR to run local table checks)"
+            $"{what} (set PG_PE_TEST_TABLES_DIR to run local table checks)"
         );
     }
 
@@ -180,7 +180,7 @@ public abstract partial class SmokeBase
         }
         else if (Smoke.TestTablesRoot != null)
         {
-            missing.Add($"{what} (no table matching \"{fragment}\" in VRTM_TEST_TABLES_DIR)");
+            missing.Add($"{what} (no table matching \"{fragment}\" in PG_PE_TEST_TABLES_DIR)");
         }
     }
 
@@ -195,7 +195,7 @@ public abstract partial class SmokeBase
         Assert.SkipWhen(
             none,
             Smoke.TestTablesRoot == null
-                ? $"{what} (set VRTM_TEST_TABLES_DIR to run local table checks)"
+                ? $"{what} (set PG_PE_TEST_TABLES_DIR to run local table checks)"
                 : note
         );
     }

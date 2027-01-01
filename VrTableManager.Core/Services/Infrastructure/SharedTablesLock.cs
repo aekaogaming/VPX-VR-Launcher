@@ -7,7 +7,7 @@ namespace VrTableManager.Services;
 /// </summary>
 public static class SharedTablesLock
 {
-    const string LockFileSuffix = ".vrtm-shared.lock";
+    const string LockFileSuffix = ".pg-pe-shared.lock";
     static readonly AsyncLocal<LeaseContext?> Current = new();
     static readonly TimeSpan WaitLimit = TimeSpan.FromMinutes(2);
 
