@@ -29,9 +29,9 @@
                       ToolTip.Tip="VR play adds nothing for where tables stand or how big they are, so VPX places them exactly as it does without this app: from your own VPinballX.ini, or VPX's defaults. Turning it on clears the values saved here." />
             <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8" IsEnabled="{Binding FitIsOn}">
               <TextBlock Text="Your height" VerticalAlignment="Center" FontWeight="SemiBold" />
-              <Grid Grid.Column="1" ColumnDefinitions="Auto,Auto,Auto,Auto" ColumnSpacing="4">
+              <Grid Grid.Column="1" Width="190" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4">
                 <Button Classes="small" Content="−" Command="{Binding FitHeightLessCommand}" ToolTip.Tip="Shorter" />
-                <TextBox Height="32" VerticalContentAlignment="Center" Padding="8,3" Grid.Column="1" Text="{Binding FitHeightText}" PlaceholderText="optional" HorizontalContentAlignment="Center" Width="190" />
+                <TextBox Height="32" VerticalContentAlignment="Center" Padding="8,3" Grid.Column="1" Text="{Binding FitHeightText}" PlaceholderText="optional" HorizontalContentAlignment="Center" />
                 <Button Grid.Column="2" Classes="small" Content="+" Command="{Binding FitHeightMoreCommand}" ToolTip.Tip="Taller" />
                 <Button Grid.Column="3" Classes="small" Content="×" Command="{Binding FitHeightClearCommand}" ToolTip.Tip="Clear (your height is optional)" />
               </Grid>
@@ -41,7 +41,7 @@
               <TextBlock Grid.Row="1" Text="Lockbar height" VerticalAlignment="Center" FontWeight="SemiBold" />
               <Grid Grid.Row="1" Grid.Column="1" Width="190" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4">
                 <Button Classes="small" Content="−" Command="{Binding FitLockbarLowerCommand}" ToolTip.Tip="Lower" />
-                <TextBox Height="32" VerticalContentAlignment="Center" Padding="8,3" Grid.Column="1" Text="{Binding FitLockbarText}" HorizontalContentAlignment="Center" Width="190" />
+                <TextBox Height="32" VerticalContentAlignment="Center" Padding="8,3" Grid.Column="1" Text="{Binding FitLockbarText}" HorizontalContentAlignment="Center" />
                 <Button Grid.Column="2" Classes="small" Content="+" Command="{Binding FitLockbarHigherCommand}" ToolTip.Tip="Higher" />
               </Grid>
               <TextBlock Grid.Row="1" Grid.Column="2" Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap"
@@ -50,7 +50,7 @@
               <TextBlock Grid.Row="2" Text="Eyes behind it" VerticalAlignment="Center" FontWeight="SemiBold" />
               <Grid Grid.Row="2" Grid.Column="1" Width="190" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4">
                 <Button Classes="small" Content="−" Command="{Binding FitEyesCloserCommand}" ToolTip.Tip="Closer to the table" />
-                <TextBox Height="32" VerticalContentAlignment="Center" Padding="8,3" Grid.Column="1" Text="{Binding FitEyesText}" HorizontalContentAlignment="Center" Width="190" />
+                <TextBox Height="32" VerticalContentAlignment="Center" Padding="8,3" Grid.Column="1" Text="{Binding FitEyesText}" HorizontalContentAlignment="Center" />
                 <Button Grid.Column="2" Classes="small" Content="+" Command="{Binding FitEyesFurtherCommand}" ToolTip.Tip="Further back" />
               </Grid>
               <TextBlock Grid.Row="2" Grid.Column="2" Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap"
@@ -69,7 +69,7 @@
               <TextBlock Grid.Row="5" Text="Left / right" VerticalAlignment="Center" FontWeight="SemiBold" />
               <Grid Grid.Row="5" Grid.Column="1" Width="190" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4">
                 <Button Classes="small" Content="←" Command="{Binding FitHorizontalLeftCommand}" ToolTip.Tip="Shift the table horizontally to the left; this does not turn it." />
-                <TextBox Height="32" VerticalContentAlignment="Center" Padding="8,3" Grid.Column="1" Text="{Binding FitHorizontalText}" HorizontalContentAlignment="Center" Width="190" />
+                <TextBox Height="32" VerticalContentAlignment="Center" Padding="8,3" Grid.Column="1" Text="{Binding FitHorizontalText}" HorizontalContentAlignment="Center" />
                 <Button Grid.Column="2" Classes="small" Content="→" Command="{Binding FitHorizontalRightCommand}" ToolTip.Tip="Shift the table horizontally to the right; this does not turn it." />
                 <Button Grid.Column="3" Classes="small" Content="×" Command="{Binding FitHorizontalCenterCommand}" ToolTip.Tip="Centre the table" />
               </Grid>
