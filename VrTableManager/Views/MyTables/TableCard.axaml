@@ -92,7 +92,7 @@
            Keeping it outside Grid.Row="1" is essential: otherwise row 2 is
            interpreted by the inner details grid and the buttons overlay the art. -->
       <Grid Grid.Row="2" ColumnDefinitions="190,*" Margin="14,8,14,14">
-        <Button Grid.Column="0" Classes="primary" Content="{Binding Owner.Library.PlayLabel}" IsVisible="{Binding CanPlay}"
+        <Button Grid.Column="0" Classes="primary" Content="{Binding Owner.Library.PlayLabel}" IsVisible="{Binding CanPlay}" Focusable="False"
                 HorizontalAlignment="Stretch" HorizontalContentAlignment="Center"
                 Command="{Binding Owner.Play.PlayCommand}" CommandParameter="{Binding}" />
         <Grid Grid.Column="1" ColumnDefinitions="*,Auto" Margin="8,0,0,0">
