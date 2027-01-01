@@ -29,7 +29,7 @@
                       ToolTip.Tip="VR play adds nothing for where tables stand or how big they are, so VPX places them exactly as it does without this app: from your own VPinballX.ini, or VPX's defaults. Turning it on clears the values saved here." />
             <Grid ColumnDefinitions="Auto,Auto,*" RowDefinitions="Auto,Auto,Auto,Auto,Auto,Auto" ColumnSpacing="12" RowSpacing="8" IsEnabled="{Binding FitIsOn}">
               <TextBlock Text="Your height" VerticalAlignment="Center" FontWeight="SemiBold" />
-              <Grid Grid.Column="1" Width="210" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4">
+              <Grid Grid.Column="1" Width="190" ColumnDefinitions="Auto,*,Auto,Auto" ColumnSpacing="4">
                 <Button Classes="small" Content="−" Command="{Binding FitHeightLessCommand}" ToolTip.Tip="Shorter" />
                 <TextBox Grid.Column="1" Text="{Binding FitHeightText}" PlaceholderText="optional" HorizontalContentAlignment="Center" MinWidth="0" />
                 <Button Grid.Column="2" Classes="small" Content="+" Command="{Binding FitHeightMoreCommand}" ToolTip.Tip="Taller" />
@@ -58,11 +58,11 @@
 
               <TextBlock Grid.Row="3" Text="Table size" VerticalAlignment="Center" FontWeight="SemiBold" />
               <ComboBox Grid.Row="3" Grid.Column="1" Grid.ColumnSpan="2" ItemsSource="{Binding FitSizes}" SelectedIndex="{Binding FitSizeIndex}"
-                        MinWidth="300" HorizontalAlignment="Left"
+                        Width="190" HorizontalAlignment="Left"
                         ToolTip.Tip="Real size: each table at its width, worked out from its playfield every time it starts, so a widebody comes out wider than a standard table. Use it when you play standing in open space. The same width: every table fits one lockbar width. Use it on a cabinet or controller stand, so the table always lines up with the real thing. VPX's default sizing: what VPX does on its own, a 70 cm lockbar for every table, which makes a standard table about a fifth too big." />
 
               <TextBlock Grid.Row="4" Text="Lockbar width" VerticalAlignment="Center" FontWeight="SemiBold" IsVisible="{Binding IsFitSameWidth}" />
-              <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding FitSameWidthText}" Width="150" IsVisible="{Binding IsFitSameWidth}" />
+              <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding FitSameWidthText}" Width="190" IsVisible="{Binding IsFitSameWidth}" />
               <TextBlock Grid.Row="4" Grid.Column="2" Classes="muted" VerticalAlignment="Center" TextWrapping="Wrap" IsVisible="{Binding IsFitSameWidth}"
                          Text="On a cabinet, measure across the playfield between the side rails and add 6 cm (2¼&quot;): a standard (WPC) body comes to 57 cm (22½&quot;), a widebody about 65 cm. On a controller stand, 57 cm is a good start." />
 

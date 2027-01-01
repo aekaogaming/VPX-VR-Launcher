@@ -517,10 +517,14 @@ public sealed class ButtonNavigator : IDisposable
         }
 
         // On to the next control; a list or drop-down with nowhere to go changes its choice instead.
-        if (
-            !(window.FocusManager?.TryMoveFocus(ScreenTurn.OnScreen(direction)) ?? false)
-            && focused is ComboBox or ListBox
-        )
+        var moved = window.FocusManager?.TryMoveFocus(ScreenTurn.OnScreen(direction)) ?? false;
+        if (moved && window.FocusManager?.GetFocusedElement() is Control next)
+        {
+            // Mouse-driven focus must not move the page while the pointer is down. Keep explicit
+            // scrolling for cabinet/keyboard navigation, which is an intentional focus change.
+            next.BringIntoView();
+        }
+        else if (!moved && focused is ComboBox or ListBox)
         {
             Press(focused, menuKey);
         }

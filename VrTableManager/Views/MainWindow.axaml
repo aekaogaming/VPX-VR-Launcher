@@ -15,6 +15,10 @@
   <!-- Each tab is its own view: MyTables/, GetTables/, Setup/ (one file per section). -->
   <Window.Styles>
     <StyleInclude Source="/Views/Shared/CardStyles.axaml" />
+    <!-- Don't let a mouse click scroll a page just because its button received focus. -->
+    <Style Selector="ScrollViewer">
+      <Setter Property="BringIntoViewOnFocusChange" Value="False" />
+    </Style>
   </Window.Styles>
 
   <!-- Turned for a sideways screen (ScreenTurn). -->
