@@ -141,6 +141,42 @@
                   <MenuItem Header="Get all ROM versions" IsVisible="{Binding CanGetAllRoms}" Command="{Binding Owner.Roms.GetRomCommand}" CommandParameter="{Binding}" />
                   <MenuItem Header="Search VPUniverse for the ROM" IsVisible="{Binding RomUnavailable}" Command="{Binding Owner.Roms.SearchRomCommand}" CommandParameter="{Binding}" />
                 </MenuItem>
+                <MenuItem Header="PuP pack" IsVisible="{Binding Pup.ShowButton}" ItemsSource="{Binding Pup.Choices}"
+                          ToolTip.Tip="Install or manage this table's PinUP Player pack.">
+                  <MenuItem.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AddonChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                  </MenuItem.ItemTemplate>
+                  <MenuItem.Styles>
+                    <Style Selector="MenuItem > MenuItem" x:DataType="vm:AddonChoice">
+                      <Setter Property="Command" Value="{Binding Slot.Item.Owner.Addons.GetAddonCommand}" />
+                      <Setter Property="CommandParameter" Value="{Binding}" />
+                    </Style>
+                  </MenuItem.Styles>
+                  <MenuItem Header="Add a PuP pack from a file…" IsVisible="{Binding Pup.CanAddFile}"
+                            Command="{Binding Owner.Addons.InstallAddonFileCommand}" CommandParameter="{Binding Pup}" />
+                  <MenuItem Header="Remove installed PuP pack…" IsVisible="{Binding Pup.IsInstalled}"
+                            Command="{Binding Owner.Addons.RemoveAddonCommand}" CommandParameter="{Binding Pup}" />
+                  <MenuItem Header="Open PuP folder" IsVisible="{Binding Pup.IsInstalled}"
+                            Command="{Binding Owner.Addons.OpenAddonFolderCommand}" CommandParameter="{Binding Pup}" />
+                </MenuItem>
+                <MenuItem Header="Backglass" IsVisible="{Binding Backglass.ShowButton}" ItemsSource="{Binding Backglass.Choices}"
+                          ToolTip.Tip="Install or manage this table's .directb2s backglass.">
+                  <MenuItem.ItemTemplate>
+                    <DataTemplate x:DataType="vm:AddonChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
+                  </MenuItem.ItemTemplate>
+                  <MenuItem.Styles>
+                    <Style Selector="MenuItem > MenuItem" x:DataType="vm:AddonChoice">
+                      <Setter Property="Command" Value="{Binding Slot.Item.Owner.Addons.GetAddonCommand}" />
+                      <Setter Property="CommandParameter" Value="{Binding}" />
+                    </Style>
+                  </MenuItem.Styles>
+                  <MenuItem Header="Add a backglass file…" IsVisible="{Binding Backglass.CanAddFile}"
+                            Command="{Binding Owner.Addons.InstallAddonFileCommand}" CommandParameter="{Binding Backglass}" />
+                  <MenuItem Header="Remove installed backglass…" IsVisible="{Binding Backglass.IsInstalled}"
+                            Command="{Binding Owner.Addons.RemoveAddonCommand}" CommandParameter="{Binding Backglass}" />
+                  <MenuItem Header="Open table folder" IsVisible="{Binding Backglass.IsInstalled}"
+                            Command="{Binding Owner.Addons.OpenAddonFolderCommand}" CommandParameter="{Binding Backglass}" />
+                </MenuItem>
                 <MenuItem Header="Rules" ItemsSource="{Binding Rules}" IsVisible="{Binding HasRules}">
                   <MenuItem.ItemTemplate>
                     <DataTemplate x:DataType="vm:RuleChoice"><TextBlock Text="{Binding Label}" /></DataTemplate>
