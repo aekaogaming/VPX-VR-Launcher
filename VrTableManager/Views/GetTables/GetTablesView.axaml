@@ -108,9 +108,12 @@
           <!-- A refresh picks the card again, which mustn't scroll the list to it. -->
           <ListBox x:Name="CatalogGrid" Classes="grid" ItemsSource="{Binding Games}" SelectedItem="{Binding SelectedGame}"
                    AutoScrollToSelectedItem="False">
+            <ListBox.ItemsPanel>
+              <ItemsPanelTemplate><UniformGrid Columns="3" /></ItemsPanelTemplate>
+            </ListBox.ItemsPanel>
             <ListBox.ItemTemplate>
               <DataTemplate x:DataType="vm:GameItem">
-                <Border Classes="tile" Width="620" Margin="0,0,8,16">
+                <Border Classes="tile" HorizontalAlignment="Stretch" Margin="0,0,8,16">
                   <Grid RowDefinitions="Auto,Auto">
                     <!-- Match My Tables: title across the top, then a wide artwork-and-details row. -->
                     <Grid Grid.Row="0" ColumnDefinitions="*,Auto" Margin="14,10,14,6">
