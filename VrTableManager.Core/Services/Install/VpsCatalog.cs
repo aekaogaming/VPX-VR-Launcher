@@ -113,8 +113,11 @@ public static class VpsCatalog
     {
         await using var stream = File.OpenRead(CachePath);
         var games = await JsonSerializer.DeserializeAsync<List<VpsGame>>(stream, Json, ct) ?? [];
+        // Keep PuP-only sibling records as well as table records. VPS sometimes lists a game's
+        // table and its PuP pack under separate IDs; dropping records without a VPX file here
+        // makes the pack impossible to match to the installed table later.
         return games
-            .Where(HasSupportedTables)
+            .Where(IsRelevantForLookup)
             .OrderBy(g => g.Name, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
@@ -124,6 +127,13 @@ public static class VpsCatalog
 
     public static bool HasSupportedTables(VpsGame game) =>
         game.TableFiles?.Any(IsVpx) == true;
+
+    /// <summary>
+    /// Records kept in the shared catalog: playable VPX games, plus PuP-only records needed to
+    /// match a pack listed under a sibling game ID. The latter must not appear as Get Tables cards.
+    /// </summary>
+    public static bool IsRelevantForLookup(VpsGame game) =>
+        HasSupportedTables(game) || game.PupPackFiles?.Count > 0;
 
     public static bool HasFeature(VpsFile f, string feature) =>
         f.Features?.Any(x => string.Equals(x, feature, StringComparison.OrdinalIgnoreCase)) == true;
