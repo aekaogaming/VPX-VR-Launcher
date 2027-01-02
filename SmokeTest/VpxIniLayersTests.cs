@@ -54,6 +54,8 @@ public class VpxIniLayersTests
             File.WriteAllText(legacyDesktop, "[MigrationProbe]\nValue = Desktop\n");
             File.WriteAllText(legacyCabinet, "[MigrationProbe]\nValue = Cabinet\n");
             VpxSetup.EnsureVrIni(migrationSettings);
+            // Initialise the main test VPX folder too; the following VR layer checks use s, not migrationSettings.
+            VpxSetup.EnsureVrIni(s);
             var migratedDesktop = VpxSetup.DesktopIniPath(migrationSettings);
             var migratedCabinet = VpxSetup.CabinetIniPath(migrationSettings);
             results.Add((
