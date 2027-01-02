@@ -40,6 +40,12 @@
                     IsVisible="{Binding Owner.Library.BadgesOnArt}">
           <Border Classes="chip"><TextBlock Text="{Binding EngineBadge}" /></Border>
         </StackPanel>
+        <!-- PuP availability is a table capability, not an installed-pack or optional badge setting. -->
+        <Border Classes="chip" Margin="10" HorizontalAlignment="Left" VerticalAlignment="Bottom"
+                IsVisible="{Binding Pup.HasCatalogSource}"
+                ToolTip.Tip="A PuP pack is listed for this table.">
+          <TextBlock Text="PUP" />
+        </Border>
         <StackPanel Orientation="Horizontal" Spacing="5" Margin="10" HorizontalAlignment="Right" VerticalAlignment="Top"
                     IsVisible="{Binding Owner.Library.BadgesOnArt}">
           <Border Classes="chip hot" IsVisible="{Binding IsIncomplete}"><TextBlock Text="INCOMPLETE" /></Border>
@@ -61,8 +67,8 @@
             
             
           </WrapPanel>
-            <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Pup.IsInstalled}"
-                    ToolTip.Tip="{Binding Pup.Status}">
+            <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Pup.HasCatalogSource}"
+                    ToolTip.Tip="A PuP pack is listed for this table.">
               <TextBlock Text="PUP" />
             </Border>
           <TextBlock Classes="mono" Text="{Binding Subtitle}" TextWrapping="Wrap" ToolTip.Tip="{Binding TablePathTip}" />
