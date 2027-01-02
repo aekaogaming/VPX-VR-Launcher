@@ -26,5 +26,12 @@ public class CatalogTests : SmokeBase
                 ),
             "catalog exposes VPX table files only"
         );
+        Check(
+            VpsCatalog.IsRelevantForLookup(
+                new VpsGame { PupPackFiles = [new VpsFile { Id = "matrix-pup" }] }
+            )
+                && !VpsCatalog.IsRelevantForLookup(new VpsGame { Name = "unrelated empty record" }),
+            "PuP-only sibling records are retained for add-on matching without admitting empty records"
+        );
     }
 }
