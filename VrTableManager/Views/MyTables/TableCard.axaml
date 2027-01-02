@@ -36,10 +36,14 @@
                    IsVisible="{Binding !HasImage}" />
         <Image v:ImageLoader.Url="{Binding ImgUrl}" Stretch="UniformToFill" />
         <Border Background="{StaticResource CardFade}" />
-        <Border Classes="chip" Margin="10" HorizontalAlignment="Left" VerticalAlignment="Top"
-                IsVisible="{Binding Owner.Library.BadgesOnArt}">
-          <TextBlock Text="{Binding EngineBadge}" />
-        </Border>
+        <StackPanel Orientation="Horizontal" Spacing="5" Margin="10" HorizontalAlignment="Left" VerticalAlignment="Top"
+                    IsVisible="{Binding Owner.Library.BadgesOnArt}">
+          <Border Classes="chip"><TextBlock Text="{Binding EngineBadge}" /></Border>
+          <Border Classes="chip" IsVisible="{Binding Pup.HasChoices}"
+                  ToolTip.Tip="A PuP pack is available to download from the catalog.">
+            <TextBlock Text="PUP" />
+          </Border>
+        </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="5" Margin="10" HorizontalAlignment="Right" VerticalAlignment="Top"
                     IsVisible="{Binding Owner.Library.BadgesOnArt}">
           <Border Classes="chip hot" IsVisible="{Binding IsIncomplete}"><TextBlock Text="INCOMPLETE" /></Border>
@@ -54,6 +58,10 @@
           <!-- Medium, small and text-only cards: the badges that sit on the picture on large ones. -->
           <WrapPanel IsVisible="{Binding Owner.Library.BadgesInText}">
             <Border Classes="chip" Margin="0,0,5,4"><TextBlock Text="{Binding EngineBadge}" /></Border>
+            <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Pup.HasChoices}"
+                    ToolTip.Tip="A PuP pack is available to download from the catalog.">
+              <TextBlock Text="PUP" />
+            </Border>
             <Border Classes="chip hot" Margin="0,0,5,4" IsVisible="{Binding IsIncomplete}"><TextBlock Text="INCOMPLETE" /></Border>
             <Border Classes="chip hot" Margin="0,0,5,4" IsVisible="{Binding HasUpdate}" ToolTip.Tip="{Binding UpdateLabel}">
               <TextBlock Text="UPDATE" />
