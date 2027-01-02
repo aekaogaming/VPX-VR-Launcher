@@ -92,17 +92,27 @@ public static class PupPacks
             return null;
         }
 
+        // Preserve an explicit installed-file link exactly as the original implementation did. Some valid
+        // VPS records (including older entries) omit TableFormat, so filtering by VPX before checking the ID
+        // incorrectly hides a known bundled pack.
+        if (!string.IsNullOrWhiteSpace(table.Manifest.TableFileId))
+        {
+            var exact = game.TableFiles?.FirstOrDefault(file =>
+                file.Id == table.Manifest.TableFileId && VpsCatalog.HasFeature(file, BundledFeature)
+            );
+            if (exact != null)
+            {
+                return exact;
+            }
+        }
+
+        // Only inferred matches need format filtering: without an exact ID, don't mistake a FP table for VPX.
         var tagged = (game.TableFiles ?? [])
             .Where(file => VpsCatalog.IsVpx(file) && VpsCatalog.HasFeature(file, BundledFeature))
             .ToList();
         if (tagged.Count == 0)
         {
             return null;
-        }
-
-        if (!string.IsNullOrWhiteSpace(table.Manifest.TableFileId))
-        {
-            return tagged.FirstOrDefault(file => file.Id == table.Manifest.TableFileId);
         }
 
         if (tagged.Count == 1)
