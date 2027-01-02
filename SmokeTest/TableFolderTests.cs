@@ -80,9 +80,12 @@ public class TableFolderTests
         var removesWholeFolder = TableInstaller.RemovesFolder(userTable, s);
         TableInstaller.Remove(userTable, s);
         yield return (
-            removesWholeFolder && !Directory.Exists(userFolder)
+            !removesWholeFolder
+                && Directory.Exists(userFolder)
+                && !File.Exists(userVpx)
+                && !File.Exists(Path.Combine(userFolder, "vrtm.json"))
                 && Directory.Exists(first) && File.Exists(Path.Combine(inFirst, "Alpha.vpx")),
-            "Table folders: remove deletes only the selected dedicated table folder, not its tables root or neighbours"
+            "Table folders: remove keeps a user-managed folder and its neighbours, deleting only the table and manifest"
         );
 
         // A folder with two VPX files is not a dedicated table folder: remove only the selected file.

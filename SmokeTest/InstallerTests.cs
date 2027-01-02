@@ -86,7 +86,16 @@ public class InstallerTests : SmokeBase
             "scan finds the table via its manifest"
         );
         TableInstaller.Remove(scanned[0], settings);
-        Check(!Directory.Exists(folder), "remove deletes the table folder");
+        var untrackedDesktop = Path.Combine(folder, "Test Table 1.0.vpx");
+        Check(
+            !File.Exists(scanned[0].TablePath)
+                && File.Exists(untrackedDesktop)
+                && Directory.Exists(folder),
+            "remove deletes only the selected table when an alternate VPX file shares its folder"
+        );
+        // This alternate file is deliberately untracked; clear it so the next installer checks start clean.
+        File.Delete(untrackedDesktop);
+        Directory.Delete(folder, recursive: true);
 
         // 2a. Another table file of an installed game gets a folder of its own; reinstalling the same one reuses its folder.
         var first = await TableInstaller.InstallAsync(

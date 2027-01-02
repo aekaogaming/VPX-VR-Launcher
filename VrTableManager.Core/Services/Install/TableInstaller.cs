@@ -1362,7 +1362,9 @@ public static class TableInstaller
         }
 
         var vpxFiles = Directory.EnumerateFiles(table.Folder, "*.vpx", SearchOption.TopDirectoryOnly).ToArray();
-        return vpxFiles.Length == 1 && SamePath(vpxFiles[0], table.TablePath);
+        return !table.Manifest.UserFolder
+            && vpxFiles.Length == 1
+            && SamePath(vpxFiles[0], table.TablePath);
     }
 
     public static void Remove(InstalledTable table, AppSettings settings)
