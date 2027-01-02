@@ -12,25 +12,38 @@ namespace VrTableManager.ViewModels;
 public sealed partial class AddonsViewModel(MainViewModel app) : ChildViewModel(app)
 {
 
+    IReadOnlyList<VpsGame> CatalogGamesFor(InstalledTable table) =>
+        table.Manifest.GameId == ""
+            ? []
+            : App.Catalog.AllGames.Where(g => g.Id == table.Manifest.GameId).ToList();
+
     IReadOnlyList<AddonChoice> ChoicesFor(AddonSlot slot)
     {
         var t = slot.Item.Table;
-        if (
-            !Addons.Supports(t)
-            || t.IsIncomplete
-            || t.Manifest.GameId == ""
-            || App.Catalog.CatalogGame(t.Manifest.GameId) is not { } game
-        )
+        if (!Addons.Supports(t) || t.IsIncomplete)
         {
             return [];
         }
 
+        var games = CatalogGamesFor(t);
+        if (games.Count == 0)
+        {
+            return [];
+        }
+
+        // VPS can contain more than one record for a game ID. In particular, the PuP pack may be
+        // listed on a different record from the table version. Don't let the first duplicate hide it.
+        if (slot.Kind == AddonKind.Pup)
+        {
+            return games
+                .SelectMany(game => PupPacks.SourcesFor(game, t)
+                    .Select(f => new AddonChoice(slot, game, f, PupPacks.Describe(f))))
+                .ToList();
+        }
+
+        var game = games[0];
         return slot.Kind switch
         {
-            AddonKind.Pup => PupPacks
-                .SourcesFor(game, t)
-                .Select(f => new AddonChoice(slot, game, f, PupPacks.Describe(f)))
-                .ToList(),
             AddonKind.Backglass => Backglasses
                 .SourcesFor(game)
                 .Select(f => new AddonChoice(slot, game, f, Backglasses.Describe(f)))
@@ -65,22 +78,25 @@ public sealed partial class AddonsViewModel(MainViewModel app) : ChildViewModel(
         }
     }
 
-    /// <summary>Refreshes available catalog choices; it does not check for newer add-on versions.</summary>
-    internal void ApplyAddons()
+    /// <summary>
+    /// Refreshes choices only when the catalog or the relevant installed tables change. Never call this
+    /// from ShowInstalled: that method also runs for routine sorting, filtering and card refreshes.
+    /// </summary>
+    internal void ApplyAddons(IEnumerable<InstalledItem>? items = null)
     {
         if (App.Catalog.AllGames.Count == 0)
         {
             return;
         }
 
-        foreach (var item in App.Library.AllInstalled)
+        foreach (var item in items ?? App.Library.AllInstalled)
         {
+            var games = CatalogGamesFor(item.Table);
             foreach (var slot in item.Addons)
             {
                 slot.Choices = ChoicesFor(slot);
                 slot.HasCatalogSource = slot.Kind == AddonKind.Pup
-                    && App.Catalog.CatalogGame(slot.Item.Table.Manifest.GameId) is { } game
-                    && PupPacks.HasCatalogSource(game, slot.Item.Table);
+                    && games.Any(game => PupPacks.HasCatalogSource(game, item.Table));
             }
         }
     }

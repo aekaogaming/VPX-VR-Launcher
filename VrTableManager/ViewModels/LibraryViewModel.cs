@@ -450,6 +450,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
         }
 
         ShowCollections(); // a new card's collection menu
+        App.Addons.ApplyAddons(items);
         ShowInstalled();
         App.Couch?.Refresh();
         ShowSizes();
@@ -618,7 +619,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
 
         var games = App.Catalog.AllGames;
         var tables = _allInstalled.Select(i => i.Table).ToList();
-        var linked = await Task.Run(() =>
+        await Task.Run(() =>
         {
             var changed = new List<InstalledTable>();
             foreach (var t in tables)
@@ -641,11 +642,10 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             }
             return changed;
         });
-        if (linked.Count == 0)
-        {
-            return;
-        }
 
+        // This is the one full-library refresh point: the catalog is ready and automatic links are settled.
+        // It also runs when no manifest needed linking, so previously linked tables still get their choices.
+        App.Addons.ApplyAddons();
         ShowInstalled(); // refresh cards after catalog linking
     }
 
@@ -673,7 +673,6 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
         }
         FilterInstalled();
         ApplyLibraryMetadata();
-        App.Addons.ApplyAddons(); // choices and PuP availability badges depend on the loaded catalog
     }
 
     /// <summary>
