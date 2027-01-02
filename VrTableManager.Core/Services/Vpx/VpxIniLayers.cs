@@ -128,6 +128,7 @@ public static class VpxIniLayers
         bool Counts((string Section, string Key) k) =>
             !NotSettings.Contains(k.Section, StringComparer.OrdinalIgnoreCase)
             && !k.Section.Equals(DefaultsSection, StringComparison.OrdinalIgnoreCase)
+            && !k.Section.Equals("VrTableManager.Defaults", StringComparison.OrdinalIgnoreCase)
             && (!vr || s.UseVrGraphics || !VpxGraphics.IsGraphicsKey(k));
         foreach (var kv in file)
         {
@@ -171,18 +172,23 @@ public static class VpxIniLayers
     {
         var list = values.ToList();
         IniFile.SetMany(overridePath, section, list);
-        var noted = IniFile
-            .ReadSection(overridePath, DefaultsSection)
-            .Where(d => d.Value != "")
-            .Select(d => d.Key)
-            .ToHashSet(StringComparer.OrdinalIgnoreCase);
-        var cleared = list.Select(v => DefaultsKey(section, v.Key))
-            .Where(noted.Contains)
-            .Select(k => (k, ""))
-            .ToList();
-        if (cleared.Count > 0)
+        // Clear reset notes in both sections. The old section name is still read for existing
+        // installations, and must stop overriding a setting as soon as the player changes it.
+        foreach (var defaultsSection in new[] { DefaultsSection, "VrTableManager.Defaults" })
         {
-            IniFile.SetMany(overridePath, DefaultsSection, cleared);
+            var noted = IniFile
+                .ReadSection(overridePath, defaultsSection)
+                .Where(d => d.Value != "")
+                .Select(d => d.Key)
+                .ToHashSet(StringComparer.OrdinalIgnoreCase);
+            var cleared = list.Select(v => DefaultsKey(section, v.Key))
+                .Where(noted.Contains)
+                .Select(k => (k, ""))
+                .ToList();
+            if (cleared.Count > 0)
+            {
+                IniFile.SetMany(overridePath, defaultsSection, cleared);
+            }
         }
     }
 

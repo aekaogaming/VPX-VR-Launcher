@@ -39,21 +39,28 @@ public class VpxIniLayersTests
                 )
             );
 
-            // Existing mode files are copied to their new PG-PE names without losing settings or deleting originals.
-            var legacyVr = Path.Combine(s.VpxDir, "VrTableManager-VR.ini");
-            var legacyDesktop = Path.Combine(s.VpxDir, "VrTableManager-Desktop.ini");
-            var legacyCabinet = Path.Combine(s.VpxDir, "VrTableManager-Cabinet.ini");
+            // Migration uses its own VPX folder: it must not pre-create the cabinet file used by the
+            // cabinet-copy checks below, which deliberately test first-use creation from the desktop file.
+            var migrationSettings = new AppSettings
+            {
+                VpxDir = Path.Combine(dir, "migration-vpx"),
+                TablesDir = Path.Combine(dir, "migration-tables"),
+            };
+            Directory.CreateDirectory(migrationSettings.VpxDir);
+            var legacyVr = Path.Combine(migrationSettings.VpxDir, "VrTableManager-VR.ini");
+            var legacyDesktop = Path.Combine(migrationSettings.VpxDir, "VrTableManager-Desktop.ini");
+            var legacyCabinet = Path.Combine(migrationSettings.VpxDir, "VrTableManager-Cabinet.ini");
             File.WriteAllText(legacyVr, "[MigrationProbe]\nValue = VR\n");
             File.WriteAllText(legacyDesktop, "[MigrationProbe]\nValue = Desktop\n");
             File.WriteAllText(legacyCabinet, "[MigrationProbe]\nValue = Cabinet\n");
-            VpxSetup.EnsureVrIni(s);
-            var migratedDesktop = VpxSetup.DesktopIniPath(s);
-            var migratedCabinet = VpxSetup.CabinetIniPath(s);
+            VpxSetup.EnsureVrIni(migrationSettings);
+            var migratedDesktop = VpxSetup.DesktopIniPath(migrationSettings);
+            var migratedCabinet = VpxSetup.CabinetIniPath(migrationSettings);
             results.Add((
-                Path.GetFileName(VpxSetup.VrIniPath(s)) == "PG-PE-VR.ini"
+                Path.GetFileName(VpxSetup.VrIniPath(migrationSettings)) == "PG-PE-VR.ini"
                     && Path.GetFileName(migratedDesktop) == "PG-PE-Desktop.ini"
                     && Path.GetFileName(migratedCabinet) == "PG-PE-Cabinet.ini"
-                    && IniFile.Read(VpxSetup.VrIniPath(s)).GetValueOrDefault(("MigrationProbe", "Value")) == "VR"
+                    && IniFile.Read(VpxSetup.VrIniPath(migrationSettings)).GetValueOrDefault(("MigrationProbe", "Value")) == "VR"
                     && IniFile.Read(migratedDesktop).GetValueOrDefault(("MigrationProbe", "Value")) == "Desktop"
                     && IniFile.Read(migratedCabinet).GetValueOrDefault(("MigrationProbe", "Value")) == "Cabinet"
                     && File.Exists(legacyVr) && File.Exists(legacyDesktop) && File.Exists(legacyCabinet),
@@ -601,6 +608,23 @@ public class VpxIniLayersTests
                     "layers: an emptied value that came from the player's own file or from the launch itself isn't kept as a reset to VPX's default"
                 )
             );
+
+            // A reset note written by an older release remains effective, but changing that setting
+            // clears the legacy note so it cannot keep overriding the new value.
+            var legacyResetPath = Path.Combine(dir, "legacy-reset.ini");
+            File.WriteAllText(
+                legacyResetPath,
+                "[VrTableManager.Defaults]\nInput/Mapping.LeftFlipper = 1\n[Input]\nMapping.LeftFlipper = \n"
+            );
+            var legacyReset = VpxIniLayers.SetToDefault(legacyResetPath);
+            VpxIniLayers.SetOverrides(legacyResetPath, "Input", [("Mapping.LeftFlipper", "Key;9")]);
+            var legacyResetAfterEdit = IniFile.Read(legacyResetPath);
+            results.Add((
+                legacyReset.Contains(leftFlipper)
+                    && legacyResetAfterEdit.GetValueOrDefault(("VrTableManager.Defaults", "Input/Mapping.LeftFlipper")) == ""
+                    && !legacyResetAfterEdit.ContainsKey(("PG-PE.Defaults", "Input/Mapping.LeftFlipper")),
+                "layers: legacy reset notes remain readable and are cleared when their setting is edited"
+            ));
 
             // No VPinballX.ini in the preferences folder: VPX uses the one beside the exe.
             File.Delete(own);
