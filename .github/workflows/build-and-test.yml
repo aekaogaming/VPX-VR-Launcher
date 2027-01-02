@@ -2,7 +2,7 @@ name: Build and package
 
 on:
   push:
-    branches: [main, iteration-1]
+    branches: [main, iteration-1, test-updates-f33ad663]
   pull_request:
     branches: [main]
   workflow_dispatch:
