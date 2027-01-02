@@ -352,7 +352,7 @@ public sealed partial class CatalogViewModel(MainViewModel app) : ChildViewModel
         _installedIds = App.Library.AllInstalled.Select(i => i.Table.Manifest.GameId).ToHashSet();
         var search = TableSearch.Parse(SearchText);
         var scored = _allGames
-            .Where(g => g.TableFiles!.Any(IsVisible))
+            .Where(g => g.TableFiles?.Any(IsVisible) == true)
             .Where(g =>
                 !HideInstalled
                 || !_installedIds.Contains(g.Id)
@@ -412,13 +412,14 @@ public sealed partial class CatalogViewModel(MainViewModel app) : ChildViewModel
         SelectedGame =
             Games.FirstOrDefault(g => g.Game.Id == selectedId)
             ?? (preserveSelection ? selected : null);
-        CatalogStatus = $"{_filtered.Count} of {_allGames.Count} machines";
+        var tableGameCount = _allGames.Count(VpsCatalog.HasSupportedTables);
+        CatalogStatus = $"{_filtered.Count} of {tableGameCount} machines";
         if (VpsCatalog.UsingSavedCopy && VpsCatalog.SavedAt is { } saved)
         {
             CatalogStatus += $" · spreadsheet offline, using the copy from {saved:d MMM HH:mm}";
         }
         MatchCount = _filtered.Count;
-        TotalCount = _allGames.Count;
+        TotalCount = tableGameCount;
     }
 
     // ---- Catalog filters: maker, era, type, order ----
@@ -553,8 +554,8 @@ public sealed partial class CatalogViewModel(MainViewModel app) : ChildViewModel
         HasEarlier = _pageStart > 0;
         CountLabel =
             _pageStart > 0
-                ? $"{_pageStart + 1}–{_pageStart + Games.Count} shown · {_filtered.Count} of {_allGames.Count}"
-                : $"{Games.Count} shown · {_filtered.Count} of {_allGames.Count}";
+                ? $"{_pageStart + 1}–{_pageStart + Games.Count} shown · {_filtered.Count} of {_allGames.Count(VpsCatalog.HasSupportedTables)}"
+                : $"{Games.Count} shown · {_filtered.Count} of {_allGames.Count(VpsCatalog.HasSupportedTables)}";
     }
 
     [RelayCommand]
