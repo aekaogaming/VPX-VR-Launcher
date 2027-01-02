@@ -204,6 +204,35 @@ public class PupPackTests
             "The Matrix: a valid catalog pack hosted on Mega is recognised without exposing a broken in-app download"
         );
 
+        // VPS currently stores The Matrix's table and its separately listed PuP pack as two game records
+        // with different IDs but the same name. An installed table linked to the table record must still
+        // inherit the PuP badge from the sibling record.
+        var matrixTableGame = new VpsGame
+        {
+            Id = "matrix-table",
+            Name = "The Matrix",
+            TableFiles =
+            [
+                new VpsTableFile
+                {
+                    Id = "matrix-vpx",
+                    Features = ["VR"],
+                    Urls = [new VpsUrl { Url = "https://vpuniverse.com/files/file/29544-the-matrix/" }],
+                },
+            ],
+        };
+        var installedMatrix = new InstalledTable(
+            new TableManifest { GameId = "matrix-table", GameName = "The Matrix" },
+            Path.Combine(root, "The Matrix.vpx"),
+            root
+        );
+        var matrixGames = PupPacks.CatalogGamesFor(installedMatrix, [matrixTableGame, matrix]);
+        yield return (
+            matrixGames.Count == 2
+                && matrixGames.Any(g => PupPacks.HasCatalogSource(g, installedMatrix)),
+            "The Matrix: a table linked to one VPS game ID finds the PuP pack listed under its same-name sibling ID"
+        );
+
         // Install: the usual PinUPSystem\PUPVideos\<name>\ layout, into the table's pupvideos\.
         var folder = Path.Combine(root, "pup-tables", "Jaws (Original 2025)");
         Directory.CreateDirectory(folder);

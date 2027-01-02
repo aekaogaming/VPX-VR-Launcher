@@ -73,6 +73,35 @@ public static class PupPacks
         return bundled != null && Addons.UsableUrl(bundled) != null;
     }
 
+    /// <summary>
+    /// VPS can represent one machine more than once (for example, a table entry and a separate PuP-pack entry).
+    /// The entries can have different IDs but the same machine name. Include those siblings when looking up
+    /// add-ons, while keeping the installed GameId as the primary match.
+    /// </summary>
+    public static IReadOnlyList<VpsGame> CatalogGamesFor(
+        InstalledTable table,
+        IReadOnlyList<VpsGame> games
+    )
+    {
+        var result = games
+            .Where(g => g.Id == table.Manifest.GameId && table.Manifest.GameId != "")
+            .ToList();
+        var name = table.Manifest.GameName?.Trim();
+        if (!string.IsNullOrEmpty(name))
+        {
+            foreach (var game in games.Where(g =>
+                string.Equals(g.Name?.Trim(), name, StringComparison.OrdinalIgnoreCase)
+            ))
+            {
+                if (!result.Any(g => g.Id == game.Id))
+                {
+                    result.Add(game);
+                }
+            }
+        }
+        return result;
+    }
+
     static bool HasListedLink(VpsFile file) =>
         file.Urls?.Any(u =>
             !u.Broken

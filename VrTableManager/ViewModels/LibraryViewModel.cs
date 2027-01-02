@@ -456,7 +456,16 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
         ShowSizes();
         _ = ReadScoresAsync(items);
         _ = CountSizesAsync(items, isRescan: false);
-        StartLinking();
+        // A normal table update already has its catalog identity. Only newly imported/unlinked tables
+        // need another linking pass; don't rescan the whole library after every table refresh.
+        var needsLink = items
+            .Where(i => i.Table.Manifest.GameId == "" && i.Table.Manifest.CatalogLink < CatalogLink.Version)
+            .Select(i => i.Table)
+            .ToList();
+        if (needsLink.Count > 0)
+        {
+            StartLinking(needsLink);
+        }
     }
 
     /// <summary>
@@ -598,19 +607,20 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
     Task _gameLinking = Task.CompletedTask;
 
     /// <summary>Links after any pass still running, so two don't write the same pg-pe.json.</summary>
-    internal void StartLinking() => _gameLinking = LinkAfterAsync(_gameLinking);
+    internal void StartLinking(IEnumerable<InstalledTable>? only = null) =>
+        _gameLinking = LinkAfterAsync(_gameLinking, only?.ToList());
 
-    async Task LinkAfterAsync(Task previous)
+    async Task LinkAfterAsync(Task previous, IReadOnlyList<InstalledTable>? only)
     {
         await Task.WhenAny(previous); // however it ended; a failure is still reported as unobserved
-        await LinkImportedTablesAsync();
+        await LinkImportedTablesAsync(only);
     }
 
     /// <summary>
     /// Imported or older tables may have no catalog entry, so no picture, backglass, add-ons or rules: link the
     /// ones that can be matched surely (CatalogLink), once per table. Needs the catalog loaded.
     /// </summary>
-    internal async Task LinkImportedTablesAsync()
+    internal async Task LinkImportedTablesAsync(IReadOnlyList<InstalledTable>? only = null)
     {
         if (App.Catalog.AllGames.Count == 0 || App.Catalog.IsAwaitingNewCatalog)
         {
@@ -618,7 +628,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
         }
 
         var games = App.Catalog.AllGames;
-        var tables = _allInstalled.Select(i => i.Table).ToList();
+        var tables = only ?? _allInstalled.Select(i => i.Table).ToList();
         await Task.Run(() =>
         {
             var changed = new List<InstalledTable>();
@@ -643,9 +653,11 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             return changed;
         });
 
-        // This is the one full-library refresh point: the catalog is ready and automatic links are settled.
-        // It also runs when no manifest needed linking, so previously linked tables still get their choices.
-        App.Addons.ApplyAddons();
+        // Refresh only the tables involved in a targeted pass. A full scan/catalog load refreshes all cards once.
+        var affected = only == null
+            ? _allInstalled
+            : _allInstalled.Where(i => tables.Any(t => TableInstaller.SameTable(i.Table, t))).ToList();
+        App.Addons.ApplyAddons(affected);
         ShowInstalled(); // refresh cards after catalog linking
     }
 

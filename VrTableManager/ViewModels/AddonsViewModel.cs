@@ -13,9 +13,7 @@ public sealed partial class AddonsViewModel(MainViewModel app) : ChildViewModel(
 {
 
     IReadOnlyList<VpsGame> CatalogGamesFor(InstalledTable table) =>
-        table.Manifest.GameId == ""
-            ? []
-            : App.Catalog.AllGames.Where(g => g.Id == table.Manifest.GameId).ToList();
+        PupPacks.CatalogGamesFor(table, App.Catalog.AllGames);
 
     IReadOnlyList<AddonChoice> ChoicesFor(AddonSlot slot)
     {
