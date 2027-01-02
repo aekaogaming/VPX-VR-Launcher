@@ -61,6 +61,21 @@ public sealed partial class LibraryViewModel
         await App.Catalog.InstallAsync(update.Game, update.File, update.Table);
     }
 
+    [RelayCommand]
+    async Task UpdateAllTablesAsync()
+    {
+        // Snapshot the updates before starting: each install refreshes the cards and their update state.
+        var updates = _allInstalled
+            .Select(i => i.Update)
+            .OfType<TableUpdate>()
+            .ToList();
+
+        foreach (var update in updates)
+        {
+            await App.Catalog.InstallAsync(update.Game, update.File, update.Table);
+        }
+    }
+
     /// <summary>Refreshes catalog metadata, add-on choices and rules.</summary>
     internal void ApplyLibraryMetadata()
     {
