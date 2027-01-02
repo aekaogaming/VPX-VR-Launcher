@@ -48,10 +48,9 @@ public sealed partial class LibraryViewModel
             InstalledFilters.Add("All");
             InstalledFilters.Add("Favourites");
             InstalledFilters.Add("Recently played");
-            if (TableUpdateCount > 0)
-            {
-                InstalledFilters.Add(UpdatesFilter);
-            }
+            // Keep Updates available even while the catalogue check is pending or has failed.
+            // Hiding it at a zero count makes a detection regression impossible to inspect from the UI.
+            InstalledFilters.Add(UpdatesFilter);
             foreach (var collection in _collections.Collections)
             {
                 InstalledFilters.Add(collection.Name);
