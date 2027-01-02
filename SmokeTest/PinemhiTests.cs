@@ -147,8 +147,10 @@ public class PinemhiTests
         File.WriteAllText(loose, "");
         File.WriteAllText(other, "");
         File.WriteAllText(Path.Combine(tables, "vrtm.json"), "{}"); // as one saved for a loose table
+        var tableSettings = new AppSettings { TablesDir = tables };
         TableInstaller.Remove(
-            new InstalledTable(new TableManifest(), loose, tables) { SharedFolder = true }
+            new InstalledTable(new TableManifest(), loose, tables) { SharedFolder = true },
+            tableSettings
         );
         results.Add(
             (

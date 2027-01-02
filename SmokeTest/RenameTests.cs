@@ -161,7 +161,8 @@ public class RenameTests
             ? JsonSerializer.Deserialize<TableManifest>(File.ReadAllText(handManifest))
             : null;
         var handScanned = new InstalledTable(handSaved ?? new(), handVpx, hand);
-        TableInstaller.Remove(handScanned);
+        var tableSettings = new AppSettings { TablesDir = Path.Combine(root, "rename") };
+        TableInstaller.Remove(handScanned, tableSettings);
         results.Add(
             (
                 handRenamed

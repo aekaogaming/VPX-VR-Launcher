@@ -85,7 +85,7 @@ public class InstallerTests : SmokeBase
             scanned.Count == 1 && scanned[0].Manifest.GameId == "g1",
             "scan finds the table via its manifest"
         );
-        TableInstaller.Remove(scanned[0]);
+        TableInstaller.Remove(scanned[0], settings);
         Check(!Directory.Exists(folder), "remove deletes the table folder");
 
         // 2a. Another table file of an installed game gets a folder of its own; reinstalling the same one reuses its folder.
@@ -134,7 +134,7 @@ public class InstallerTests : SmokeBase
         Check(again.Folder == folder, "reinstalling the same table file goes back into its folder");
         foreach (var t in TableInstaller.Scan(settings).Where(t => t.IsVpx))
         {
-            TableInstaller.Remove(t);
+            TableInstaller.Remove(t, settings);
         }
 
         // 2b. roms\ and VPinMAME\nvram\ beside a .vpx at the archive's root end up where PinMAME looks.
@@ -170,7 +170,7 @@ public class InstallerTests : SmokeBase
                 && !Directory.Exists(Path.Combine(flatInst.Folder, "VPinMAME")),
             "VPinMAME\\nvram beside the .vpx moves to pinmame\\nvram"
         );
-        TableInstaller.Remove(flatInst);
+        TableInstaller.Remove(flatInst, settings);
 
         // 3. Path-traversal entries are ignored
         var evil = Path.Combine(root, "evil.zip");

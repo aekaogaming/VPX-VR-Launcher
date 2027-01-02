@@ -94,7 +94,7 @@ public class DownloadResumeTests : SmokeBase
                     && late is { IsIncomplete: true },
                 "half-installed tables are listed as incomplete, with what to reinstall"
             );
-            TableInstaller.Remove(early!);
+            TableInstaller.Remove(early!, hs);
             Check(
                 !Directory.Exists(cutEarly),
                 "a table cut off before its file arrived can be removed"
