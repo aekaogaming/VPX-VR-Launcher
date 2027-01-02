@@ -33,5 +33,21 @@ public class CatalogTests : SmokeBase
                 && !VpsCatalog.IsRelevantForLookup(new VpsGame { Name = "unrelated empty record" }),
             "PuP-only sibling records are retained for add-on matching without admitting empty records"
         );
+        Check(
+            PupPacks.HasCatalogSource(
+                new VpsGame
+                {
+                    TableFiles =
+                    [
+                        new VpsTableFile
+                        {
+                            TableFormat = "VPX",
+                            Features = [PupPacks.BundledFeature],
+                        },
+                    ],
+                }
+            ),
+            "a VPX table tagged incl. PuP shows availability even when its download link cannot be resolved"
+        );
     }
 }

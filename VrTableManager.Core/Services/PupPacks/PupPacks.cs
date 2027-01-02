@@ -64,13 +64,16 @@ public static class PupPacks
     /// </summary>
     public static bool HasCatalogSource(VpsGame game, InstalledTable? table = null)
     {
+        // This is an availability badge, not a download check. A pack listed on Mega (or a
+        // bundled-PuP tag whose page link is temporarily unavailable) still means the table supports PuP.
         if (game.PupPackFiles?.Any(HasListedLink) == true)
         {
             return true;
         }
 
-        var bundled = BundledTableFile(game, table);
-        return bundled != null && Addons.UsableUrl(bundled) != null;
+        return game.TableFiles?.Any(file =>
+            VpsCatalog.IsVpx(file) && VpsCatalog.HasFeature(file, BundledFeature)
+        ) == true;
     }
 
     /// <summary>
