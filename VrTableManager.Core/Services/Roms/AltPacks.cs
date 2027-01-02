@@ -155,7 +155,7 @@ public static class AltPacks
 
     /// <summary>
     /// Installs a downloaded colorization or AltSound pack under the table's ROM name, replacing the one this app
-    /// installed before and anything already in that folder. Returns what to record in vrtm.json.
+    /// installed before and anything already in that folder. Returns what to record in pg-pe.json.
     /// </summary>
     public static InstalledAddon Install(
         AddonKind kind,
@@ -400,7 +400,7 @@ public static class AltPacks
     }
 
     /// <summary>
-    /// The folder the new pack goes into first: &lt;table&gt;\&lt;location&gt;\&lt;game&gt;.vrtm-new, beside the one
+    /// The folder the new pack goes into first: &lt;table&gt;\&lt;location&gt;\&lt;game&gt;.pg-pe-new, beside the one
     /// installed, which stays until <see cref="Commit"/> (a copy that fails halfway leaves it as it was).
     /// </summary>
     static string Prepare(

@@ -11,8 +11,8 @@ public class VpxIniLayersTests
         var results = new List<(bool, string)>();
         var dir = Path.Combine(root, "ini layers");
         var prefs = Path.Combine(dir, "prefs");
-        var oldPrefs = Environment.GetEnvironmentVariable("VRTM_VPX_PREFS");
-        Environment.SetEnvironmentVariable("VRTM_VPX_PREFS", prefs);
+        var oldPrefs = Environment.GetEnvironmentVariable("PG_PE_VPX_PREFS");
+        Environment.SetEnvironmentVariable("PG_PE_VPX_PREFS", prefs);
         try
         {
             var s = new AppSettings
@@ -21,7 +21,7 @@ public class VpxIniLayersTests
                 TablesDir = Path.Combine(dir, "tables"),
             };
             Directory.CreateDirectory(s.VpxDir);
-            File.WriteAllText(Path.Combine(s.VpxDir, "vrtm-version.txt"), "v10.8.1-5436-af26b2d93");
+            File.WriteAllText(Path.Combine(s.VpxDir, "pg-pe-version.txt"), "v10.8.1-5436-af26b2d93");
             File.WriteAllText(
                 Path.Combine(s.VpxDir, "VPinballX.ini"),
                 "[Player]\nAAFactor = 0.5\n"
@@ -179,7 +179,7 @@ public class VpxIniLayersTests
                         && lockedNotes.Any(n => n.StartsWith("couldn't save 1 graphics setting"))
                         && File.ReadAllBytes(own).SequenceEqual(ownBeforeOff)
                         && !Directory
-                            .EnumerateFiles(Path.GetDirectoryName(own)!, "*.vrtm-new")
+                            .EnumerateFiles(Path.GetDirectoryName(own)!, "*.pg-pe-new")
                             .Any()
                         && IniFile
                             .Read(VpxSetup.VrIniPath(s))
@@ -594,7 +594,7 @@ public class VpxIniLayersTests
         }
         finally
         {
-            Environment.SetEnvironmentVariable("VRTM_VPX_PREFS", oldPrefs);
+            Environment.SetEnvironmentVariable("PG_PE_VPX_PREFS", oldPrefs);
         }
         return results;
     }

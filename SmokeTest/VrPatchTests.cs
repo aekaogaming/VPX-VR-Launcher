@@ -65,7 +65,7 @@ public class VrPatchTests
             ),
             ""
         );
-        File.WriteAllText(Path.Combine(settings.VpxDir, "vrtm-version.txt"), "10.9.0-1");
+        File.WriteAllText(Path.Combine(settings.VpxDir, "pg-pe-version.txt"), "10.9.0-1");
         var noPack = VrPatch.Needed(settings, table).Count;
         var pack = Path.Combine(folder, "pupvideos", "pack");
         Directory.CreateDirectory(pack);

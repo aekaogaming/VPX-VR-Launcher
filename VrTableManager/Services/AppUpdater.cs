@@ -162,7 +162,7 @@ public static class AppUpdater
     {
         try
         {
-            var probe = Path.Combine(InstallDir, ".vrtm-write-test");
+            var probe = Path.Combine(InstallDir, ".pg-pe-write-test");
             File.WriteAllText(probe, "");
             File.Delete(probe);
             return true;
@@ -189,7 +189,7 @@ public static class AppUpdater
             throw new PlatformNotSupportedException("Self-update is Windows-only.");
         }
 
-        var work = Path.Combine(Path.GetTempPath(), "vrtm-update-" + rel.Version);
+        var work = Path.Combine(Path.GetTempPath(), "pg-pe-update-" + rel.Version);
         if (Directory.Exists(work))
         {
             Directory.Delete(work, recursive: true);

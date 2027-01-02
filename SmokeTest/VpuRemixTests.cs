@@ -925,7 +925,7 @@ public class VpuRemixTests
 
         // Failing after the remix was written over the original's file name: the original comes back, nothing kept.
         var plainBytes = File.ReadAllBytes(plainOver.TablePath);
-        var manifestFile = Path.Combine(plainOver.Folder, "vrtm.json");
+        var manifestFile = Path.Combine(plainOver.Folder, VrTableManager.Models.TableManifest.FileName);
         File.SetAttributes(manifestFile, FileAttributes.ReadOnly);
         var failed = false;
         try

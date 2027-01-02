@@ -129,7 +129,7 @@ public static class CatalogLink
             !t.IsVpx
             || t.SharedFolder
             // A shared VPX folder cannot safely keep a table-specific manifest.
-            || !File.Exists(Path.Combine(t.Folder, "vrtm.json"))
+            || !File.Exists(Path.Combine(t.Folder, TableManifest.FileName))
             || m.GameId != ""
             || m.CatalogLink >= Version
             || games.Count == 0
@@ -188,7 +188,7 @@ public static class CatalogLink
             return AutoLinkResult.Skipped;
         }
         // In a folder of yours, only a sure version is worth writing a vrtm.json for, not the game alone.
-        var hasManifest = File.Exists(Path.Combine(t.Folder, "vrtm.json"));
+        var hasManifest = File.Exists(Path.Combine(t.Folder, TableManifest.FileName));
 
         string[] names = [Path.GetFileName(t.TablePath), Path.GetFileName(t.Folder)];
         var info = TableFileGuess.ReadInfo(t.TablePath);

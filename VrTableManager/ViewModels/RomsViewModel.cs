@@ -376,7 +376,7 @@ public sealed partial class RomsViewModel(MainViewModel app) : ChildViewModel(ap
         var rom = t.Manifest.RomNames.FirstOrDefault() ?? fallbackName;
         var tmp = Path.Combine(
             Path.GetTempPath(),
-            "vrtm-romcheck-" + Guid.NewGuid().ToString("N")[..8]
+            "pg-pe-romcheck-" + Guid.NewGuid().ToString("N")[..8]
         );
         try
         {

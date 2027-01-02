@@ -8,7 +8,7 @@ namespace VrTableManager.ViewModels;
 // Add-ons from the catalog, each into the table's own folder where VPX 10.8.1's plugins look (My Tables → PUP,
 // COLOUR DMD, ALTSOUND, BACKGLASS): PuP packs (pupvideos\), DMD colorizations (serum\ or vni\), AltSound (altsound\)
 // and the .directb2s backglass (beside the .vpx, named like it).
-// The installed files are recorded in the table's vrtm.json.
+// The installed files are recorded in the table's pg-pe.json.
 public sealed partial class AddonsViewModel(MainViewModel app) : ChildViewModel(app)
 {
 

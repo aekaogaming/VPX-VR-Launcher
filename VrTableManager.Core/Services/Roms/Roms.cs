@@ -772,7 +772,7 @@ public static class RomInstaller
         {
             var tmp = Path.Combine(
                 Path.GetTempPath(),
-                "vrtm-rom-" + Guid.NewGuid().ToString("N")[..8]
+                "pg-pe-rom-" + Guid.NewGuid().ToString("N")[..8]
             );
             try
             {
@@ -859,7 +859,7 @@ public static class RomInstaller
             {
                 var tmp = Path.Combine(
                     Path.GetTempPath(),
-                    "vrtm-rom-" + Guid.NewGuid().ToString("N")[..8]
+                    "pg-pe-rom-" + Guid.NewGuid().ToString("N")[..8]
                 );
                 try
                 {

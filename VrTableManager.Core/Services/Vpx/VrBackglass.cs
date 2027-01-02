@@ -231,7 +231,7 @@ public static partial class VrBackglass
     public static string ReportPath(string vpx) =>
         Path.Combine(
             Path.GetTempPath(),
-            "vrtm-vr-backglass-" + Path.GetFileNameWithoutExtension(vpx) + ".txt"
+            "pg-pe-vr-backglass-" + Path.GetFileNameWithoutExtension(vpx) + ".txt"
         );
 
     /// <summary>

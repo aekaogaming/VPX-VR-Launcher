@@ -366,7 +366,7 @@ public sealed partial class LibraryViewModel
         } while (tf == null);
 
         // A rescan while the dialogs were open replaces the item's table (a job may have saved add-ons or ROMs
-        // to vrtm.json meanwhile): link the current one, not the one read before.
+        // to pg-pe.json meanwhile): link the current one, not the one read before.
         table = item.Table;
         var old = table.Manifest.GameName;
         // The outcome goes in the Downloads tray, where it can be cleared like any other job.
@@ -375,13 +375,13 @@ public sealed partial class LibraryViewModel
         if (!item.CanRename)
         {
             job.Finish(
-                "Its table file or vrtm.json is gone, so the link can't be saved. Rescan My Tables and try again.",
+                "Its table file or pg-pe.json is gone, so the link can't be saved. Rescan My Tables and try again.",
                 error: true
             );
             return true;
         }
 
-        // An update, add-on or ROM job on this table rewrites its vrtm.json from what it read at the start.
+        // An update, add-on or ROM job on this table rewrites its pg-pe.json from what it read at the start.
         if (!App.Status.TryBeginBusy(table.TablePath))
         {
             job.Finish(

@@ -88,7 +88,7 @@ public sealed partial class LibraryViewModel
     [ObservableProperty]
     public partial int UnlinkedCount { get; set; }
 
-    /// <summary>The unlinked tables AUTO-LINK can try (VPX with a vrtm.json of their own): shows its button.</summary>
+    /// <summary>The unlinked tables AUTO-LINK can try (VPX with a pg-pe.json of their own): shows its button.</summary>
     [ObservableProperty]
     public partial int AutoLinkableCount { get; set; }
 
@@ -132,7 +132,7 @@ public sealed partial class LibraryViewModel
         {
             await _gameLinking;
             // Tables with a job running (add-on, ROM, Fix table match) are left alone: the job saves
-            // vrtm.json from what it read at its start, and would undo the link, or this would undo its work.
+            // pg-pe.json from what it read at its start, and would undo the link, or this would undo its work.
             var tables = _allInstalled
                 .Select(i => i.Table)
                 .Where(t => !App.Status.IsBusy(t.TablePath))

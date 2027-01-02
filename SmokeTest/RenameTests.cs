@@ -2,7 +2,7 @@ using System.Text.Json;
 using VrTableManager.Models;
 using VrTableManager.Services;
 
-/// <summary>⋯ → Rename…: the new name is kept in vrtm.json, can go back, and isn't offered where there's no manifest.</summary>
+/// <summary>⋯ → Rename…: the new name is kept in pg-pe.json, can go back, and isn't offered where there's no manifest.</summary>
 public class RenameTests
 {
     [Fact]
@@ -22,7 +22,7 @@ public class RenameTests
             GameName = "Attack from Mars",
             VpxFile = "AFM.vpx",
         };
-        var manifest = Path.Combine(folder, "vrtm.json");
+        var manifest = Path.Combine(folder, VrTableManager.Models.TableManifest.FileName);
         File.WriteAllText(manifest, JsonSerializer.Serialize(m));
         var t = new InstalledTable(m, vpx, folder);
 
@@ -37,7 +37,7 @@ public class RenameTests
                     && saved.GameName == "AFM (my mod)"
                     && saved.OriginalName == "Attack from Mars"
                     && saved.GameId == "afm",
-                "rename: the new name (tidied) is saved in vrtm.json, with the old one, and the catalog link stays"
+                "rename: the new name (tidied) is saved in pg-pe.json, with the old one, and the catalog link stays"
             )
         );
 
@@ -134,7 +134,7 @@ public class RenameTests
         var legacyPath = Path.Combine(legacyFolder, "legacy.vpx");
         File.WriteAllText(legacyPath, "x");
         var legacyManifest = new TableManifest { Engine = "PFX", GameName = "Legacy", VpxFile = "legacy.vpx" };
-        File.WriteAllText(Path.Combine(legacyFolder, "vrtm.json"), JsonSerializer.Serialize(legacyManifest));
+        File.WriteAllText(Path.Combine(legacyFolder, VrTableManager.Models.TableManifest.FileName), JsonSerializer.Serialize(legacyManifest));
         var legacy = new InstalledTable(legacyManifest, legacyPath, legacyFolder);
         results.Add(
             (
@@ -150,12 +150,12 @@ public class RenameTests
             )
         );
 
-        // A folder you set up yourself: renaming writes a vrtm.json marked as yours, but Remove still deletes the dedicated table folder.
+        // A folder you set up yourself: renaming writes a pg-pe.json marked as yours, but Remove still deletes the dedicated table folder.
         var handOther = Path.Combine(hand, "my notes.txt");
         File.WriteAllText(handOther, "keep me");
         var handRenamed =
             TableInstaller.CanRename(handTable) && TableInstaller.Rename(handTable, "Mine");
-        var handManifest = Path.Combine(hand, "vrtm.json");
+        var handManifest = Path.Combine(hand, VrTableManager.Models.TableManifest.FileName);
         var handSaved = File.Exists(handManifest)
             ? JsonSerializer.Deserialize<TableManifest>(File.ReadAllText(handManifest))
             : null;
@@ -178,7 +178,7 @@ public class RenameTests
         Directory.CreateDirectory(twdFolder);
         var twdVpx = Path.Combine(twdFolder, "TWD LE 4K.vpx");
         File.WriteAllText(twdVpx, "x");
-        var twdManifest = Path.Combine(twdFolder, "vrtm.json");
+        var twdManifest = Path.Combine(twdFolder, VrTableManager.Models.TableManifest.FileName);
         var unmatched = new TableManifest
         {
             GameName = "The Walking Dead LE Premium 4K Stern 2014",
@@ -255,7 +255,7 @@ public class RenameTests
         Directory.CreateDirectory(romFolder);
         var romVpx = Path.Combine(romFolder, "Mars.vpx");
         File.WriteAllText(romVpx, "x");
-        var romManifest = Path.Combine(romFolder, "vrtm.json");
+        var romManifest = Path.Combine(romFolder, VrTableManager.Models.TableManifest.FileName);
         var wrong = new TableManifest
         {
             GameId = "wrong",

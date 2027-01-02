@@ -311,7 +311,7 @@ public static partial class Pinemhi
     {
         RestoreSettings();
         var ini = IniPath(dir);
-        var backup = ini + ".vrtm-backup";
+        var backup = ini + ".pg-pe-backup";
         if (!File.Exists(backup))
         {
             File.Copy(ini, backup);

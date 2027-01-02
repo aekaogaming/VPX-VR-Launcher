@@ -44,7 +44,7 @@ public static class VpxSetup
 {
     const string ReleasesApi =
         "https://api.github.com/repos/vpinball/vpinball/releases?per_page=30";
-    const string VersionFile = "vrtm-version.txt";
+    const string VersionFile = "pg-pe-version.txt";
 
     /// <summary>
     /// The version ("10.9.0-7328-01908a0fb") in a BGFX build's asset name for this OS, or null for any other file

@@ -441,7 +441,7 @@ public sealed partial class InstalledItem
 
     public void RefreshPinemhi(AppSettings s)
     {
-        // A loose table has no vrtm.json of its own to keep a choice in: it follows the setting for all tables.
+        // A loose table has no pg-pe.json of its own to keep a choice in: it follows the setting for all tables.
         PinemhiAvailable = s.PinemhiEnabled && Table is { IsVpx: true, SharedFolder: false };
         var on = Pinemhi.EnabledFor(s, Table.Manifest);
         var why = on ? Pinemhi.Unsupported(s, Table) : null;

@@ -94,7 +94,7 @@ public static partial class PupPackOptions
     ];
 
     /// <summary>Left in a pack once it has been set up, so <see cref="SetUpOnce"/> doesn't redo it (or undo a layout picked by hand since).</summary>
-    public const string Marker = ".vrtm-layout";
+    public const string Marker = ".pg-pe-layout";
 
     /// <summary>In the marker when no layout was applied by an older version, which may have left it empty too.</summary>
     const string OldNoLayout = "(none)";
@@ -128,10 +128,10 @@ public static partial class PupPackOptions
     /// (<c>layout: …</c>), then the files the switch added, one per line. The files it replaced or set aside are in
     /// <see cref="DesktopBackup"/>, so the VR launch after puts the pack back exactly as it was.
     /// </summary>
-    public const string DesktopMarker = ".vrtm-desktop";
+    public const string DesktopMarker = ".pg-pe-desktop";
 
     /// <summary>The pack's files the desktop switch replaced or set aside, kept until the next VR launch.</summary>
-    public const string DesktopBackup = ".vrtm-desktop-backup";
+    public const string DesktopBackup = ".pg-pe-desktop-backup";
 
     const string LayoutLine = "layout: ";
 
@@ -798,7 +798,7 @@ public static partial class PupPackOptions
     /// Left in a pack whose cabinet frame <see cref="DropCabinetFrames"/> took off, holding the pack's own
     /// screens.pup from before: it's done once, so a frame put back by hand stays.
     /// </summary>
-    public const string FrameMarker = ".vrtm-frame";
+    public const string FrameMarker = ".pg-pe-frame";
 
     static readonly string[] PictureFiles = [".png", ".jpg", ".jpeg", ".bmp", ".gif"];
 

@@ -593,10 +593,10 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
         }
     }
 
-    /// <summary>The last scan's automatic game linking: AUTO-LINK waits for it, so the two don't both write vrtm.json.</summary>
+    /// <summary>The last scan's automatic game linking: AUTO-LINK waits for it, so the two don't both write pg-pe.json.</summary>
     Task _gameLinking = Task.CompletedTask;
 
-    /// <summary>Links after any pass still running, so two don't write the same vrtm.json.</summary>
+    /// <summary>Links after any pass still running, so two don't write the same pg-pe.json.</summary>
     internal void StartLinking() => _gameLinking = LinkAfterAsync(_gameLinking);
 
     async Task LinkAfterAsync(Task previous)
@@ -866,7 +866,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
     }
 
     /// <summary>
-    /// ⋯ → Rename…: the name shown in My Tables. It's kept in the table's vrtm.json; the catalog
+    /// ⋯ → Rename…: the name shown in My Tables. It's kept in the table's pg-pe.json; the catalog
     /// link (GameId), collections, play history and pictures don't go by the name, so they all stay.
     /// </summary>
     [RelayCommand]
@@ -887,7 +887,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
             return;
         }
 
-        // An add-on or ROM job on this table rewrites its vrtm.json from what it read at the start, which
+        // An add-on or ROM job on this table rewrites its pg-pe.json from what it read at the start, which
         // would undo the new name: wait for it. A rescan may also have replaced the table while the box was open,
         // so everything below reads the current one.
         var table = item.Table;
