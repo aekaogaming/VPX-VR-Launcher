@@ -7,9 +7,9 @@ So when you play a table from VR Table Manager, its settings come in layers:
 | Layer | File | Used for | Who changes it |
 |---|---|---|---|
 | 1. Your settings | `VPinballX.ini`, the one VPX itself loads | VR **and** desktop play | You, in VPX or by hand. The app only writes to it in one case, covered under "VR graphics switched off" below. |
-| 2. VR settings | `VrTableManager-VR.ini`, next to `VPinballX.exe` | **Play in VR**  | The app, VPX's in-game menu during VR play, and you |
-| 2. Desktop settings | `VrTableManager-Desktop.ini`, next to `VPinballX.exe` | Desktop play | The app, VPX's in-game menu during desktop play, and you |
-| 2. Cabinet settings | `VrTableManager-Cabinet.ini`, next to `VPinballX.exe` | Cabinet play  | The app, VPX's in-game menu during cabinet play, and you |
+| 2. VR settings | `PG-PE-VR.ini`, next to `VPinballX.exe` | **Play in VR**  | The app, VPX's in-game menu during VR play, and you |
+| 2. Desktop settings | `PG-PE-Desktop.ini`, next to `VPinballX.exe` | Desktop play | The app, VPX's in-game menu during desktop play, and you |
+| 2. Cabinet settings | `PG-PE-Cabinet.ini`, next to `VPinballX.exe` | Cabinet play  | The app, VPX's in-game menu during cabinet play, and you |
 | 3. Table settings | `<table>.ini`, next to the table's `.vpx` | That one table | VPX, and the per-table render scale in the app |
 
 A higher layer wins. Anything a layer doesn't set comes from the one below.
@@ -37,6 +37,8 @@ If neither exists yet, start `VPinballX.exe` by itself once (not from the app) a
 
 ## Editing the files
 
+On first use, if an older `VrTableManager-*.ini` mode file exists beside VPX and its PG-PE equivalent does not, the manager copies the old file to the new name. The original is left in place as a safety copy; it is no longer used once the PG-PE file exists. You can delete the old copies after confirming the new files contain your settings.
+
 **Setup → Visual Pinball X → VPX settings, in layers** has these buttons: **EDIT MY VPINBALLX.INI**, **EDIT VR SETTINGS**, **EDIT DESKTOP SETTINGS** and **EDIT CABINET SETTINGS**. Each opens the file in your usual editor for `.ini` files, usually Notepad. Edit them while no table is running, since VPX saves its settings when a table closes.
 
 The format is VPX's own: `[Section]` headings, then `Key = value` lines. For example, to render VR at 80% without touching your desktop settings, put this in the VR file:
@@ -51,7 +53,7 @@ To go back to the value in your `VPinballX.ini`, empty it (`AAFactor = `) or del
 There's one catch. If the VR or desktop file had a value for a setting, and you put it back to VPX's default in VPX's own menu during play, the app remembers that, so VPX's default keeps being used in that mode instead of the value in your `VPinballX.ini`. It notes it at the end of the file:
 
 ```ini
-[VrTableManager.Defaults]
+[PG-PE.Defaults]
 Player/AAFactor = 1
 ```
 
@@ -66,7 +68,7 @@ Some settings are better changed on Setup, because the app writes them before ev
 
 ## How it works
 
-Before each launch, the app combines the layers into `VrTableManager-VR.play.ini`, `VrTableManager-Desktop.play.ini` or `VrTableManager-Cabinet.play.ini` next to `VPinballX.exe`, and starts VPX with it. When the table closes, it compares that file with what it started with, and copies anything VPX changed into the VR, desktop or cabinet file. Values written differently but meaning the same (`1.5` and `1.500000`) don't count as changes.
+Before each launch, the app combines the layers into `PG-PE-VR.play.ini`, `PG-PE-Desktop.play.ini` or `PG-PE-Cabinet.play.ini` next to `VPinballX.exe`, and starts VPX with it. When the table closes, it compares that file with what it started with, and copies anything VPX changed into the VR, desktop or cabinet file. Values written differently but meaning the same (`1.5` and `1.500000`) don't count as changes.
 
 When **Apply VR Table Manager's VPX settings** is off, the app skips this step and starts VPX without `-Ini`, so VPX chooses its usual `VPinballX.ini`.
 
@@ -143,7 +145,7 @@ VR play uses the controls from your `VPinballX.ini` until the VR file has separa
 
 - **SET**: press a key, or a button on a game controller or cabinet board. A key becomes the action's only keyboard key. A button becomes its only button on that controller; its keys and buttons on other controllers stay.
 - **ADD**: press a key or button and it works for the action alongside what it already has, VPX's default key included. ADD on Left flipper with Z gives you "Left Shift / Z".
-- **RESET**: the action goes back to VPX's default key. Its other keys and controller buttons go; Quest controller bindings, analog axes and key combinations stay. If that empties the action in the VR or desktop file while your `VPinballX.ini` has a key for it, the app notes it under `[VrTableManager.Defaults]` (see above), so that key doesn't come back in that mode.
+- **RESET**: the action goes back to VPX's default key. Its other keys and controller buttons go; Quest controller bindings, analog axes and key combinations stay. If that empties the action in the VR or desktop file while your `VPinballX.ini` has a key for it, the app notes it under `[PG-PE.Defaults]` (see above), so that key doesn't come back in that mode.
 
 **Controllers and cabinet boards.** Xbox, PlayStation and other USB or Bluetooth game controllers should work, and so should cabinet boards in joystick mode (Pinscape, PinOne and the like). A board in keyboard mode sends keys, which work as keys. The app reads controllers with VPX's own SDL library, so VPX has to be installed first. Buttons and d-pad directions count; analog sticks, triggers and plungers don't, so map those in VPX's menu. A row shows a button as "PS4 Controller button 5", numbered from 1 like Windows' game controller settings. With two identical controllers, which one is "1" follows the order Windows lists them in.
 
@@ -154,9 +156,9 @@ The VR controllers' buttons (the Quest's, for example) can't be set here, since 
 | Choice | Written to | Used by |
 | --- | --- | --- |
 | Desktop and VR play | Your `VPinballX.ini` | Desktop and VR play, and VPX without the app. If the VR or desktop file has a different mapping for that action, it's changed there too, so your new one is used. |
-| VR play only | `VrTableManager-VR.ini` | VR play. Your `VPinballX.ini` isn't changed. |
-| Desktop play only | `VrTableManager-Desktop.ini` | Desktop play. Your `VPinballX.ini` isn't changed. |
-| Cabinet play only | `VrTableManager-Cabinet.ini` | Cabinet play. Your `VPinballX.ini` isn't changed. |
+| VR play only | `PG-PE-VR.ini` | VR play. Your `VPinballX.ini` isn't changed. |
+| Desktop play only | `PG-PE-Desktop.ini` | Desktop play. Your `VPinballX.ini` isn't changed. |
+| Cabinet play only | `PG-PE-Cabinet.ini` | Cabinet play. Your `VPinballX.ini` isn't changed. |
 
 SET only replaces the action's keyboard keys. Its bindings on VR controllers, gamepads and cabinet boards stay, and so do key combinations. The staged flipper and the in-game menu's navigation keys follow the flipper or magna-save key they share, unless you gave them a different one. If another action already uses the key, the page tells you. VPX allows it, but it's usually a mistake.
 

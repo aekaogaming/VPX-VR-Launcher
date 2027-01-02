@@ -10,8 +10,8 @@ namespace VrTableManager.Services;
 /// <list type="number">
 /// <item>the player's own <c>VPinballX.ini</c> (the one VPX itself would load; read fresh every launch, and written
 /// only with the VR graphics switched off, when it holds the graphics VR play uses),</item>
-/// <item>the overrides for the mode: <c>VrTableManager-VR.ini</c>, <c>VrTableManager-Desktop.ini</c> or
-/// <c>VrTableManager-Cabinet.ini</c> beside VPX.
+/// <item>the overrides for the mode: <c>PG-PE-VR.ini</c>, <c>PG-PE-Desktop.ini</c> or
+/// <c>PG-PE-Cabinet.ini</c> beside VPX.
 /// Only keys with a value count; VPX writes an empty value for anything left at its default, so the VR file from
 /// before this change works as an override file as it is. A setting the file had a value for that's put back to VPX's
 /// default during play in that mode is noted in the file's own section, so the default wins there
@@ -154,7 +154,7 @@ public static class VpxIniLayers
     /// without this a setting the player's VPinballX.ini has a value for couldn't be put back to the default there.
     /// VPX ignores the section, and it never reaches the play file.
     /// </summary>
-    const string DefaultsSection = "VrTableManager.Defaults";
+    const string DefaultsSection = "PG-PE.Defaults";
 
     static string DefaultsKey(string section, string key) => section + "/" + key;
 
@@ -214,7 +214,8 @@ public static class VpxIniLayers
         Dictionary<(string Section, string Key), string> file
     ) =>
         file.Where(kv =>
-                kv.Key.Section.Equals(DefaultsSection, StringComparison.OrdinalIgnoreCase)
+                (kv.Key.Section.Equals(DefaultsSection, StringComparison.OrdinalIgnoreCase)
+                    || kv.Key.Section.Equals("VrTableManager.Defaults", StringComparison.OrdinalIgnoreCase))
                 && kv.Value == "1"
                 && kv.Key.Key.IndexOf('/') > 0
             )

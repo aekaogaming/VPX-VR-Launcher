@@ -735,17 +735,32 @@ public static class VpxSetup
             ) ?? files.FirstOrDefault();
     }
 
+    /// <summary>
+    /// The manager's mode-specific settings files. Existing VrTableManager files are copied once to their PG-PE
+    /// names so players keep their settings; the originals are left untouched until the player removes them.
+    /// </summary>
+    static string ModeIniPath(AppSettings s, string currentName, string legacyName)
+    {
+        var current = Path.Combine(s.VpxDir, currentName);
+        var legacy = Path.Combine(s.VpxDir, legacyName);
+        if (!File.Exists(current) && File.Exists(legacy))
+        {
+            File.Copy(legacy, current);
+        }
+        return current;
+    }
+
     /// <summary>The manager's VR overrides on top of the player's own VPinballX.ini (<see cref="VpxIniLayers"/>).</summary>
     public static string VrIniPath(AppSettings s) =>
-        Path.Combine(s.VpxDir, "VrTableManager-VR.ini");
+        ModeIniPath(s, "PG-PE-VR.ini", "VrTableManager-VR.ini");
 
     /// <summary>The manager's desktop overrides on top of the player's own VPinballX.ini (<see cref="VpxIniLayers"/>).</summary>
     public static string DesktopIniPath(AppSettings s) =>
-        Path.Combine(s.VpxDir, "VrTableManager-Desktop.ini");
+        ModeIniPath(s, "PG-PE-Desktop.ini", "VrTableManager-Desktop.ini");
 
     /// <summary>The manager's cabinet overrides on top of the player's own VPinballX.ini (<see cref="VpxIniLayers"/>).</summary>
     public static string CabinetIniPath(AppSettings s) =>
-        Path.Combine(s.VpxDir, "VrTableManager-Cabinet.ini");
+        ModeIniPath(s, "PG-PE-Cabinet.ini", "VrTableManager-Cabinet.ini");
 
     /// <summary>
     /// VPX reads [PlayerVR] AskToTurnOn (0 = Enabled, 1 = Autodetect, 2 = Disabled).

@@ -39,7 +39,26 @@ public class VpxIniLayersTests
                 )
             );
 
+            // Existing mode files are copied to their new PG-PE names without losing settings or deleting originals.
+            var legacyVr = Path.Combine(s.VpxDir, "VrTableManager-VR.ini");
+            var legacyDesktop = Path.Combine(s.VpxDir, "VrTableManager-Desktop.ini");
+            var legacyCabinet = Path.Combine(s.VpxDir, "VrTableManager-Cabinet.ini");
+            File.WriteAllText(legacyVr, "[MigrationProbe]\nValue = VR\n");
+            File.WriteAllText(legacyDesktop, "[MigrationProbe]\nValue = Desktop\n");
+            File.WriteAllText(legacyCabinet, "[MigrationProbe]\nValue = Cabinet\n");
             VpxSetup.EnsureVrIni(s);
+            var migratedDesktop = VpxSetup.DesktopIniPath(s);
+            var migratedCabinet = VpxSetup.CabinetIniPath(s);
+            results.Add((
+                Path.GetFileName(VpxSetup.VrIniPath(s)) == "PG-PE-VR.ini"
+                    && Path.GetFileName(migratedDesktop) == "PG-PE-Desktop.ini"
+                    && Path.GetFileName(migratedCabinet) == "PG-PE-Cabinet.ini"
+                    && IniFile.Read(VpxSetup.VrIniPath(s)).GetValueOrDefault(("MigrationProbe", "Value")) == "VR"
+                    && IniFile.Read(migratedDesktop).GetValueOrDefault(("MigrationProbe", "Value")) == "Desktop"
+                    && IniFile.Read(migratedCabinet).GetValueOrDefault(("MigrationProbe", "Value")) == "Cabinet"
+                    && File.Exists(legacyVr) && File.Exists(legacyDesktop) && File.Exists(legacyCabinet),
+                "layers: legacy mode INIs migrate to PG-PE names with contents intact and originals preserved"
+            ));
             IniFile.SetMany(
                 VpxSetup.VrIniPath(s),
                 "Player",
@@ -544,7 +563,7 @@ public class VpxIniLayersTests
             againPlay.SaveBack();
             var again = VpxIniLayers.Effective(s, vr: true).GetValueOrDefault(leftFlipper);
             var notesCleared = IniFile
-                .ReadSection(VpxSetup.VrIniPath(s), "VrTableManager.Defaults")
+                .ReadSection(VpxSetup.VrIniPath(s), "PG-PE.Defaults")
                 .All(kv => kv.Value == "");
             File.WriteAllBytes(VpxSetup.VrIniPath(s), vrIniBefore);
             results.Add(
@@ -571,7 +590,7 @@ public class VpxIniLayersTests
             IniFile.SetMany(quietPlay.Path, "PlayerVR", [("AddBackglass", "")]);
             IniFile.SetMany(quietPlay.Path, "Player", [("AAFactor", "")]); // 1.5 in the player's file
             quietPlay.SaveBack();
-            var quietNotes = IniFile.ReadSection(VpxSetup.VrIniPath(s), "VrTableManager.Defaults");
+            var quietNotes = IniFile.ReadSection(VpxSetup.VrIniPath(s), "PG-PE.Defaults");
             var quietAa = VpxIniLayers
                 .Effective(s, vr: true)
                 .GetValueOrDefault(("Player", "AAFactor"));
