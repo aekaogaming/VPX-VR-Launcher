@@ -39,10 +39,6 @@
         <StackPanel Orientation="Horizontal" Spacing="5" Margin="10" HorizontalAlignment="Left" VerticalAlignment="Top"
                     IsVisible="{Binding Owner.Library.BadgesOnArt}">
           <Border Classes="chip"><TextBlock Text="{Binding EngineBadge}" /></Border>
-          <Border Classes="chip" IsVisible="{Binding Pup.HasCatalogSource}"
-                  ToolTip.Tip="A PuP pack is listed in the catalog for this table.">
-            <TextBlock Text="PUP" />
-          </Border>
         </StackPanel>
         <StackPanel Orientation="Horizontal" Spacing="5" Margin="10" HorizontalAlignment="Right" VerticalAlignment="Top"
                     IsVisible="{Binding Owner.Library.BadgesOnArt}">
@@ -58,10 +54,6 @@
           <!-- Medium, small and text-only cards: the badges that sit on the picture on large ones. -->
           <WrapPanel IsVisible="{Binding Owner.Library.BadgesInText}">
             <Border Classes="chip" Margin="0,0,5,4"><TextBlock Text="{Binding EngineBadge}" /></Border>
-            <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Pup.HasCatalogSource}"
-                    ToolTip.Tip="A PuP pack is available to download from the catalog.">
-              <TextBlock Text="PUP" />
-            </Border>
             <Border Classes="chip hot" Margin="0,0,5,4" IsVisible="{Binding IsIncomplete}"><TextBlock Text="INCOMPLETE" /></Border>
             <Border Classes="chip hot" Margin="0,0,5,4" IsVisible="{Binding HasUpdate}" ToolTip.Tip="{Binding UpdateLabel}">
               <TextBlock Text="UPDATE" />
@@ -69,6 +61,11 @@
             
             
           </WrapPanel>
+          <!-- PuP availability is a key table capability, so don't hide it with the optional generic badge setting. -->
+          <Border Classes="chip" HorizontalAlignment="Left" IsVisible="{Binding Pup.HasCatalogSource}"
+                  ToolTip.Tip="A PuP pack is listed in the catalog for this table.">
+            <TextBlock Text="PUP" />
+          </Border>
           <TextBlock Classes="mono" Text="{Binding Subtitle}" TextWrapping="Wrap" ToolTip.Tip="{Binding TablePathTip}" />
           <!-- Which ROM it loads: tells apart copies of one game installed in different folders. -->
           <TextBlock Classes="mono" Text="{Binding RomInfo}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding RomInfo}"

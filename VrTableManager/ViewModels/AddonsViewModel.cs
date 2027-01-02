@@ -15,7 +15,7 @@ public sealed partial class AddonsViewModel(MainViewModel app) : ChildViewModel(
     IReadOnlyList<VpsGame> CatalogGamesFor(InstalledTable table) =>
         PupPacks.CatalogGamesFor(table, App.Catalog.AllGames);
 
-    IReadOnlyList<AddonChoice> ChoicesFor(AddonSlot slot)
+    IReadOnlyList<AddonChoice> ChoicesFor(AddonSlot slot, IReadOnlyList<VpsGame> games)
     {
         var t = slot.Item.Table;
         if (!Addons.Supports(t) || t.IsIncomplete)
@@ -23,7 +23,6 @@ public sealed partial class AddonsViewModel(MainViewModel app) : ChildViewModel(
             return [];
         }
 
-        var games = CatalogGamesFor(t);
         if (games.Count == 0)
         {
             return [];
@@ -92,7 +91,7 @@ public sealed partial class AddonsViewModel(MainViewModel app) : ChildViewModel(
             var games = CatalogGamesFor(item.Table);
             foreach (var slot in item.Addons)
             {
-                slot.Choices = ChoicesFor(slot);
+                slot.Choices = ChoicesFor(slot, games);
                 slot.HasCatalogSource = slot.Kind == AddonKind.Pup
                     && games.Any(game => PupPacks.HasCatalogSource(game, item.Table));
             }
