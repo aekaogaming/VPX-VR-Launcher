@@ -81,6 +81,10 @@ public sealed partial class AddonSlot : ObservableObject
     [ObservableProperty, NotifyPropertyChangedFor(nameof(ShowButton))]
     public partial bool ScriptWantsIt { get; set; }
 
+    /// <summary>A PuP pack is listed for this game, even if its host cannot be downloaded directly by the app.</summary>
+    [ObservableProperty]
+    public partial bool HasCatalogSource { get; set; }
+
     public bool HasChoices => Choices.Count > 0;
     public bool IsInstalled => State.IsInstalled;
     public bool ShowButton => HasChoices || IsInstalled || (CanAddFile && ScriptWantsIt);

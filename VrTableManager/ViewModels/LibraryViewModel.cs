@@ -673,6 +673,7 @@ public sealed partial class LibraryViewModel(MainViewModel app) : ChildViewModel
         }
         FilterInstalled();
         ApplyLibraryMetadata();
+        App.Addons.ApplyAddons(); // choices and PuP availability badges depend on the loaded catalog
     }
 
     /// <summary>

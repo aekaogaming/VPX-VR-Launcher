@@ -58,20 +58,76 @@ public static class PupPacks
     /// Packs for the table that can be downloaded: its own page first when the installed table file is tagged
     /// <see cref="BundledFeature"/> (the catalog then often has no PuP entry for it), then the game's packs, newest first.
     /// </summary>
-    public static List<VpsFile> SourcesFor(VpsGame game, InstalledTable? t = null)
+    /// <summary>
+    /// Whether VPS lists a PuP pack for this game. This deliberately includes valid Mega links: the pack exists
+    /// even though the in-app downloader cannot fetch from Mega, so the table still gets its availability badge.
+    /// </summary>
+    public static bool HasCatalogSource(VpsGame game, InstalledTable? table = null)
+    {
+        if (game.PupPackFiles?.Any(HasListedLink) == true)
+        {
+            return true;
+        }
+
+        var bundled = BundledTableFile(game, table);
+        return bundled != null && Addons.UsableUrl(bundled) != null;
+    }
+
+    static bool HasListedLink(VpsFile file) =>
+        file.Urls?.Any(u =>
+            !u.Broken
+            && Uri.TryCreate(u.Url, UriKind.Absolute, out var uri)
+            && (uri.Scheme == Uri.UriSchemeHttp || uri.Scheme == Uri.UriSchemeHttps)
+        ) == true;
+
+    /// <summary>
+    /// Finds the VPX version whose download page includes the pack. Older/imported installs may have a game link
+    /// but no table-file id; when only one VPX version is tagged, it is safe to use that entry. With several,
+    /// use the same conservative author/version match as update detection.
+    /// </summary>
+    static VpsTableFile? BundledTableFile(VpsGame game, InstalledTable? table)
+    {
+        if (table == null)
+        {
+            return null;
+        }
+
+        var tagged = (game.TableFiles ?? [])
+            .Where(file => VpsCatalog.IsVpx(file) && VpsCatalog.HasFeature(file, BundledFeature))
+            .ToList();
+        if (tagged.Count == 0)
+        {
+            return null;
+        }
+
+        if (!string.IsNullOrWhiteSpace(table.Manifest.TableFileId))
+        {
+            return tagged.FirstOrDefault(file => file.Id == table.Manifest.TableFileId);
+        }
+
+        if (tagged.Count == 1)
+        {
+            return tagged[0];
+        }
+
+        var guess = TableFileGuess.Find(
+            game,
+            [Path.GetFileName(table.TablePath), Path.GetFileName(table.Folder)],
+            TableFileGuess.ReadInfo(table.TablePath)
+        );
+        return guess == null ? null : tagged.FirstOrDefault(file => file.Id == guess.File.Id);
+    }
+
+    public static List<VpsFile> SourcesFor(VpsGame game, InstalledTable? table = null)
     {
         var packs = (game.PupPackFiles ?? [])
-            .Where(f => Addons.UsableUrl(f) != null)
-            .OrderByDescending(f => f.UpdatedAt ?? 0)
+            .Where(file => Addons.UsableUrl(file) != null)
+            .OrderByDescending(file => file.UpdatedAt ?? 0)
             .ToList();
-        if (
-            t != null
-            && game.TableFiles?.FirstOrDefault(f => f.Id == t.Manifest.TableFileId) is { } tf
-            && VpsCatalog.HasFeature(tf, BundledFeature)
-            && Addons.UsableUrl(tf) != null
-        )
+
+        if (BundledTableFile(game, table) is { } bundled && Addons.UsableUrl(bundled) != null)
         {
-            packs.Insert(0, tf);
+            packs.Insert(0, bundled);
         }
 
         return packs;

@@ -155,6 +155,55 @@ public class PupPackTests
             "an \"incl. PuP\" table offers its own page for the pack"
         );
 
+        // Imported tables can have a game link but no table-file id. A single VPS version tagged "incl. PuP"
+        // is enough to identify the bundled pack source.
+        var bloodMachines = new VpsGame
+        {
+            Id = "blood",
+            Name = "Blood Machines",
+            TableFiles =
+            [
+                new VpsTableFile
+                {
+                    Id = "blood-vpw",
+                    TableFormat = "VPX",
+                    Features = ["VR", "incl. PuP"],
+                    Urls = [new VpsUrl { Url = "https://vpuniverse.com/files/file/9847-blood-machines-vpw-original-2022/" }],
+                },
+            ],
+        };
+        var bloodTable = new InstalledTable(
+            new TableManifest { GameId = "blood" },
+            Path.Combine(root, "Blood Machines VPW 2.0.vpx"),
+            Path.Combine(root, "Blood Machines")
+        );
+        yield return (
+            PupPacks.HasCatalogSource(bloodMachines, bloodTable)
+                && PupPacks.SourcesFor(bloodMachines, bloodTable).Single().Id == "blood-vpw",
+            "Blood Machines: a single VPS table version tagged incl. PuP is recognised without a table-file id"
+        );
+
+        // The Matrix has a separate catalog PuP entry hosted on Mega. It's a real listed pack and gets a badge,
+        // but remains out of the in-app download choices because Mega isn't a supported direct-download host.
+        var matrix = new VpsGame
+        {
+            Id = "matrix",
+            Name = "The Matrix",
+            PupPackFiles =
+            [
+                new VpsFile
+                {
+                    Id = "matrix-pup",
+                    Urls = [new VpsUrl { Url = "https://mega.nz/file/3J4yVQqZ#key" }],
+                },
+            ],
+        };
+        yield return (
+            PupPacks.HasCatalogSource(matrix)
+                && PupPacks.SourcesFor(matrix).Count == 0,
+            "The Matrix: a valid catalog pack hosted on Mega is recognised without exposing a broken in-app download"
+        );
+
         // Install: the usual PinUPSystem\PUPVideos\<name>\ layout, into the table's pupvideos\.
         var folder = Path.Combine(root, "pup-tables", "Jaws (Original 2025)");
         Directory.CreateDirectory(folder);

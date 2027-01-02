@@ -78,6 +78,9 @@ public sealed partial class AddonsViewModel(MainViewModel app) : ChildViewModel(
             foreach (var slot in item.Addons)
             {
                 slot.Choices = ChoicesFor(slot);
+                slot.HasCatalogSource = slot.Kind == AddonKind.Pup
+                    && App.Catalog.CatalogGame(slot.Item.Table.Manifest.GameId) is { } game
+                    && PupPacks.HasCatalogSource(game, slot.Item.Table);
             }
         }
     }
