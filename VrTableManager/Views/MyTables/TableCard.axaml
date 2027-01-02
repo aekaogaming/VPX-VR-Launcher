@@ -61,11 +61,10 @@
             
             
           </WrapPanel>
-          <!-- PuP availability is a key table capability, so don't hide it with the optional generic badge setting. -->
-          <Border Classes="chip" HorizontalAlignment="Left" IsVisible="{Binding Pup.HasCatalogSource}"
-                  ToolTip.Tip="A PuP pack is listed in the catalog for this table.">
-            <TextBlock Text="PUP" />
-          </Border>
+            <Border Classes="chip" Margin="0,0,5,4" IsVisible="{Binding Pup.IsInstalled}"
+                    ToolTip.Tip="{Binding Pup.Status}">
+              <TextBlock Text="PUP" />
+            </Border>
           <TextBlock Classes="mono" Text="{Binding Subtitle}" TextWrapping="Wrap" ToolTip.Tip="{Binding TablePathTip}" />
           <!-- Which ROM it loads: tells apart copies of one game installed in different folders. -->
           <TextBlock Classes="mono" Text="{Binding RomInfo}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding RomInfo}"
