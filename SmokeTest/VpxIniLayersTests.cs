@@ -611,19 +611,29 @@ public class VpxIniLayersTests
 
             // A reset note written by an older release remains effective, but changing that setting
             // clears the legacy note so it cannot keep overriding the new value.
-            var legacyResetPath = Path.Combine(dir, "legacy-reset.ini");
+            var legacyResetSettings = new AppSettings
+            {
+                VpxDir = Path.Combine(dir, "legacy-reset-vpx"),
+                TablesDir = Path.Combine(dir, "legacy-reset-tables"),
+            };
+            Directory.CreateDirectory(legacyResetSettings.VpxDir);
+            VpxSetup.EnsureVrIni(legacyResetSettings);
+            var legacyResetPath = VpxSetup.VrIniPath(legacyResetSettings);
             File.WriteAllText(
                 legacyResetPath,
                 "[VrTableManager.Defaults]\nInput/Mapping.LeftFlipper = 1\n[Input]\nMapping.LeftFlipper = \n"
             );
-            var legacyReset = VpxIniLayers.SetToDefault(legacyResetPath);
+            var legacyResetEffective = VpxIniLayers.Effective(legacyResetSettings, vr: true)
+                .GetValueOrDefault(leftFlipper);
             VpxIniLayers.SetOverrides(legacyResetPath, "Input", [("Mapping.LeftFlipper", "Key;9")]);
             var legacyResetAfterEdit = IniFile.Read(legacyResetPath);
+            var legacyResetEditedEffective = VpxIniLayers.Effective(legacyResetSettings, vr: true)
+                .GetValueOrDefault(leftFlipper);
             results.Add((
-                legacyReset.Contains(leftFlipper)
+                legacyResetEffective == ""
                     && legacyResetAfterEdit.GetValueOrDefault(("VrTableManager.Defaults", "Input/Mapping.LeftFlipper")) == ""
-                    && !legacyResetAfterEdit.ContainsKey(("PG-PE.Defaults", "Input/Mapping.LeftFlipper")),
-                "layers: legacy reset notes remain readable and are cleared when their setting is edited"
+                    && legacyResetEditedEffective == "Key;9",
+                "layers: legacy reset notes remain effective and are cleared when their setting is edited"
             ));
 
             // No VPinballX.ini in the preferences folder: VPX uses the one beside the exe.
